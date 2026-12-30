@@ -8,6 +8,7 @@ import io
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -300,6 +301,67 @@ class Running(Case):
         result = self.review(three, three)
         self.assertEqual([(f["line"], len(f["reported_by"])) for f in result["findings"]], [(1, 2), (3, 2), (6, 2)])
 
+    def lines(self, *scripts, **kwargs):
+        """The progress lines of a run, and its reviews."""
+        repo, out = self.collect(), []
+        reviewers = [Scripted("r%d" % n, s) for n, s in enumerate(scripts, 1)]
+        reviews = runner.run([prompt.pack(repo.parts, 50_000)], reviewers, runner.Budget(5),
+                             config.Settings(environ={}), out.append, **kwargs)
+        return out, reviews[0]
+
+    def test_a_wait_is_announced(self):
+        seen, slept = [], []
+
+        def busy_once(message):
+            seen.append(1)
+            if len(seen) == 1:
+                raise transport.error_for(429, "slow down", 7)
+            return answer(message)
+        out, _ = self.lines(busy_once, sleep=slept.append)
+        self.assertEqual(out, ["Sending 1 request to r1:m",
+                               "r1:m: HTTP 429: slow down. Trying again in 7 s (try 2 of 3)", "r1:m: answered"])
+        self.assertEqual(slept, [7])
+
+    def test_a_lasting_limit_stops_the_reviewer_at_once(self):
+        for n in range(400):
+            self.write("src/f%d.py" % n, "x = 1\n")
+
+        def no_quota(message):
+            raise transport.error_for(429, "limit: 0 input tokens per minute on Free Tier")
+        slept = []
+        out, reviews = self.lines(no_quota, answer, sleep=slept.append)
+        self.assertEqual(slept, [])
+        self.assertLessEqual(len(reviews[0].reviewer.calls), runner.PER_REVIEWER)
+        self.assertGreater(len(reviews[0].requests), runner.PER_REVIEWER)
+        self.assertIn("AI_REVIEW_REVIEWERS", reviews[0].errors[0])
+        self.assertEqual((reviews[0].status, reviews[1].status), ("failed", "complete"))
+
+    def test_a_long_answer_shows_a_sign_of_life(self):
+        def slow(message):
+            time.sleep(0.35)
+            return answer(message)
+        with mock.patch.object(runner, "QUIET", 0.1):
+            out, _ = self.lines(slow, answer)
+        self.assertIn("Still waiting for r1:m (0 s so far)", out)
+
+    def test_ctrl_c_ends_a_wait(self):
+        waiting = threading.Event()
+
+        def busy(message):
+            raise transport.error_for(429, "slow down", 60)
+
+        def interrupted(pending, **kwargs):
+            waiting.wait(5)
+            raise KeyboardInterrupt
+        before = threading.active_count()
+        with mock.patch.object(runner, "wait", interrupted), self.assertRaises(KeyboardInterrupt):
+            runner.run([prompt.pack(self.collect().parts, 50_000)], [Scripted("r1", busy)], runner.Budget(5),
+                       config.Settings(environ={}), lambda text: "Trying" in text and waiting.set())
+        end = time.monotonic() + 5
+        while threading.active_count() > before and time.monotonic() < end:
+            time.sleep(0.01)
+        self.assertLessEqual(threading.active_count(), before)
+
     def test_ctrl_c_stops_sending(self):
         for n in range(1200):
             self.write("src/f%d.py" % n, "x = 1\n")
@@ -311,13 +373,7 @@ class Running(Case):
             stop.wait(5)
             return "bad reply, so it would try again"
         reviewers = [Scripted("r%d" % n, slow) for n in range(3)]
-        real = runner.ThreadPoolExecutor.submit
-
-        def submit(pool, *args):
-            future = real(pool, *args)
-            future.result = mock.Mock(side_effect=KeyboardInterrupt)
-            return future
-        with mock.patch.object(runner.ThreadPoolExecutor, "submit", submit), self.assertRaises(KeyboardInterrupt):
+        with mock.patch.object(runner, "wait", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
             runner.run([prompt.pack(repo.parts, 50_000)], reviewers, runner.Budget(50), config.Settings(environ={}))
         time.sleep(0.3)
         before = len(sent)
@@ -582,6 +638,27 @@ class Network(unittest.TestCase):
         self.assertEqual((str(busy), busy.retry, busy.wait), ("HTTP 429: slow down", True, 7))
         self.assertTrue(self.error("/key").fatal)
 
+    def test_limits_that_waiting_cannot_lift(self):
+        lasting = [
+            (429, "Rate limit exceeded for model gemini-4-carbon (limit: 0 input tokens per minute on Free Tier).", ""),
+            (429, "Quota exceeded", '{"error": {"details": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel"}]}}'),
+            (429, "You exceeded your current quota", '{"error": {"code": "insufficient_quota"}}'),
+            (429, "Limit reached", '{"error": {"code": "project_spend_limit_exceeded"}}'),
+            (429, "You have reached your API usage limits", '{"error": {"details": {"error_code": "enforced_spend_limit_reached"}}}'),
+            (429, "Too many tokens per day, please wait before trying again.", ""), (402, "Billing problem", "")]
+        for status, detail, body in lasting:
+            error = transport.error_for(status, detail, 5, body)
+            self.assertEqual((error.lasting, error.fatal, error.retry), (True, True, False), detail)
+        ordinary = [(429, "Too many requests, please wait before trying again."), (429, "limit: 10 requests per minute"),
+                    (429, "Rate limit reached on tokens per min (TPM): Limit 30000, Used 0"), (529, "Overloaded"),
+                    (503, "The model is overloaded")]
+        for status, detail in ordinary:
+            error = transport.error_for(status, detail, 5)
+            self.assertEqual((error.lasting, error.fatal, error.retry), (False, False, True), detail)
+        long = transport.error_for(429, "slow down", 3600)
+        self.assertEqual((str(long), long.retry, long.fatal, long.lasting),
+                         ("HTTP 429: slow down (the provider asks to wait 60 minutes)", False, True, False))
+
     def test_a_server_timeout_may_be_billed(self):
         self.assertEqual([transport.error_for(s).billed for s in (404, 429, 500, 504)], [False, False, False, True])
 
@@ -715,6 +792,50 @@ class CommandLine(Case):
         self.assertEqual(code, 3)
         self.assertIn("no longer available to new users. | To use another model, set CLAUDE_MODEL in .env", out)
         self.assertIn("Spent at most $0.00.", err)
+
+    def test_check_waits_less_unless_told_otherwise(self):
+        seen = []
+
+        def note(message):
+            seen.append(self.settings.get("AI_REVIEW_TIMEOUT"))
+            return answer(message)
+        real = config.load
+
+        def load(*args):
+            self.settings = real(*args)
+            return self.settings
+        with mock.patch.object(config, "load", load):
+            self.run_cli("--check", "--yes", script=note)
+            self.run_cli("--check", "--yes", script=note, env={"AI_REVIEW_TIMEOUT": "30"})
+        self.assertEqual(seen, ["180", "30"])
+
+    def test_progress_stays_out_of_json(self):
+        self.write("a.md", "x\n")
+        _, out, err, _ = self.run_cli(self.root, "--yes", "--json", script=answer)
+        self.assertIn("ranking", json.loads(out))
+        self.assertIn("Sending 1 request to claude", err)
+
+    @unittest.skipUnless(os.name == "posix", "needs signals")
+    def test_ctrl_c_leaves_during_a_long_answer(self):
+        self.write("a.md", "x\n")
+        code = ("import sys, time; sys.path.insert(0, %r); sys.dont_write_bytecode = True\n"
+                # A shell that starts the tests in the background has them ignore Ctrl+C.
+                "import signal; signal.signal(signal.SIGINT, signal.default_int_handler)\n"
+                "from aireview import cli, providers; providers.load()\n"
+                "sys.modules['aireview.providers.claude'].post = lambda *a: time.sleep(60)\n"
+                "sys.argv = ['ai-review.py', %r, '--yes', '--reviewers', 'claude']; cli.start()" % (HOME, self.root))
+        process = subprocess.Popen([sys.executable, "-c", code], env={"ANTHROPIC_API_KEY": FAKE_KEY},
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        try:
+            for line in process.stderr:
+                if "Sending" in line:
+                    break
+            process.send_signal(signal.SIGINT)
+            rest = process.communicate(timeout=10)[1]
+        finally:
+            process.kill()
+        self.assertEqual(process.returncode, 3)
+        self.assertIn("Stopped", rest)
 
     def test_money_is_rounded_up(self):
         self.assertEqual([report.dollars(n) for n in (0, 0.0201, 0.03, 0.07, 1.1, 5)],

@@ -36,5 +36,5 @@ if __name__ == "__main__":
         print("error: the aireview folder must be next to ai-review.py", file=sys.stderr)
         sys.exit(3)
     load_package()
-    from aireview.cli import main
-    sys.exit(main())
+    from aireview.cli import start
+    start()
