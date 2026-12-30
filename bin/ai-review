@@ -1,0 +1,16 @@
+#!/bin/sh
+# Copyright 2026 Chad Cloes
+# SPDX-License-Identifier: Apache-2.0
+# The installed ai-review command. It starts the Python of its own environment with -I, so
+# that no file in the current folder or in a scanned repo can be imported by accident.
+self=$(readlink -f "$0")
+python=${self%/*}/python
+case $python in
+    /*) ;;
+    *) python= ;;  # readlink failed. Never go on with a relative path: that is the current folder
+esac
+if [ ! -x "$python" ]; then
+    echo "error: this file only works once installed. From a clone, run python3 -I ai-review.py" >&2
+    exit 3
+fi
+exec "$python" -I -B -c 'import sys; sys.argv[0] = "ai-review"; from aireview.cli import main; sys.exit(main())' "$@"

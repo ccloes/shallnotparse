@@ -1,0 +1,44 @@
+[project]
+name = "shallnotparse"
+version = "0.1.0"
+description = "Scan a repository for prompt injection and auto-run red flags before opening it with an AI coding agent"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Chad Cloes" }]
+dependencies = []  # on purpose: the scan and the AI review need only Python itself
+
+[project.optional-dependencies]
+aws = ["boto3>=1.42.42"]  # the normal AWS sign-in. The first version with structured output in Converse
+
+[project.urls]
+Repository = "https://github.com/ccloes/shallnotparse"
+
+[dependency-groups]
+dev = ["ruff>=0.17"]
+
+[build-system]
+requires = ["uv_build>=0.11.0,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv]
+exclude-newer = "7 days"  # give others time to find a hijacked release before uv.lock takes it
+
+[tool.uv.build-backend]
+module-root = ""
+module-name = ["shallnotparse", "aireview"]
+# The commands are the files in bin/, not [project.scripts]: uv starts those without -I, and
+# then PYTHONPATH can make Python import files from the folder that is being scanned.
+data = { scripts = "bin" }
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "S", "W"]
+ignore = [
+    "B904",  # errors shown to the user leave the cause out
+    "E501",  # line length
+]
+
+[tool.ruff.lint.per-file-ignores]
+"aireview/transport.py" = ["S310"]  # it opens only the https addresses in providers/
+"tests/*" = ["S603"]                # the tests start the programs they test

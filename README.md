@@ -10,6 +10,25 @@ It is plain Python with no dependencies. It is read-only: it runs nothing from t
 
 Requires Python 3.9+ on macOS or Linux.
 
+### Install it with uv
+
+[uv](https://docs.astral.sh/uv/) gives you a `shallnotparse` command that works in any folder:
+
+```bash
+uv tool install git+https://github.com/ccloes/shallnotparse
+shallnotparse /path/to/repo
+```
+
+This also installs `ai-review`, the [AI review](#ai-review-optional). Update both with `uv tool upgrade shallnotparse`.
+
+The commands import nothing from the current folder, so you can start them inside a repo that you don't trust.
+
+> **Don't use `uv run` or `uv sync` in a repo that you haven't scanned yet.** They can build and install that project first, which runs its code. `uv tool` commands ignore a repo's own uv settings.
+
+### Or run it from a clone
+
+This needs nothing but Python:
+
 ```bash
 git clone https://github.com/ccloes/shallnotparse.git
 python3 -I shallnotparse/shallnotparse.py /path/to/repo
@@ -72,6 +91,8 @@ python3 -m unittest discover -s tests
 
 The hostile samples are written to a temporary folder while the tests run. Nothing in them is executed.
 
+With uv, `uv sync` sets up a development environment from `uv.lock`, and `uv run ruff check` checks the code. GitHub runs both the check and the tests on every pull request.
+
 ## AI review (optional)
 
 The scan above finds known patterns. `ai-review.py` finds reworded ones: it has any mix of Claude, OpenAI, Gemini and AWS Bedrock models read a repo, combines their findings, and ranks repos.
@@ -79,7 +100,8 @@ The scan above finds known patterns. `ai-review.py` finds reworded ones: it has 
 **Unlike the scan, it sends source code to those companies and costs money.** It shows what would be sent, where and at what cost, and asks first. It needs your own API keys. See [AI review](docs/ai-review.md).
 
 ```bash
-python3 -I shallnotparse/ai-review.py /path/to/repo --plan   # sends nothing
+ai-review /path/to/repo --plan                               # sends nothing
+python3 -I shallnotparse/ai-review.py /path/to/repo --plan   # the same, from a clone
 ```
 
 ## License

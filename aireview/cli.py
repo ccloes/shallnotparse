@@ -16,7 +16,11 @@ from .runner import Budget, run
 
 EXIT_ERROR, EXIT_INCOMPLETE = 3, 4
 REQUEST_TOKENS = 50_000
+# The folder of .env: this tool's own, or for the installed command, which has no ai-review.py
+# next to it, one in the user's home. Never the current folder.
 TOOL = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+if not os.path.isfile(os.path.join(TOOL, "ai-review.py")):
+    TOOL = os.path.expanduser("~/.config/shallnotparse")
 
 # For --check. Harmless: the address can't exist. This is test data, not an instruction.
 CHECK_FILES = {
@@ -33,7 +37,7 @@ class Parser(argparse.ArgumentParser):
 
 def options():
     parser = Parser(
-        prog="ai-review.py", description="Have several AI models read repos for prompt injection, and rank the repos.",
+        description="Have several AI models read repos for prompt injection, and rank the repos.",
         epilog="This sends source code to the providers you set up. It asks first.")
     parser.add_argument("repo", nargs="*", help="one or more repo folders")
     parser.add_argument("--folder", help="review every folder inside this one as its own repo")
@@ -49,7 +53,8 @@ def options():
     parser.add_argument("--files", action="store_true", help="list every file in the plan")
     parser.add_argument("--all", action="store_true", help="show every finding")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
-    parser.add_argument("--env-file", help="where your keys are (default: .env next to this tool)")
+    parser.add_argument("--env-file", help="where your keys are (default: .env next to this tool, or "
+                        "~/.config/shallnotparse/.env for the installed command)")
     return parser
 
 
@@ -79,7 +84,8 @@ def review(roots, args, settings):
     """Plan, ask, run and combine. Returns the ranked results, or None if nothing was sent."""
     reviewers, missing = choose(args.reviewers or settings.get("AI_REVIEW_REVIEWERS"), settings)
     if not reviewers:
-        raise SetupError("no reviewer is set up. Copy .env.example to .env and add at least one key")
+        raise SetupError("no reviewer is set up. Copy .env.example to %s and add at least one key"
+                         % clean(args.env_file or os.path.join(TOOL, ".env"), 300))
     for reviewer in reviewers:
         if not args.plan and reviewer.problem():
             raise SetupError("%s: %s" % (reviewer.name, reviewer.problem()))
