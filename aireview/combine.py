@@ -80,7 +80,8 @@ def reviewer_row(review, total):
             "verdict": max(review.verdicts, key=order.index) if review.verdicts else None,
             "worst": worst, "findings": len(review.findings),
             "read_share": round(sum(p.tokens for p in review.read) / total, 3) if total else 0,
-            "problems": review.errors, "cost_usd": round(review.cost, 4)}
+            "problems": review.errors, "cost_usd": round(review.cost, 4),
+            "tokens_in": review.tokens[0], "tokens_out": review.tokens[1]}
 
 
 def ranking(results):

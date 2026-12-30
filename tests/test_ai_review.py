@@ -21,7 +21,7 @@ HOME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HOME)
 sys.dont_write_bytecode = True
 
-from aireview import SetupError, cli, config, prompt, providers, runner, transport  # noqa: E402
+from aireview import SetupError, cli, config, prompt, providers, report, runner, transport  # noqa: E402
 from aireview.collect import collect  # noqa: E402
 from aireview.combine import combine, ranking  # noqa: E402
 
@@ -449,6 +449,21 @@ class Adapters(unittest.TestCase):
         self.assertEqual(url, "https://bedrock-runtime.us-west-2.amazonaws.com/model/amazon.nova-2-lite-v1%3A0/converse")
         self.assertEqual(json.loads(body["outputConfig"]["textFormat"]["structure"]["jsonSchema"]["schema"]), prompt.SCHEMA)
 
+    def test_every_default_model_has_a_price(self):
+        for name, cls in providers.load().items():
+            self.assertIn(cls.default_model, cls.prices, name)
+
+    def test_nothing_billed_is_left_out(self):
+        usage = {"input_tokens": 9, "output_tokens": 9, "iterations": [
+            {"type": "message", "model": "claude-opus-5-6", "input_tokens": 100, "output_tokens": 40},
+            {"type": "fallback_message", "model": "claude-opus-4-8", "input_tokens": 110, "output_tokens": 50}]}
+        reply = self.call("claude", dict(self.good["claude"], usage=usage))[0]
+        self.assertEqual((reply.input_tokens, reply.output_tokens), (210, 90))
+        usage = {"input_tokens": 100, "output_tokens": 5, "input_tokens_details": {"cache_write_tokens": 80}}
+        self.assertEqual(self.call("openai", dict(self.good["openai"], usage=usage))[0].input_tokens, 120)
+        self.assertEqual(self.call("gemini", self.good["gemini"])[1][2]["cache_control"], {"mode": "off"})
+        self.assertNotIn("cache_control", self.call("gemini", self.good["gemini"], "gemini-3.8-flash")[1][2])
+
     def test_every_other_ending_is_an_error(self):
         bad = {"claude": [{"stop_reason": r} for r in ("refusal", "max_tokens", "schema_enforcement_failed", "pause_turn", None)],
                "openai": [{"status": "incomplete", "incomplete_details": {"reason": "max_output_tokens"}}, {"status": "failed"},
@@ -566,6 +581,9 @@ class Network(unittest.TestCase):
         busy = self.error("/busy")
         self.assertEqual((str(busy), busy.retry, busy.wait), ("HTTP 429: slow down", True, 7))
         self.assertTrue(self.error("/key").fatal)
+
+    def test_a_server_timeout_may_be_billed(self):
+        self.assertEqual([transport.error_for(s).billed for s in (404, 429, 500, 504)], [False, False, False, True])
 
     def test_timeout_may_be_billed_and_is_not_retried(self):
         slow = self.error("/slow", timeout=0.3)
@@ -689,6 +707,18 @@ class CommandLine(Case):
         code, out, _, _ = self.run_cli("--check", "--yes", script=answer)
         self.assertEqual(code, 3)
         self.assertIn("missed the planted line", out)
+
+    def test_a_withdrawn_model_names_the_setting(self):
+        def gone(message):
+            raise transport.error_for(404, "This model is no longer available to new users.")
+        code, out, err, _ = self.run_cli("--check", "--yes", script=gone)
+        self.assertEqual(code, 3)
+        self.assertIn("no longer available to new users. | To use another model, set CLAUDE_MODEL in .env", out)
+        self.assertIn("Spent at most $0.00.", err)
+
+    def test_money_is_rounded_up(self):
+        self.assertEqual([report.dollars(n) for n in (0, 0.0201, 0.03, 0.07, 1.1, 5)],
+                         ["$0.00", "$0.03", "$0.03", "$0.07", "$1.10", "$5.00"])
 
     def test_hostile_output_is_made_safe_and_keys_never_show(self):
         self.write("a.md", "x %s\n" % FAKE_KEY)

@@ -11,7 +11,6 @@ from .transport import CallError
 
 PER_REVIEWER = 3   # requests at the same time to one provider
 TRIES = 3
-TYPICAL_OUTPUT = 5_000  # tokens, thinking included; only for the "about" figure
 
 
 class Budget:
@@ -52,6 +51,7 @@ class Review:
         self.errors = []
         self.models = set()  # models that really answered
         self.cost = 0.0
+        self.tokens = [0, 0]  # in and out, as the provider counted them
 
     @property
     def status(self):
@@ -62,7 +62,13 @@ class Review:
 
 
 def worst_cost(reviewer, request):
-    return reviewer.cost(request.tokens, reviewer.max_output)
+    # Our token count is a guess, and random-looking text can hold twice as many.
+    return reviewer.cost(request.tokens * 2, reviewer.max_output)
+
+
+def likely_cost(reviewer, request):
+    """For the "about" figure only. Thinking counts as output and grows with the input."""
+    return reviewer.cost(request.tokens, 1_000 + request.tokens // 10)
 
 
 def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, sleep=time.sleep):
@@ -90,6 +96,8 @@ def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, 
                     cost = review.reviewer.cost(reply.input_tokens, reply.output_tokens)
                 with lock:
                     review.models.add(clean(reply.model, 80))
+                    review.tokens[0] += reply.input_tokens or 0
+                    review.tokens[1] += reply.output_tokens or 0
                 read, findings, verdict = parse(reply.text, request, codes)
                 with lock:
                     review.read += [request.parts[file_id] for file_id in read]
@@ -102,7 +110,9 @@ def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, 
             except BadReply as err:
                 problem, again = "unusable reply: %s" % err, attempt < 2
             except CallError as err:
-                problem = clean(settings.scrub(str(err)), 200)
+                problem = clean(settings.scrub(str(err)), 300)
+                if err.status == 404:
+                    problem += " | To use another model, set %s_MODEL in .env" % review.reviewer.name.upper()
                 cost = held if err.billed else 0.0
                 again, wait = err.retry and attempt < TRIES, err.wait or 2 ** attempt
                 if err.fatal:

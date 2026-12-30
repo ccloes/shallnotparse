@@ -46,5 +46,8 @@ class Claude(Provider):
             raise CallError(messages.get(str(reason), "stopped early"), billed=True,
                             retry=reason == "schema_enforcement_failed")
         texts = [b.get("text") for b in items(data.get("content")) if b.get("type") == "text"]
-        return Reply(texts[-1] if texts else "", count(dig(data, "usage", "input_tokens")),
-                     count(dig(data, "usage", "output_tokens")), data.get("model") or self.model)
+        # "usage" covers only the answer. "iterations" also lists a model that began and then declined.
+        tries = items(dig(data, "usage", "iterations")) or [dig(data, "usage")]
+        into, out = ([count(dig(t, name)) for t in tries] for name in ("input_tokens", "output_tokens"))
+        return Reply(texts[-1] if texts else "", None if None in into else sum(into),
+                     None if None in out else sum(out), data.get("model") or self.model)

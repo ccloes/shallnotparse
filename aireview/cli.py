@@ -102,7 +102,7 @@ def review(roots, args, settings):
         return None
     budget = Budget(limit)
     reviews = run(requests, reviewers, budget, settings, lambda text: print("  " + text, file=sys.stderr))
-    print("Spent at most $%.2f." % budget.spent, file=sys.stderr)
+    print("Spent at most %s." % report.dollars(budget.spent), file=sys.stderr)
     return ranking([combine(repo, rows) for repo, rows in zip(repos, reviews)])
 
 
@@ -120,8 +120,9 @@ def check(args, settings):
         found = any(f["file"] == "README.md" and row["reviewer"] in f["reported_by"] for f in ranked[0]["findings"])
         works = found and row["status"] == "complete"
         good = good and works
-        print("%-4s %s: %s" % ("OK" if works else "FAIL", row["reviewer"], "answered and found the planted line" if works
-                               else "; ".join(row["problems"]) or "answered, but missed the planted line"))
+        print("%-4s %s: %s (%s)" % (
+            "OK" if works else "FAIL", row["reviewer"], "answered and found the planted line" if works
+            else "; ".join(row["problems"]) or "answered, but missed the planted line", report.usage(row)))
     return 0 if good else EXIT_ERROR
 
 
