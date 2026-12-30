@@ -58,6 +58,18 @@ uv sync --locked --extra aws
 
 Or put a Bedrock API key in `AWS_BEARER_TOKEN_BEDROCK`, with no package needed. AWS advises short-term keys (up to 12 hours) over long-term ones.
 
+### Limits and billing
+
+Google's free tier doesn't include the default Gemini model, so a free key fails with a limit of 0. Turn on billing in Google AI Studio, or set `GEMINI_MODEL=gemini-4-hydrogen`, which the free tier does include. On the free tier, Google may use what you send.
+
+The script retries an ordinary rate limit and says how long it waits. It stops using a provider at once when waiting won't help: no credit, a spending cap, a daily quota, or a limit of 0. To leave a provider out, name only the others in `.env`:
+
+```bash
+AI_REVIEW_REVIEWERS=claude,openai,bedrock
+```
+
+### Choice of Bedrock model
+
 The default Bedrock model is not a Claude, GPT or Gemini model on purpose, so that it adds an independent opinion. Any Bedrock model works if it supports the Converse API with structured output.
 
 ## Use

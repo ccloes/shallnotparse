@@ -3,7 +3,7 @@
 """Run every reviewer over every request, side by side, without passing the spending limit."""
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
 from . import clean
 from .prompt import SCHEMA, SYSTEM, BadReply, parse
@@ -11,6 +11,7 @@ from .transport import CallError
 
 PER_REVIEWER = 3   # requests at the same time to one provider
 TRIES = 3
+QUIET = 15         # seconds without news before a sign of life
 
 
 class Budget:
@@ -71,25 +72,30 @@ def likely_cost(reviewer, request):
     return reviewer.cost(request.tokens, 1_000 + request.tokens // 10)
 
 
-def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, sleep=time.sleep):
+def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, sleep=None):
     """repo_requests holds one list of requests per repo. Returns one list of Reviews per repo."""
     reviews = [[Review(reviewer, requests) for reviewer in reviewers] for requests in repo_requests]
     lock = threading.Lock()
     stopped = {}  # reviewer label: why none of its other requests can work
-    cancelled = threading.Event()  # Ctrl+C: send nothing more
+    cancelled = threading.Event()  # Ctrl+C: send nothing more, and end a wait at once
+    sleep = sleep or cancelled.wait
+    active = {}   # request under way: (reviewer, when it went out), for the sign of life
 
-    def one(review, request):
+    def one(review, request, name):
+        """Send a request, again if that can help. Returns the problem if it failed."""
         label = review.reviewer.label
-        if label in stopped:
-            return note(review, stopped[label])
         for attempt in range(1, TRIES + 1):
+            if label in stopped:
+                return note(review, stopped[label])
             if cancelled.is_set():
                 return note(review, "stopped by you")
             message, codes = request.build()
             held = worst_cost(review.reviewer, request)
             if not budget.reserve(held):
                 return note(review, "spending limit reached, so not everything was sent (--max-usd)")
-            cost, wait, again = held, 0, False  # if anything unforeseen happens, count the most
+            cost, pause, again = held, 0, False  # if anything unforeseen happens, count the most
+            with lock:
+                active[name] = label, time.monotonic()
             try:
                 reply = review.reviewer.call(SYSTEM, message, SCHEMA)
                 if reply.input_tokens is not None and reply.output_tokens is not None:
@@ -111,10 +117,14 @@ def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, 
                 problem, again = "unusable reply: %s" % err, attempt < 2
             except CallError as err:
                 problem = clean(settings.scrub(str(err)), 300)
-                if err.status == 404:
+                if err.lasting:
+                    problem += (" | Trying again now won't help. Turn on billing or raise the limit at %s, or leave %s "
+                                "out: name only the others in AI_REVIEW_REVIEWERS in .env") % (
+                                    review.reviewer.company, review.reviewer.name)
+                elif err.status == 404:
                     problem += " | To use another model, set %s_MODEL in .env" % review.reviewer.name.upper()
                 cost = held if err.billed else 0.0
-                again, wait = err.retry and attempt < TRIES, err.wait or 2 ** attempt
+                again, pause = err.retry and attempt < TRIES, err.wait or 2 ** attempt
                 if err.fatal:
                     stopped[label] = problem
             except Exception as err:  # an adapter tripped over an odd answer
@@ -123,19 +133,38 @@ def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, 
                 budget.settle(held, cost)
                 with lock:
                     review.cost += cost
+                    active.pop(name, None)
             if not again:
                 return note(review, problem)
-            sleep(wait)
+            progress("%s: %s. Trying again %s (try %d of %d)" % (
+                name, problem, "in %d s" % pause if pause else "now", attempt + 1, TRIES))
+            sleep(pause)
         return None
 
     def note(review, problem):
         with lock:
             if problem not in review.errors:
                 review.errors.append(problem)
+        return problem
 
-    def work(review, request, repo_number):
-        one(review, request)
-        progress("repo %d: %s has done a request" % (repo_number + 1, review.reviewer.label))
+    def work(review, request, number, index):
+        if cancelled.is_set():
+            return
+        label = review.reviewer.label
+        name = label if len(jobs) == len(reviewers) else "%s, repo %d, request %d of %d" % (
+            label, number + 1, index + 1, len(repo_requests[number]))
+        known = label in stopped
+        problem = one(review, request, name)
+        if not known and not cancelled.is_set():
+            progress("%s: %s" % (name, "gave up: " + problem if problem else "answered"))
+
+    def still_waiting():
+        now = time.monotonic()
+        with lock:
+            rows = sorted((now - since, label) for label, since in active.values())
+        if rows:
+            labels = list(dict.fromkeys(label for _, label in rows))
+            progress("Still waiting for %s (%d s so far)" % (", ".join(labels), rows[-1][0]))
 
     # The first request of each repo holds the files that steer agents, so those go first.
     jobs = [(index, number, slot, request) for number, requests in enumerate(repo_requests)
@@ -143,10 +172,17 @@ def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, 
     jobs.sort(key=lambda job: job[:3])
     pools = [ThreadPoolExecutor(PER_REVIEWER) for _ in reviewers]
     try:
-        waiting = [pools[slot].submit(work, reviews[number][slot], request, number)
-                   for _, number, slot, request in jobs]
-        for future in waiting:
-            future.result()
+        if jobs:
+            progress("Sending %d request%s to %s" % (
+                len(jobs), "" if len(jobs) == 1 else "s", ", ".join(r.label for r in reviewers)))
+        pending = {pools[slot].submit(work, reviews[number][slot], request, number, index)
+                   for index, number, slot, request in jobs}
+        while pending:
+            done, pending = wait(pending, timeout=QUIET, return_when=FIRST_COMPLETED)
+            for future in done:
+                future.result()
+            if not done:
+                still_waiting()
     except BaseException:
         cancelled.set()
         raise

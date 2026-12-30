@@ -5,21 +5,30 @@
 No redirects: a redirect could carry a key to another server.
 """
 import json
+import math
+import re
 import socket
 import urllib.error
 import urllib.request
 
 MAX_REPLY = 20_000_000
 RETRY = {408, 409, 425, 429, 500, 502, 503, 504, 529}
+MAX_WAIT = 90  # seconds; a provider that asks for more is not worth waiting for
+# Limits that a retry can't get past: no credit, a spending cap, a daily quota, or a limit of
+# 0 (a model that the plan doesn't include). An ordinary rate limit has none of these.
+LASTING = re.compile(r"insufficient_quota|credit[_ ]balance|(spend|usage)_limit_(exceeded|reached)|"
+                     r"\blimit:? 0\b(?!\.\d)|per[ _]?day", re.I)
 SCHEME = "https://"  # the tests use a local http server
 
 
 class CallError(Exception):
     """A request failed. `retry` says if trying again can help, `fatal` that every other
-    request will fail too (a wrong key), and `billed` that it may still cost money."""
+    request will fail too (a wrong key), `billed` that it may still cost money, and `lasting`
+    that it is a limit that trying again soon won't get past."""
 
-    def __init__(self, message, retry=False, fatal=False, billed=False, wait=0, status=0):
+    def __init__(self, message, retry=False, fatal=False, billed=False, wait=0, status=0, lasting=False):
         super().__init__(message)
+        self.lasting = lasting
         self.retry, self.fatal, self.billed, self.wait, self.status = retry, fatal, billed, wait, status
 
 
@@ -42,11 +51,15 @@ def _describe(body):
     return value if isinstance(value, str) else ""
 
 
-def error_for(status, detail="", wait=0):
+def error_for(status, detail="", wait=0, body=""):
     message = "HTTP %d%s" % (status, ": " + detail if detail else "")
+    lasting = status == 402 or status in (400, 403, 429) and bool(LASTING.search(body or detail))
+    if wait > MAX_WAIT:
+        message += " (the provider asks to wait %d minutes)" % math.ceil(wait / 60)
+    stop = lasting or wait > MAX_WAIT
     # A server that gave up waiting (408, 504) may have done the work.
-    return CallError(message, retry=status in RETRY, fatal=status in (401, 402, 403, 404),
-                     billed=status in (408, 504), wait=wait, status=status)
+    return CallError(message, retry=status in RETRY and not stop, fatal=stop or status in (401, 402, 403, 404),
+                     billed=status in (408, 504), wait=wait, status=status, lasting=lasting)
 
 
 def post(url, headers, body, timeout):
@@ -59,11 +72,11 @@ def post(url, headers, body, timeout):
             data = response.read(MAX_REPLY + 1)
     except urllib.error.HTTPError as err:
         try:
-            detail = _describe(err.read(100_000))
+            text = err.read(100_000).decode("utf-8", "replace")
         except OSError:
-            detail = ""
+            text = ""
         wait = err.headers.get("retry-after", "") if err.headers else ""
-        raise error_for(err.code, detail, min(int(wait), 60) if wait.isdigit() else 0)
+        raise error_for(err.code, _describe(text), int(wait) if re.fullmatch(r"[0-9]{1,8}", wait) else 0, text)
     except (socket.timeout, TimeoutError):
         raise CallError("no answer within %d seconds" % timeout, billed=True)
     except urllib.error.URLError as err:

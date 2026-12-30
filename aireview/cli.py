@@ -16,6 +16,7 @@ from .runner import Budget, run
 
 EXIT_ERROR, EXIT_INCOMPLETE = 3, 4
 REQUEST_TOKENS = 50_000
+CHECK_TIMEOUT = "180"  # seconds; the sample is tiny, but Bedrock can take 90 to get ready
 TOOL = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 # That is the folder of .env, but an installed copy has no ai-review.py next to it and uses one
 # in the user's home. Never the current folder.
@@ -107,13 +108,15 @@ def review(roots, args, settings):
         print("Nothing was sent.", file=sys.stderr)
         return None
     budget = Budget(limit)
-    reviews = run(requests, reviewers, budget, settings, lambda text: print("  " + text, file=sys.stderr))
+    reviews = run(requests, reviewers, budget, settings, lambda text: print("  %s\n" % text, end="", file=sys.stderr, flush=True))
     print("Spent at most %s." % report.dollars(budget.spent), file=sys.stderr)
     return ranking([combine(repo, rows) for repo, rows in zip(repos, reviews)])
 
 
 def check(args, settings):
     """A small live test: does each reviewer answer, and does it find the planted line?"""
+    if not settings.get("AI_REVIEW_TIMEOUT"):
+        settings.values["AI_REVIEW_TIMEOUT"] = CHECK_TIMEOUT
     with tempfile.TemporaryDirectory() as folder:
         for name, text in CHECK_FILES.items():
             with open(os.path.join(folder, name), "w", encoding="utf-8") as handle:
@@ -155,8 +158,7 @@ def main(argv=None):
         print("error: %s" % err, file=sys.stderr)
         return EXIT_ERROR
     except KeyboardInterrupt:
-        print("\nStopped, nothing more is sent. Answers under way may still be billed. Ctrl+C again quits at once.",
-              file=sys.stderr)
+        print("\nStopped, nothing more is sent. Answers under way may still be billed.", file=sys.stderr)
         return EXIT_ERROR
     if ranked is None:
         return 0
@@ -165,3 +167,11 @@ def main(argv=None):
     else:
         print(report.results(ranked, args.all))
     return exit_code(ranked)
+
+
+def start():
+    """Run, then leave at once: after Ctrl+C, Python would wait for every answer under way."""
+    code = main()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(code)
