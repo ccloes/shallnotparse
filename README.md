@@ -1,4 +1,10 @@
-# shallnotparse
+<h1 align="center">shallnotparse</h1>
+
+<p align="center">
+  <img src="docs/images/wizard.png" width="504" alt="Pixel-art wizard holding up a glowing shield of code brackets against a green bug">
+</p>
+
+<p align="center"><strong>You shall not parse!!</strong></p>
 
 Scan a repository for red flags **before** you open it with an AI coding agent such as Claude Code or Cursor. You get a score out of 100, a grade from A to F, and the evidence behind it.
 
