@@ -24,7 +24,7 @@ python3 -I ai-review.py --check
 |---|---|---|---|
 | `claude` | `ANTHROPIC_API_KEY` | `claude-opus-5-6` | This model needs 30-day data retention |
 | `openai` | `OPENAI_API_KEY` | `gpt-6.2-sol` | Abuse logs for up to 30 days. Storage of the answer is switched off |
-| `gemini` | `GEMINI_API_KEY` | `gemini-4-argon` (paid keys only) | Storage of the answer is switched off. On a free key, Google may use what you send to improve its products |
+| `gemini` | `GEMINI_API_KEY` | `gemini-4-carbon` (paid keys only) | Storage of the answer is switched off. On a free key, Google may use what you send to improve its products |
 | `bedrock` | `AWS_PROFILE` or `AWS_BEARER_TOKEN_BEDROCK` | `mistral.mistral-large-3-675b-instruct` | Your Bedrock data retention mode decides. AWS doesn't pass it to the model's maker |
 
 Checked in the providers' documentation in December 2026. Terms, prices and models change, so look again before you send anything sensitive.
@@ -98,7 +98,7 @@ The reviewed code may try to steer the reviewer.
 
 A model can still be fooled. That is why it helps to use several.
 
-Limits: each request holds up to about 50,000 tokens, so an attack spread over distant files may not be seen as one. Costs are estimates, on the high side. Set a limit at the provider too.
+Limits: each request holds up to about 50,000 tokens, so an attack spread over distant files may not be seen as one. The plan's costs are estimates. The spending limit goes by the highest each request could cost, then by the tokens the provider reports, and it counts a timeout in full. Set a limit at the provider too.
 
 Claude's safety filter sometimes declines security work. By default another Claude model then answers, and the report names it. `AI_REVIEW_CLAUDE_FALLBACK=off` switches that off.
 

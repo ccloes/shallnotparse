@@ -1,15 +1,27 @@
 # Copyright 2026 Chad Cloes
 # SPDX-License-Identifier: Apache-2.0
 """Text output: what would be sent, and the results."""
+import math
+
 from . import clean
 from .combine import FLAG, rank_of
-from .runner import TYPICAL_OUTPUT, worst_cost
+from .runner import likely_cost, worst_cost
 
 LABEL = {"flagged": "FLAGGED", "no flags": "NO FLAGS", "incomplete": "INCOMPLETE"}
 
 
 def plural(number, word):
     return "%d %s%s" % (number, word, "" if number == 1 else "s")
+
+
+def dollars(amount):
+    """Rounded up, so that "at most" stays true."""
+    return "$%.2f" % (math.ceil(round(amount * 100, 6)) / 100)
+
+
+def usage(row):
+    return "%s, %s tokens in, %s out" % (
+        dollars(row["cost_usd"]), format(row["tokens_in"], ","), format(row["tokens_out"], ","))
 
 
 def plan(repos, requests, reviewers, missing, limit, files):
@@ -33,16 +45,17 @@ def plan(repos, requests, reviewers, missing, limit, files):
     typical = highest = 0
     every = [request for group in requests for request in group]
     for reviewer in reviewers:
-        about = sum(reviewer.cost(r.tokens, TYPICAL_OUTPUT) for r in every)
+        about = sum(likely_cost(reviewer, r) for r in every)
         most = sum(worst_cost(reviewer, r) for r in every)
         typical, highest = typical + about, highest + most
-        out.append("  %-10s %s, %s: about $%.2f, at most $%.2f. Note: %s" % (
-            reviewer.company, reviewer.name, clean(reviewer.model, 80), about, most, reviewer.note))
+        out.append("  %-10s %s, %s: about %s, at most %s. Note: %s" % (
+            reviewer.company, reviewer.name, clean(reviewer.model, 80), dollars(about), dollars(most), reviewer.note))
         dearest = max((worst_cost(reviewer, r) for r in every), default=0)
         if dearest > limit:
-            out.append("             The spending limit is too low for this one: it needs $%.2f" % dearest)
+            out.append("             The spending limit is too low for this one: it needs %s" % dollars(dearest))
     out += ["  Not set up: " + ", ".join(missing)] if missing else []
-    out.append("\nCost: about $%.2f, at most $%.2f. It stops at $%.2f (--max-usd)." % (typical, min(highest, limit), limit))
+    out.append("\nCost: about %s, at most %s. It stops at $%.2f (--max-usd)." % (
+        dollars(min(typical, limit)), dollars(min(highest, limit)), limit))
     return "\n".join(out)
 
 
@@ -69,6 +82,7 @@ def one(result, everything):
     for row in result["reviewers"]:
         said = "%s, worst: %s, %s" % (row["verdict"], row["worst"] or "none", plural(row["findings"], "finding")) if row["verdict"] else "no review"
         out.append("  %-9s %s: %s, read %d%%" % (row["status"].upper(), row["reviewer"], said, row["read_share"] * 100))
+        out.append("            %s" % usage(row))
         name = row["reviewer"].partition(":")[2]
         other = [m for m in row["answered_by"] if not m.startswith(name)]
         if other:

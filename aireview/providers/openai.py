@@ -28,5 +28,8 @@ class OpenAI(Provider):
         if any(c.get("type") == "refusal" for c in content):
             raise CallError("the model declined", billed=True)
         text = "".join(c["text"] for c in content if c.get("type") == "output_text" and isinstance(c.get("text"), str))
-        return Reply(text, count(dig(data, "usage", "input_tokens")), count(dig(data, "usage", "output_tokens")),
+        into = count(dig(data, "usage", "input_tokens"))
+        # Tokens stored for reuse are billed at 1.25 times the input price.
+        stored = count(dig(data, "usage", "input_tokens_details", "cache_write_tokens")) or 0
+        return Reply(text, None if into is None else into + (stored + 3) // 4, count(dig(data, "usage", "output_tokens")),
                      data.get("model") or self.model)

@@ -9,8 +9,10 @@ class Gemini(Provider):
     name = "gemini"
     company = "Google"
     key = "GEMINI_API_KEY"
-    default_model = "gemini-4-argon"
-    prices = {"gemini-4-argon": (4, 20), "gemini-3.8-flash": (1.5, 7.5)}
+    default_model = "gemini-4-carbon"
+    # Argon is closed to new users, and Google answers older ones with Carbon.
+    prices = {"gemini-4-carbon": (4, 20), "gemini-4-neon": (3, 15), "gemini-4-hydrogen": (1.5, 7.5),
+              "gemini-3.8-flash": (1.5, 7.5), "gemini-4-argon": (4, 20)}
     max_output = 32_768  # Google advises at least this for Gemini 4
     note = "on a free key, Google may use what you send to improve its products"
 
@@ -18,6 +20,8 @@ class Gemini(Provider):
         body = {"model": self.model, "system_instruction": system, "input": message, "store": False,
                 "generation_config": {"max_output_tokens": self.max_output},
                 "response_format": {"type": "text", "mime_type": "application/json", "schema": schema}}
+        if self.model.startswith("gemini-4"):
+            body["cache_control"] = {"mode": "off"}  # each request is sent once, so storing it only costs more
         data = post("https://generativelanguage.googleapis.com/v1beta/interactions",
                     {"x-goog-api-key": self.settings.get(self.key), "Api-Revision": "2026-05-20"}, body, self.timeout)
         status = data.get("status")

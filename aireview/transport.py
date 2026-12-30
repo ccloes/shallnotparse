@@ -18,9 +18,9 @@ class CallError(Exception):
     """A request failed. `retry` says if trying again can help, `fatal` that every other
     request will fail too (a wrong key), and `billed` that it may still cost money."""
 
-    def __init__(self, message, retry=False, fatal=False, billed=False, wait=0):
+    def __init__(self, message, retry=False, fatal=False, billed=False, wait=0, status=0):
         super().__init__(message)
-        self.retry, self.fatal, self.billed, self.wait = retry, fatal, billed, wait
+        self.retry, self.fatal, self.billed, self.wait, self.status = retry, fatal, billed, wait, status
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -44,7 +44,9 @@ def _describe(body):
 
 def error_for(status, detail="", wait=0):
     message = "HTTP %d%s" % (status, ": " + detail if detail else "")
-    return CallError(message, retry=status in RETRY, fatal=status in (401, 402, 403, 404), wait=wait)
+    # A server that gave up waiting (408, 504) may have done the work.
+    return CallError(message, retry=status in RETRY, fatal=status in (401, 402, 403, 404),
+                     billed=status in (408, 504), wait=wait, status=status)
 
 
 def post(url, headers, body, timeout):
