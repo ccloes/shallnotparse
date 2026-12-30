@@ -14,11 +14,21 @@ Requires Python 3.9+. No packages are needed, except `boto3` for the normal AWS 
 cp .env.example .env && chmod 600 .env
 ```
 
+The installed `ai-review` command reads `~/.config/shallnotparse/.env` instead:
+
+```bash
+mkdir -p ~/.config/shallnotparse
+curl -fsSL https://raw.githubusercontent.com/ccloes/shallnotparse/main/.env.example -o ~/.config/shallnotparse/.env
+chmod 600 ~/.config/shallnotparse/.env
+```
+
 Fill in the keys you have in `.env`. One is enough. Then try it on a tiny built-in sample, which costs a few cents and sends nothing of yours:
 
 ```bash
 python3 -I ai-review.py --check
 ```
+
+With the installed command, write `ai-review` in place of `python3 -I ai-review.py`, here and below.
 
 | Reviewer | Setting | Default model | What the provider keeps |
 |---|---|---|---|
@@ -31,11 +41,18 @@ Checked in the providers' documentation in December 2026. Terms, prices and mode
 
 ### AWS sign-in
 
-Prefer your normal AWS sign-in, such as SSO or a role. It leaves no lasting key in a file. Set `AWS_PROFILE` in `.env` (one that is only set in your shell doesn't switch Bedrock on), sign in as usual, and give Python `boto3`:
+Prefer your normal AWS sign-in, such as SSO or a role. It leaves no lasting key in a file. Set `AWS_PROFILE` in `.env` (one that is only set in your shell doesn't switch Bedrock on), sign in as usual, and add the `aws` extra, which is `boto3`:
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install boto3
+uv tool install "shallnotparse[aws] @ git+https://github.com/ccloes/shallnotparse"
 aws sso login --profile your-profile
+ai-review --check --reviewers bedrock
+```
+
+That takes the newest `boto3`. For the exact versions in `uv.lock`, use a clone:
+
+```bash
+uv sync --locked --extra aws
 .venv/bin/python -I ai-review.py --check --reviewers bedrock
 ```
 
@@ -94,7 +111,7 @@ The reviewed code may try to steer the reviewer.
 - Each file ends with a random code that the reviewer has to repeat. Without it, the file counts as not read.
 - Answers must fit one exact format. Anything else counts as a failed review, never as a clean one.
 - Text that tries to influence the review is reported as `reviewer-manipulation`.
-- Keys are read from the environment or from this tool's own `.env`, never from a `.env` in a repo under review. They only go to the addresses in `aireview/providers/`, and redirects are refused.
+- Keys are read from the environment or from this tool's own `.env` (for the installed command, `~/.config/shallnotparse/.env`), never from a `.env` in a repo under review. They only go to the addresses in `aireview/providers/`, and redirects are refused.
 
 A model can still be fooled. That is why it helps to use several.
 
