@@ -16,9 +16,9 @@ from .runner import Budget, run
 
 EXIT_ERROR, EXIT_INCOMPLETE = 3, 4
 REQUEST_TOKENS = 50_000
-# The folder of .env: this tool's own, or for the installed command, which has no ai-review.py
-# next to it, one in the user's home. Never the current folder.
 TOOL = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+# That is the folder of .env, but an installed copy has no ai-review.py next to it and uses one
+# in the user's home. Never the current folder.
 if not os.path.isfile(os.path.join(TOOL, "ai-review.py")):
     TOOL = os.path.expanduser("~/.config/shallnotparse")
 

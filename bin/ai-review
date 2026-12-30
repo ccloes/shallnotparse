@@ -13,4 +13,5 @@ if [ ! -x "$python" ]; then
     echo "error: this file only works once installed. From a clone, run python3 -I ai-review.py" >&2
     exit 3
 fi
-exec "$python" -I -B -c 'import sys; sys.argv[0] = "ai-review"; from aireview.cli import main; sys.exit(main())' "$@"
+# start() comes with the Ctrl+C change. Until that is merged, main() does the same job.
+exec "$python" -I -B -c 'import sys; sys.argv[0] = "ai-review"; from aireview import cli; sys.exit(getattr(cli, "start", cli.main)())' "$@"
