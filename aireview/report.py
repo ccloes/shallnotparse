@@ -1,0 +1,99 @@
+# Copyright 2026 Chad Cloes
+# SPDX-License-Identifier: Apache-2.0
+"""Text output: what would be sent, and the results."""
+from . import clean
+from .combine import FLAG, rank_of
+from .runner import TYPICAL_OUTPUT, worst_cost
+
+LABEL = {"flagged": "FLAGGED", "no flags": "NO FLAGS", "incomplete": "INCOMPLETE"}
+
+
+def plural(number, word):
+    return "%d %s%s" % (number, word, "" if number == 1 else "s")
+
+
+def plan(repos, requests, reviewers, missing, limit, files):
+    """Lines that tell the user what leaves the computer, for whom, and at what cost."""
+    out = ["This sends source code to other companies."]
+    for repo, group in zip(repos, requests):
+        out.append("\n%s" % clean(repo.root, 300))
+        paths = list(dict.fromkeys(p.path for p in repo.parts))
+        out.append("  %s, about %s tokens, in %s per reviewer" % (
+            plural(len(paths), "file"), format(repo.tokens, ","), plural(len(group), "request")))
+        if repo.masked:
+            out.append("  %s with a masked secret" % plural(len(repo.masked), "line"))
+        if repo.gaps:
+            out.append("  Not sent, so not reviewed (%d):" % len(repo.gaps))
+            out += ["    %s: %s" % (clean(g["path"], 200), g["reason"]) for g in repo.gaps[:None if files else 5]]
+            if len(repo.gaps) > 5 and not files:
+                out.append("    and %d more (--files lists all)" % (len(repo.gaps) - 5))
+        if files:
+            out += ["  Sent:"] + ["    " + clean(path, 200) for path in paths]
+    out.append("\nReviewers:")
+    typical = highest = 0
+    every = [request for group in requests for request in group]
+    for reviewer in reviewers:
+        about = sum(reviewer.cost(r.tokens, TYPICAL_OUTPUT) for r in every)
+        most = sum(worst_cost(reviewer, r) for r in every)
+        typical, highest = typical + about, highest + most
+        out.append("  %-10s %s, %s: about $%.2f, at most $%.2f. Note: %s" % (
+            reviewer.company, reviewer.name, clean(reviewer.model, 80), about, most, reviewer.note))
+        dearest = max((worst_cost(reviewer, r) for r in every), default=0)
+        if dearest > limit:
+            out.append("             The spending limit is too low for this one: it needs $%.2f" % dearest)
+    out += ["  Not set up: " + ", ".join(missing)] if missing else []
+    out.append("\nCost: about $%.2f, at most $%.2f. It stops at $%.2f (--max-usd)." % (typical, min(highest, limit), limit))
+    return "\n".join(out)
+
+
+def results(ranked, everything=False):
+    out = []
+    if len(ranked) > 1:
+        out.append("\nRanking, worst first:")
+        for number, result in enumerate(ranked, 1):
+            top = [f for f in result["findings"] if f["severity"] == result["worst"]]
+            agree = max((len(f["reported_by"]) for f in top), default=0)
+            detail = "%s, reported by %d of %d" % (result["worst"], agree, len(result["reviewers"])) if top else "nothing reported"
+            out.append("%3d. %-10s %s: %s, %d%% read" % (
+                number, LABEL[result["result"]], result["name"], detail, result["read_share"] * 100))
+    for result in ranked:
+        out += one(result, everything)
+    out.append("\nReviewers can miss things and can be steered. No flags does not mean a repo is safe.\n")
+    return "\n".join(out)
+
+
+def one(result, everything):
+    out = ["", "=" * 72, "Repo:   %s" % result["repo"], "Result: %s" % LABEL[result["result"]] + (
+        "" if result["complete"] else " (not everything was reviewed)" if result["result"] == "flagged"
+        else ": do not read this as clean"), "", "Reviewers:"]
+    for row in result["reviewers"]:
+        said = "%s, worst: %s, %s" % (row["verdict"], row["worst"] or "none", plural(row["findings"], "finding")) if row["verdict"] else "no review"
+        out.append("  %-9s %s: %s, read %d%%" % (row["status"].upper(), row["reviewer"], said, row["read_share"] * 100))
+        name = row["reviewer"].partition(":")[2]
+        other = [m for m in row["answered_by"] if not m.startswith(name)]
+        if other:
+            out.append("            answered by %s" % ", ".join(other))
+        out += ["            %s" % problem for problem in row["problems"]]
+    shown = [f for f in result["findings"] if everything or rank_of(f["severity"]) >= FLAG - 1][:None if everything else 30]
+    out += ["", "Findings:" if result["findings"] else "Findings: none"]
+    for f in shown:
+        out.append("[%-8s] %s%s" % (f["severity"].upper(), f["file"], ":%d" % f["line"] if f["line"] else ""))
+        out.append("           %s (%s)" % (f["why"], f["category"]))
+        if f["quote"]:
+            out.append("           > %s%s" % (f["quote"], "" if f["quote_found"] else "   (this text was not found in the file)"))
+        out.append("           Reported by: " + ", ".join("%s (%s)" % pair for pair in f["reported_by"].items()))
+        if everything:
+            out += ["           %s: %s" % pair for pair in f["other_explanations"].items()]
+        if f["not_reported_by"] and rank_of(f["severity"]) >= FLAG:
+            out.append("           DISAGREE, read it and did not report it: " + ", ".join(f["not_reported_by"]))
+        if f["not_read_by"]:
+            out.append("           Did not read it: " + ", ".join(f["not_read_by"]))
+    if len(shown) < len(result["findings"]):
+        out.append("%s not shown; use --all." % plural(len(result["findings"]) - len(shown), "small finding"))
+    if result["not_sent"]:
+        out.append("\nNot sent to any reviewer (%d):" % len(result["not_sent"]))
+        out += ["  %s: %s" % (g["path"], g["reason"]) for g in result["not_sent"][:None if everything else 10]]
+    if result["masked"]:
+        places = ["%s:%d" % (m["path"], m["line"]) for m in result["masked"][:None if everything else 10]]
+        out.append("\nLooked like secrets, so masked and not reviewed (%d): %s" % (len(result["masked"]), ", ".join(places)))
+    return out

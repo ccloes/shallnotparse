@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+
+# Keys. Only the empty example belongs in the repo.
+.env
+.env.*
+!.env.example

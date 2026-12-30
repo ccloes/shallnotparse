@@ -1,0 +1,87 @@
+# shallnotparse
+
+Scan a repository for red flags **before** you open it with an AI coding agent such as Claude Code or Cursor. You get a score out of 100, a grade from A to F, and the evidence behind it.
+
+It is plain Python with no dependencies. It is read-only: it runs nothing from the target repo (not even `git`, because a hostile `.git/config` can execute commands), follows no symlinks, and makes no network calls.
+
+> **A good grade is not proof that a repo is safe.** This finds known patterns only. For code from unknown authors, still use a VM or container with no credentials in it.
+
+## Usage
+
+Requires Python 3.9+ on macOS or Linux.
+
+```bash
+git clone https://github.com/ccloes/shallnotparse.git
+python3 -I shallnotparse/shallnotparse.py /path/to/repo
+```
+
+`-I` runs Python in isolated mode, so files in the current directory can't be imported by accident. `shallnotparse.py` needs the `shallnotparse` folder next to it, so copy or move them together.
+
+| Option | Effect |
+|---|---|
+| `--all` | Show every finding, including informational ones |
+| `--json` | Machine-readable output |
+| `--include-deps` | Also scan `node_modules`, virtualenvs, and similar folders |
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Grade A or B |
+| 1 | Grade C or D |
+| 2 | Grade F |
+| 3 | Usage or scan error |
+
+## What it looks for
+
+- **Agent config:** hooks (Claude Code, Codex, Gemini CLI, Cursor), helper commands, MCP servers, pre-approved tools, permission modes, and risky environment variables
+- **Injection text:** attempts to override instructions (also in Spanish, French and German), hide things from the user, bypass permissions, send private files to an address, or tell a reviewer what to conclude
+- **Agent instructions:** pushing code to an address, running a script before any work, and code that writes these files
+- **Hidden text:** invisible Unicode tags, bidirectional controls, variation selectors, zero-width characters, and injection text in HTML comments, base64, hex or look-alike letters
+- **Automatic execution:** VS Code tasks, devcontainer host commands, npm install scripts, `setup.py`, `.pth` files, git hooks, and git config
+- **CI:** GitHub workflows that run an AI agent on issues and comments from outsiders
+- **Malware patterns:** reverse shells, decode-and-execute, `curl | sh`, and code that touches credentials and the network
+
+## Grades
+
+| Grade | Score | Suggested handling |
+|---|---|---|
+| A | 90-100 | Normal care: keep permission prompts on |
+| B | 70-89 | Review the findings; use the sandbox and manual approvals |
+| C | 50-69 | Review every HIGH finding first |
+| D | 30-49 | Use only in a VM or container with no credentials |
+| F | 0-29 | Don't open or build it until the findings are explained |
+
+Any critical finding means an F, and only a critical finding can. Any high finding limits the grade to C or lower. Repeats of the same rule cost less each time, and minor findings are capped in total so that large repos aren't punished for their size.
+
+The weights are a judgment call, not an industry standard. Change them in `COST` and `GRADES` in `shallnotparse/scoring.py`.
+
+## Limits
+
+- Reworded, non-English, or well-hidden attacks can get through.
+- A bad grade isn't proof of malice. Security tools, and repos with a lot of agent config, score low. Scanning this repo flags its own rules and tests.
+- Only the first 20 MB of each file is scanned. A larger text file is a finding, and it is listed under "Not fully scanned" with skipped dependency folders. Binary files are not inspected.
+
+## Adding a check
+
+Each file in `shallnotparse/checks/` holds one group of checks, and a new file there is picked up by itself. [Adding a check](docs/adding-checks.md) has an example to copy.
+
+## Tests
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+The hostile samples are written to a temporary folder while the tests run. Nothing in them is executed.
+
+## AI review (optional)
+
+The scan above finds known patterns. `ai-review.py` finds reworded ones: it has any mix of Claude, OpenAI, Gemini and AWS Bedrock models read a repo, combines their findings, and ranks repos.
+
+**Unlike the scan, it sends source code to those companies and costs money.** It shows what would be sent, where and at what cost, and asks first. It needs your own API keys. See [AI review](docs/ai-review.md).
+
+```bash
+python3 -I shallnotparse/ai-review.py /path/to/repo --plan   # sends nothing
+```
+
+## License
+
+[Apache License 2.0](LICENSE)
