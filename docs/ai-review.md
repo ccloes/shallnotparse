@@ -144,7 +144,7 @@ Repos are ranked by their worst finding, then by the final grade if there is one
 Text files, most important first: agent instructions and settings, then READMEs, build files and workflows, docs, code, tests, and lock files last. Hidden characters are written out so that the reviewer sees them.
 
 - **Never sent:** `.env` files, key files and similar, your own API keys, and the contents of `.git`. Known kinds of keys inside other files are masked, and the report lists where. A secret in an unusual format can still get through.
-- **Not sent, and listed:** secret files, binaries, dependency folders (unless `--include-deps`), links that lead out of the repo, and whatever is over a limit. Each of these makes the result incomplete. Only pictures, fonts, sound, video and `.git` don't. The static scan checks `.git`.
+- **Not sent, and listed:** secret files, binaries, dependency folders (unless `--include-deps`), links that lead out of the repo or are not followed (a circle, or more than 40 links in a row), and whatever is over a limit. Each of these makes the result incomplete. Only pictures, fonts, sound, video and `.git` don't. The static scan checks `.git`.
 
 ## How it protects itself
 

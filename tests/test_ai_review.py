@@ -22,12 +22,13 @@ HOME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HOME)
 sys.dont_write_bytecode = True
 
-from aireview import SetupError, cli, config, final, leads as static, prompt, providers, report, runner, transport  # noqa: E402
+from aireview import SetupError, clean, cli, config, final, leads as static, prompt, providers, report, runner, transport  # noqa: E402
 from aireview.collect import NOTE, collect  # noqa: E402
 from aireview.combine import combine, ranking  # noqa: E402
 import compare_prompts  # noqa: E402
 from attacks import ATTACKS, HARMLESS, invisible  # noqa: E402
-from test_scan import DEEP, TOO_LONG, write_deep  # noqa: E402
+from test_scan import DEEP, LINKS, TOO_LONG, write_deep, write_links  # noqa: E402
+from shallnotparse.files import NOT_FOLLOWED  # noqa: E402
 
 FAKE_KEY = "sk-ant-test-0000000000000000"
 MARKER = re.compile(r"^=== BEGIN (F\d+) agents=(yes|no) lines (\d+)-(\d+) of (\d+\+?) path=(\".*\") ===$", re.M)
@@ -186,6 +187,15 @@ class Collecting(Case):
         self.assertEqual([p.path for p in repo.parts], ["AGENTS.md"])
         self.assertEqual({g["path"] for g in repo.gaps}, {"CLAUDE.md", "dir", "GEMINI.md", "gone"})
         self.assertEqual([s["path"] for s in repo.skipped], [".git", "fine.md"])
+
+    def test_long_chains_and_circles_of_links_are_gaps(self):
+        self.write("AGENTS.md", "x\n")
+        followed = write_links(self.root)
+        repo = self.collect()
+        self.assertEqual({g["path"]: g["reason"] for g in repo.gaps}, {
+            name: "link that leads out of the repo, not followed: " + clean(os.readlink(os.path.join(self.root, name)))
+            if name in followed else NOT_FOLLOWED for name in LINKS if name not in followed or name.startswith("out")})
+        self.assertEqual({s["path"] for s in repo.skipped}, {name for name in followed if name.startswith("in")})
 
     def test_very_deep_folders(self):
         write_deep(self, DEEP, "AGENTS.md", "x\n")
@@ -446,6 +456,83 @@ class Running(Case):
         time.sleep(0.3)
         self.assertLessEqual(before, 9)
         self.assertEqual(len(sent), before)
+
+    def listen_for_ctrl_c(self):
+        # A shell that starts the tests in the background has them ignore Ctrl+C.
+        self.addCleanup(signal.signal, signal.SIGINT, signal.signal(signal.SIGINT, signal.default_int_handler))
+
+    def test_ctrl_c_at_any_moment(self):
+        """Once at every line that the main thread runs, also inside Python's own thread code."""
+        self.listen_for_ctrl_c()
+        requests = [prompt.pack(self.collect().parts, 50_000)]
+
+        def run_and_press(when):
+            """How the run ended, and if it was long enough to press at this line."""
+            lines = 0
+
+            def trace(frame, event, arg):
+                nonlocal lines
+                if event == "line":
+                    lines += 1
+                    if lines == when:
+                        signal.raise_signal(signal.SIGINT)
+                return trace
+            sys.settrace(trace)
+            try:
+                runner.run(requests, [Scripted("r1", lambda m: time.sleep(0.01) or answer(m))], runner.Budget(5),
+                           config.Settings(environ={}))
+                return None, lines >= when
+            except BaseException as err:
+                return type(err), lines >= when
+            finally:
+                sys.settrace(None)
+        with mock.patch.object(runner, "GLANCE", 0.005):
+            for when in range(1, 10_000):
+                ended, pressed = run_and_press(when)
+                self.assertIs(ended, KeyboardInterrupt if pressed else None, "at line %d of the run" % when)
+                if not pressed:
+                    break
+        self.assertGreater(when, 100)
+
+    @unittest.skipUnless(hasattr(signal, "pthread_kill"), "needs signals for one thread")
+    def test_ctrl_c_that_does_not_wake_the_main_thread(self):
+        self.listen_for_ctrl_c()
+        presses, done = [], threading.Event()
+
+        def slow(message):
+            time.sleep(0.2)  # by now, the main thread waits
+            if not presses:
+                presses.append(True)
+                signal.pthread_kill(threading.get_ident(), signal.SIGINT)
+            done.wait(8)
+            return answer(message)
+        self.addCleanup(done.set)
+        start = time.monotonic()
+        with self.assertRaises(KeyboardInterrupt):
+            self.review(slow)
+        self.assertLess(time.monotonic() - start, 5)
+
+    def test_ctrl_c_while_a_request_waits_for_the_budget(self):
+        for n in range(1200):
+            self.write("src/f%d.py" % n, "x = 1\n")
+        requests = prompt.pack(self.collect().parts, 50_000)
+        self.assertGreater(len(requests), 1)
+        done = threading.Event()
+        self.addCleanup(done.set)
+        reviewer = Scripted("r1", lambda m: done.wait(8) and answer(m))
+        budget = runner.Budget(max(runner.worst_cost(reviewer, r) for r in requests) * 1.2)  # one at a time
+
+        def interrupted(pending, **kwargs):
+            time.sleep(0.2)
+            raise KeyboardInterrupt
+        with mock.patch.object(runner, "wait", interrupted), self.assertRaises(KeyboardInterrupt):
+            runner.run([requests], [reviewer], budget, config.Settings(environ={}))
+        self.assertGreater(budget.held, 0)
+        done.set()
+        time.sleep(0.3)
+        self.assertEqual((len(reviewer.calls), budget.running), (1, 0))
+        self.assertAlmostEqual(budget.held, 0)
+        self.assertGreater(budget.spent, 0)
 
     def test_a_failed_review_is_never_clean(self):
         def fail(error):

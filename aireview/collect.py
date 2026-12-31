@@ -11,6 +11,8 @@ import re
 import stat
 from fnmatch import fnmatchcase
 
+from shallnotparse.files import NOT_FOLLOWED, link_target
+
 from . import clean
 
 MAX_BYTES = 2_000_000   # read per file
@@ -272,7 +274,10 @@ def check_links(repo, links):
     listed anyway, whatever it leads to was not reviewed."""
     inside = repo.root.rstrip(os.sep) + os.sep
     for rel, full in links:
-        target = os.path.realpath(full)
+        target = link_target(full)
+        if target is None:
+            repo.gap(rel, NOT_FOLLOWED)
+            continue
         there = os.path.relpath(target, repo.root)
         if target.startswith(inside) and ".git" not in there.split(os.sep) and os.path.exists(target):
             repo.skipped.append({"path": rel, "reason": "link to " + there})

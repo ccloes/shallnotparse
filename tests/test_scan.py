@@ -11,7 +11,15 @@ import unittest
 
 HOME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(HOME, "shallnotparse.py")
+sys.path.insert(0, HOME)
+sys.dont_write_bytecode = True
+
+from shallnotparse.files import link_target  # noqa: E402
 DEEP = ["d"] * 1100  # more levels than Python allows in a recursion
+# Three chains of links, more than Python allows in a recursion. The last link of each leads to a file in
+# the repo, out of the repo, and to the first link.
+LINKS = {"%s%04d" % (chain, n): "%s%04d" % (chain, n - 1) if n else last
+         for chain, last in (("in", "AGENTS.md"), ("out", "/"), ("circle", "circle1199")) for n in range(1200)}
 TOO_LONG = ["d" * 200] * 25  # over 5000 bytes. Linux opens paths up to 4096, macOS up to 1024
 
 
@@ -28,6 +36,13 @@ def write_deep(case, folders, name, content):
     with os.fdopen(os.open(name, os.O_WRONLY | os.O_CREAT, 0o600, dir_fd=here), "w") as handle:
         handle.write(content)
     os.close(here)
+
+
+def write_links(root):
+    """Make LINKS in a folder. Returns the names of those with at most 40 links to follow."""
+    for name, target in LINKS.items():
+        os.symlink(target, os.path.join(root, name))
+    return {name for name in LINKS if name[:2] != "ci" and int(name[-4:]) < 40}
 
 
 class ScanCase(unittest.TestCase):
@@ -133,6 +148,24 @@ class ScanTest(ScanCase):
         report = self.scan()
         self.assertIn(("symlink-escape", "medium"), report["rules"])
         self.assertIn("pipe", [item["path"] for item in report["unscanned"]])
+
+    def test_long_chains_and_circles_of_links_are_reported(self):
+        self.write("AGENTS.md", "hello\n")
+        followed = write_links(self.root)
+        report = self.scan()
+        self.assertEqual({f["file"] for f in report["findings"] if f["rule"] == "symlink-escape"},
+                         {name for name in followed if name.startswith("out")})
+        self.assertEqual({item["path"] for item in report["unscanned"]}, set(LINKS) - followed)
+        self.assertIn(b"Not fully scanned (3520)", self.run_cli().stdout)
+
+    def test_where_a_link_leads(self):
+        os.mkdir(os.path.join(self.root, "d"))
+        self.write("d/a.txt", "hello\n")
+        for name, target in {"d/up": "../b", "b": "./d//a.txt", "abs": self.root + "/d/up", "gone": "d/no/../../../x",
+                             "through": "folder/up", "folder": "d", "past": "gone/../d/up", "root": "/", "file": "b/x"}.items():
+            os.symlink(target, os.path.join(self.root, name))
+            full = os.path.join(os.path.realpath(self.root), name)
+            self.assertEqual(link_target(full), os.path.realpath(full), name)
 
     def test_very_deep_folders(self):
         self.write("a.txt", "hello\n")

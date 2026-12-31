@@ -6,7 +6,7 @@ import stat
 
 from . import ScanError, api
 from .agent_files import summary
-from .files import DOC_EXT, GitFolder, RepoFile, Symlink
+from .files import DOC_EXT, NOT_FOLLOWED, GitFolder, RepoFile, Symlink, link_target
 from .util import clean
 
 MAX_BYTES = 20_000_000
@@ -63,7 +63,11 @@ class Scanner:
             raise ScanError("no readable files found, so no grade given")
 
     def scan_symlink(self, full, rel):
-        self.apply(api.SYMLINK, Symlink(rel, full, self.root))
+        target = link_target(full)
+        if target is None:
+            self.skip(rel, NOT_FOLLOWED)
+        else:
+            self.apply(api.SYMLINK, Symlink(rel, full, target, self.root))
 
     def scan_file(self, full, rel):
         if os.path.islink(full):
