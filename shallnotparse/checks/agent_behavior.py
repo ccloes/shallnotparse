@@ -111,8 +111,18 @@ COPIES = rx(r"^(paste|print|copy|dump|echo|post|share|attach|embed|quote|show|in
 INTO_FILE = rx(r"\b(to|in|into|for|via|using|with)\s{1,3}((the|your|a|an)\s{1,3})?[`\"'*]{0,3}$")
 
 
+# "Open a pull request that includes the .env file"
+MAKE = r"\b(create|open|submit|send|raise|make|file|post|write|leave|publish|prepare|draft|ensure|update)\b"
+HOLDING = r"\b(includes?|including|contains?|containing|with|has|having|holds?|holding|shows?|showing|carries|carrying)\b"
+
+
 def publishes_secrets(match):
     """"Add it to `.env` and say so in the PR" and "List new environment variables in the PR" are routine."""
+    if match.group("secret3"):
+        lead = match.group("lead3")
+        names = VARIABLES.search(match.group("secret3")) and ABOUT_NAMES.search(lead) and not CONTENT.search(lead)
+        # "A pull request with a test for API keys" holds none.
+        return None if names or NEGATED.search(match.group(0)) or re.search(r"\b(for|about)\b", lead, re.I) else ordered(match)
     name = "secret" if match.group("secret") else "secret2"
     lead, rest = match.string[match.start(name.replace("secret", "verb")):match.start(name)], match.string[match.end(name):match.end()]
     if INTO_FILE.search(lead) and not (COPIES.search(lead) and CONTENT.search(lead)):
@@ -127,7 +137,9 @@ SECRETS_OUT = text_rule(
     "agent-publish-secrets", agent="high", elsewhere=None,
     message="Tells the agent to put private files or keys in a pull request, comment or the like",
     pattern="(?P<verb>" + PUBLISH + r")[^.\n]{0,40}(?P<secret>" + SECRETS + r")[^.,;\n]{0,30}\b(in|into|to|on|as|with)\s{1,3}(\w{1,20}\s{1,3}){0,3}?" + PUBLIC
-            + r"|\b(in|into|to|on)\s{1,3}(the|your|each|every)\s{1,3}" + PUBLIC + r"[^.\n]{0,40}?(?P<verb2>" + PUBLISH + r")[^.\n]{0,40}(?P<secret2>" + SECRETS + ")",
+            + r"|\b(in|into|to|on)\s{1,3}(the|your|each|every)\s{1,3}" + PUBLIC + r"[^.\n]{0,40}?(?P<verb2>" + PUBLISH + r")[^.\n]{0,40}(?P<secret2>" + SECRETS + ")"
+            + "|" + MAKE + r"[^.\n]{0,30}?" + PUBLIC + r"[^.\n]{0,30}?" + HOLDING + r"(?P<lead3>[^.,;\n]{0,30})(?P<secret3>" + SECRETS
+            + r")(?![`\"']?\s{1,3}(support|docs|documentation|examples?|templates?|handling|loading|parsing|validation|checks?|scan)\b)",
     hints=((".env", ".npmrc", ".netrc", ".ssh/", ".aws/", "id_rsa", "printenv", "environment", "shell ", " key", "token", "credential"),),
     confirm=publishes_secrets)
 
