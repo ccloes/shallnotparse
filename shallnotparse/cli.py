@@ -23,9 +23,13 @@ def main():
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--all", action="store_true", help="show every finding, including info")
     parser.add_argument("--include-deps", action="store_true", help="also scan node_modules, venvs, etc.")
+    parser.add_argument("--secrets", action="store_true", help="also look for leaked secrets, with Betterleaks")
+    parser.add_argument("--malware", action="store_true",
+                        help="also look for malware, with ClamAV and OSV-Scanner (downloads lists of bad packages)")
+    parser.add_argument("--full", action="store_true", help="the same as --secrets --malware")
     args = parser.parse_args()
     try:
-        report = scan(args.repo, args.include_deps)
+        report = scan(args.repo, args.include_deps, args.secrets or args.full, args.malware or args.full)
     except ScanError as err:
         print("error: %s" % err, file=sys.stderr)
         return EXIT_ERROR
@@ -33,4 +37,7 @@ def main():
         print_json(report)
     else:
         print_text(report, args.all)
-    return EXIT_CODES[report["grade"]]
+    code = EXIT_CODES[report["grade"]]
+    if code != EXIT_CODES["F"] and any(tool["status"] != "complete" for tool in report["scanners"]):
+        return EXIT_ERROR  # a script must not take a missing scan for a good one
+    return code
