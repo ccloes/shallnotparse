@@ -35,8 +35,7 @@ jobs:
         env:
           BUILDX_BAKE_ENTITLEMENTS_FS: "0" # the runner's Compose has docker/compose issue 14285
         run: |
-          devcontainer() { npx --yes @devcontainers/cli@0.93.0 "$@" --workspace-folder .; }
-          devcontainer up
-          devcontainer exec sandbox-check
+          npx --yes @devcontainers/cli@0.93.0 up --workspace-folder .
+          npx --yes @devcontainers/cli@0.93.0 exec --workspace-folder . sandbox-check
       - if: failure()
         run: docker compose --file .devcontainer/compose.yaml logs --no-color
