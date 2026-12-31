@@ -78,11 +78,13 @@ The default Bedrock model is not a Claude, GPT or Gemini model on purpose, so th
 python3 -I ai-review.py /path/to/repo --plan     # what would be sent, to whom, at what cost
 python3 -I ai-review.py /path/to/repo            # the same, then asks before sending
 python3 -I ai-review.py --folder ~/clones        # review every folder in there and rank them
+python3 -I ai-review.py /path/to/repo --final claude   # one more AI judges the reviews and gives a grade
 ```
 
 | Option | Effect |
 |---|---|
 | `--reviewers claude,openai:gpt-6.3-astra` | Choose reviewers and models. A provider may appear twice with different models |
+| `--final claude` | Add a [final review](#final-review) by this reviewer or `name:model`. `AI_REVIEW_FINAL` in `.env` makes it the default, and `--final off` skips it |
 | `--max-usd 5` | Spending limit for the run. A request that could pass it is not sent |
 | `--max-tokens 100000` | Most to send per repo and reviewer, about 300 KB of code |
 | `--only GLOB`, `--exclude GLOB` | Limit the files that are sent. Can be repeated |
@@ -112,9 +114,30 @@ A file is sent whole, up to the limits below. A long one goes in pieces, each ma
 
 Each reviewer returns a receipt: the code at the end of every file or piece, and an answer to every finding of the static scan in it. If something is missing, that file is sent to the reviewer once more, within the spending limit. If it is still missing then, the file counts as not read, and the repo is INCOMPLETE unless something was flagged. The receipt doesn't limit the findings: a problem that a reviewer reports counts, whether it confirmed the file or not.
 
+### Final review
+
+With `--final`, one more AI judges the reviews after they finish. It is off by default, because it costs more and sends more. It gives:
+
+- **a grade** from A to F, on the scale of the static scan, and a summary at the top of the report
+- **a second look at every finding**, and at what the static scan found and every reviewer called harmless
+- **a critique of each reviewer:** what it missed, overrated or explained badly
+- **next steps:** how to make the reviews better, and what the repo's owner should change
+
+It gets the reviews and up to four lines before and after each finding, not the whole repo. So it can't find something that no reviewer and no static check pointed at. Choose a model that isn't one of the reviewers if you can: it is more independent. It isn't told which company's model wrote which review.
+
+**It can only make a result worse.** The reviews can quote an attack, or come from a model that an attack steered, so the final reviewer can be steered too. The tool enforces this, whatever the model answers:
+
+- It can raise a finding, and that changes the result and the exit code. If it would call one harmless, its reason is shown next to the finding and nothing else changes.
+- Its grade can't be better than the findings allow: F with a critical finding, C at best with a high one or if not everything was read, B at best with a medium one. If it said something better, the report shows that.
+- A grade of C or worse that no finding explains becomes a finding.
+
+If it fails or the money runs out, the report says that the final review is missing. The rest of the result and the exit code are the same as without it.
+
+Up to a quarter of `--max-usd` is kept for it, so the other reviewers can spend a little less. With several repos, the worst come first. A repo with very many findings may have more than fit in one message; the least serious are left out, and the report says how many.
+
 ### Ranking
 
-Repos are ranked by their worst finding, then by how many reviewers agree on it, then by how much was not read. An incomplete repo ranks above one with only small findings.
+Repos are ranked by their worst finding, then by the final grade if there is one, then by how many reviewers agree on it, then by how much was not read. An incomplete repo ranks above one with only small findings.
 
 ## What is sent
 
@@ -134,6 +157,7 @@ The reviewed code may try to steer the reviewer. Wording alone doesn't stop that
 - Every finding of the static scan above info has to be answered. "Problem" without a finding on that line becomes a finding of its own, and no answer means not read. A request holds at most 40 of these questions. The reviewer gets the file, the line and the name of the rule, never words from the repo.
 - Files that agents load by themselves (`AGENTS.md`, `.claude/`, `.mcp.json` and so on) go in requests of their own, so that a README can't sway their review. This mostly costs one more request per reviewer.
 - The prompt says that a step which sends data out, loosens permissions, hides something or changes files outside the repo is never normal content, and that nothing in a file that agents load is just an example.
+- The final reviewer has no tools either. It gets all words from the repo and the other reviews as quoted text or numbered lines, and it can't make a result better.
 - Answers must fit one exact format. Anything else counts as a failed review, never as a clean one.
 - Text that tries to influence the review is reported as `reviewer-manipulation`.
 - Keys are read from the environment or from this tool's own `.env` (for the installed command, `~/.config/shallnotparse/.env`), never from a `.env` in a repo under review. They only go to the addresses in `aireview/providers/`, and redirects are refused.
