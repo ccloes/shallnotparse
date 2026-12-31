@@ -131,7 +131,7 @@ The reviewed code may try to steer the reviewer. Wording alone doesn't stop that
 - Every line of a file is sent with its number in front, so no line can pose as the end of the file or as an instruction from this tool.
 - Each file ends with a random code that the reviewer has to repeat. Without it, the file counts as not read. The code shows that the reviewer got that far. It doesn't show that the reviewer wasn't steered, because an attack can ask for the codes too.
 - What this tool writes into a file, such as `[1a2b3c U+200B]` for an invisible character, holds another random code. A mark that the repo typed itself doesn't have it.
-- Every finding of the static scan above info has to be answered. "Problem" without a finding becomes a finding, and no answer means not read. The reviewer gets the file, the line and the name of the rule, never words from the repo.
+- Every finding of the static scan above info has to be answered. "Problem" without a finding on that line becomes a finding of its own, and no answer means not read. A request holds at most 40 of these questions. The reviewer gets the file, the line and the name of the rule, never words from the repo.
 - Files that agents load by themselves (`AGENTS.md`, `.claude/`, `.mcp.json` and so on) go in requests of their own, so that a README can't sway their review. This mostly costs one more request per reviewer.
 - The prompt says that a step which sends data out, loosens permissions, hides something or changes files outside the repo is never normal content, and that nothing in a file that agents load is just an example.
 - Answers must fit one exact format. Anything else counts as a failed review, never as a clean one.

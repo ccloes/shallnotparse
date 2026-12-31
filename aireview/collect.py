@@ -90,6 +90,7 @@ class Part:
         self.path, self.first, self.last, self.body = path, first, last, body
         self.total = total          # lines in the whole file: "120", or "120+" if not all of it was read
         self.agent = tier(path) == 0  # agents load it by themselves
+        self.cut = False            # its last line goes on, but the rest of it is not sent
         self.leads = []             # numbers in Repo.leads
         self.tokens = tokens(body) + 60  # with its markers
 
@@ -219,6 +220,7 @@ def split(rel, text, part_tokens, room, more=False):
         if used + cost + 60 > room:
             if lines:
                 parts.append(Part(rel, first, last, "".join(lines), total))
+                parts[-1].cut = number == last
             return parts, number
         if lines and size + cost > part_tokens:
             parts.append(Part(rel, first, last, "".join(lines), total))
@@ -230,6 +232,7 @@ def split(rel, text, part_tokens, room, more=False):
         used += cost
     if lines:
         parts.append(Part(rel, first, last, "".join(lines), total))
+        parts[-1].cut = more
     return parts, None
 
 

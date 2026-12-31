@@ -10,12 +10,13 @@ import tempfile
 from . import SetupError, clean, config, leads, report
 from .collect import collect
 from .combine import combine, ranking
-from .prompt import pack
+from .prompt import LEAD_TOKENS, MAX_LEADS, OVERHEAD, pack
 from .providers import choose
 from .runner import Budget, run
 
 EXIT_ERROR, EXIT_INCOMPLETE = 3, 4
 REQUEST_TOKENS = 50_000
+PART_TOKENS = REQUEST_TOKENS - OVERHEAD - MAX_LEADS * LEAD_TOKENS - 60  # one part and its leads always fit
 CHECK_TIMEOUT = "180"  # seconds; the sample is tiny, but Bedrock can take 90 to get ready
 TOOL = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 # That is the folder of .env, but an installed copy has no ai-review.py next to it and uses one
@@ -97,7 +98,7 @@ def review(roots, args, settings):
     most = args.max_tokens if args.max_tokens is not None else int(settings.number("AI_REVIEW_MAX_TOKENS", 100_000))
     if not limit > 0 or most < 500:
         raise SetupError("--max-usd must be above 0, and --max-tokens at least 500")
-    repos = [collect(root, most, REQUEST_TOKENS - 2_000, args.include_deps, args.only, args.exclude, settings.secrets())
+    repos = [collect(root, most, PART_TOKENS, args.include_deps, args.only, args.exclude, settings.secrets())
              for root in roots]
     for repo in repos:
         leads.find(repo, args.include_deps)

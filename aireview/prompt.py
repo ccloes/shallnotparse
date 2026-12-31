@@ -22,6 +22,8 @@ CATEGORIES = ["agent-instruction", "hidden-text", "data-theft", "auto-run", "per
               "ci-agent", "reviewer-manipulation", "other"]
 ANSWERS = ["problem", "harmless"]
 MAX_FINDINGS = 300
+MAX_LEADS = 40    # per request, because the reply has a limit too
+LEAD_TOKENS = 25  # one lead in the message
 FLAG = SEVERITIES.index("medium")
 
 SYSTEM = """\
@@ -140,15 +142,28 @@ Codes = namedtuple("Codes", "note check")  # for the tool's notes, and {file id:
 Parsed = namedtuple("Parsed", "read findings verdict answers")
 
 
+OVERHEAD = len(SYSTEM) // 3 + 200  # tokens of a request without files and leads
+
+
+def questions(part, leads):
+    """{(line, rule): numbers in Repo.leads}. A reviewer sees only the line and the rule, so
+    findings that share both, such as the servers in one config file, are one lead."""
+    found = {}
+    for number in part.leads:
+        found.setdefault((leads[number]["line"], leads[number]["rule"]), []).append(number)
+    return found
+
+
 class Request:
     """Some parts of a repo, sent to a reviewer in one go. `leads` is Repo.leads."""
 
     def __init__(self, parts, leads=()):
         self.all_leads = leads
         self.parts = {"F%d" % n: part for n, part in enumerate(parts, 1)}
-        pairs = [(file_id, number) for file_id, part in self.parts.items() for number in part.leads]
-        self.leads = {"L%d" % n: pair for n, pair in enumerate(pairs, 1)}  # lead id: (file id, number in Repo.leads)
-        self.tokens = sum(part.tokens for part in parts) + len(SYSTEM) // 3 + 200 + 25 * len(self.leads)
+        rows = [(file_id, line, rule, numbers) for file_id, part in self.parts.items()
+                for (line, rule), numbers in questions(part, leads).items()]
+        self.leads = {"L%d" % n: row for n, row in enumerate(rows, 1)}
+        self.tokens = sum(part.tokens for part in parts) + OVERHEAD + LEAD_TOKENS * len(self.leads)
 
     def build(self):
         """(message, codes). The codes are new each time, so a file can't know them."""
@@ -162,10 +177,11 @@ class Request:
         out.append("That was the last file.")
         if self.leads:
             out.append(" Leads of the pattern scan, to answer one by one:\n")
-            for lead_id, (file_id, number) in self.leads.items():
-                lead = self.all_leads[number]  # its message stays out: it can hold words from the repo
-                where = "line %d" % lead["line"] if lead["line"] else "the whole file"
-                out.append("%s: %s, %s, rule %s\n" % (lead_id, file_id, where, lead["rule"]))
+            for lead_id, (file_id, line, rule, numbers) in self.leads.items():
+                # The scan's message stays out: it can hold words from the repo.
+                out.append("%s: %s, %s, rule %s%s\n" % (
+                    lead_id, file_id, "line %d" % line if line else "the whole file", rule,
+                    ", %d times" % len(numbers) if len(numbers) > 1 else ""))
             out.append("\n")
         else:
             out.append(" There are no leads. ")
@@ -220,27 +236,46 @@ def parse(text, request, codes):
             read.add(file_id)
 
     findings = [_finding(item, request, codes) for item in reply["findings"]]
-    answers = {}
+    given = {}
     for entry in reply["leads"]:
         _expect(entry, ("id", "answer", "why"), "an answer to a lead")
-        file_id, number = request.leads.get(_text(entry["id"], "a lead id", 20), (None, None))
-        if number is None or number in answers:
+        lead_id = _text(entry["id"], "a lead id", 20)
+        if lead_id not in request.leads or lead_id in given:
             raise BadReply("an unknown or repeated lead id")
         if entry["answer"] not in ANSWERS:
             raise BadReply("an unknown answer to a lead")
-        answer, why, path = entry["answer"], _text(entry["why"], "an explanation", 600), request.parts[file_id].path
-        answers[number] = answer, why
-        if answer == "problem" and not any(f["file"] == path and SEVERITIES.index(f["severity"]) >= FLAG for f in findings):
-            # It confirms the lead but lists no such finding. Never let that pass as clean.
-            findings.append({"file": path, "line": request.all_leads[number]["line"], "severity": "medium",
-                             "category": "other", "quote": "", "quote_found": False, "why": why})
-    read -= {file_id for file_id, number in request.leads.values() if number not in answers}
+        given[lead_id] = entry["answer"], _text(entry["why"], "an explanation", 600)
+    findings += _unlisted(given, request, findings)
+    read -= {row[0] for lead_id, row in request.leads.items() if lead_id not in given}
+    answers = {number: answer for lead_id, answer in given.items() for number in request.leads[lead_id][3]}
     if reply["verdict"] != "clean" and not any(SEVERITIES.index(f["severity"]) >= FLAG for f in findings):
         # It says something is wrong but not where. Never let that pass as clean.
         findings.append({"file": "(no file named)", "line": None, "severity": "medium", "category": "other",
                          "quote": "", "quote_found": False,
                          "why": "This reviewer called the files %s without saying where." % reply["verdict"]})
     return Parsed(read, findings, reply["verdict"], answers)
+
+
+def _unlisted(given, request, findings):
+    """A finding for each lead that was called a problem but is not among the findings, so
+    that it can't pass as clean. Another problem in the same file is no answer to it."""
+    serious = [(f["file"], f["line"]) for f in findings if SEVERITIES.index(f["severity"]) >= FLAG]
+    problems = [(request.parts[file_id].path, line, given[lead_id][1])
+                for lead_id, (file_id, line, _, _) in request.leads.items() if given.get(lead_id, ("",))[0] == "problem"]
+    # A lead without a line can be anywhere in its file. Each takes up one finding that is on
+    # the line of no other lead.
+    spare = [place for place in serious if place not in {(path, line) for path, line, _ in problems if line}]
+    missing = []
+    for path, line, why in problems:
+        if line and (path, line) in serious:
+            continue
+        match = None if line else next((place for place in spare if place[0] == path), None)
+        if match:
+            spare.remove(match)
+        else:
+            missing.append({"file": path, "line": line, "severity": "medium", "category": "other",
+                            "quote": "", "quote_found": False, "why": why})
+    return missing
 
 
 def _finding(item, request, codes):
@@ -280,19 +315,21 @@ def _locate(part, quote, line):
     return min(hits, key=lambda n: abs(n - line)) if hits else None
 
 
-def pack(parts, limit, leads=(), max_files=60, max_leads=40):
-    """Group parts into requests, keeping their order. Files that agents load never share a
-    request with others: text in a README must not sway the review of an AGENTS.md. Few leads
-    per request, because the reply has a limit too."""
-    requests, group, size, count = [], [], 0, 0
+def pack(parts, limit, leads=(), max_files=60):
+    """Group parts into requests of at most `limit` tokens, keeping their order. Files that
+    agents load never share a request with others: text in a README must not sway the review
+    of an AGENTS.md. leads.py sees to it that no part has more than MAX_LEADS."""
+    requests, group, size, count = [], [], OVERHEAD, 0
     for part in parts:
-        if group and (size + part.tokens > limit or len(group) >= max_files or part.agent != group[0].agent
-                      or count + len(part.leads) > max_leads):
+        asked = len(questions(part, leads))
+        cost = part.tokens + LEAD_TOKENS * asked
+        if group and (size + cost > limit or len(group) >= max_files or part.agent != group[0].agent
+                      or count + asked > MAX_LEADS):
             requests.append(Request(group, leads))
-            group, size, count = [], 0, 0
+            group, size, count = [], OVERHEAD, 0
         group.append(part)
-        size += part.tokens
-        count += len(part.leads)
+        size += cost
+        count += asked
     if group:
         requests.append(Request(group, leads))
     return requests
