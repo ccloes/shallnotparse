@@ -128,6 +128,7 @@ If ClamAV is `NOT RUN` because it has no signatures yet, give its service a few 
 | [ClamAV](https://www.clamav.net) | Files that match a known malware signature, also inside archives | F. A guess counts as high, and a harmless antivirus test file as medium |
 | [OSV-Scanner](https://github.com/google/osv-scanner) | Packages in lockfiles that are known to be malicious | F |
 
+- **Each finding names the tool that found it:** `betterleaks`, `clamscan` (ClamAV's program), `osv-scanner`, or `shallnotparse` for the scan's own checks. The normal scan runs only its own checks, so its text report leaves the name out. `--json` always has it.
 - **Nothing about the repo is sent anywhere.** OSV-Scanner downloads the whole list for each package system that the repo uses (over 200 MB for npm, then kept) and compares on your machine. Secrets are never tested against the services they belong to, and never copied into the report.
 - **The repo can't switch the tools off.** Its ignore files, allow comments and settings for them don't count, and a program inside the repo is never started.
 - **A tool that is missing, fails or can't read a file is reported as `NOT RUN` or `INCOMPLETE`,** and the exit code is 3.

@@ -33,7 +33,8 @@ class Item:
         if severity not in SEVERITIES:
             raise ValueError("unknown severity: %r" % (severity,))
         return {"severity": severity, "rule": rule, "file": clean(path or self.path, 300),
-                "line": line, "message": message, "evidence": clean(evidence)}
+                "line": line, "message": message, "evidence": clean(evidence),
+                "tool": "shallnotparse"}  # external.py puts the name of another tool here
 
 
 class RepoFile(Item):

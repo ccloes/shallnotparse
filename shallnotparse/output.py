@@ -23,10 +23,11 @@ def print_json(report):
     print(json.dumps(report, indent=2))
 
 
-def print_findings(findings):
+def print_findings(findings, name_tool):
     for f in findings:
         where = f["file"] + (":%d" % f["line"] if f["line"] else "")
-        print("[%-8s] %s\n           %s (%s)" % (f["severity"].upper(), where, f["message"], f["rule"]))
+        source = f["rule"] + (", found by " + f["tool"] if name_tool else "")
+        print("[%-8s] %s\n           %s (%s)" % (f["severity"].upper(), where, f["message"], source))
         if f["evidence"]:
             print("           > %s" % f["evidence"])
 
@@ -39,13 +40,14 @@ def print_text(report, show_all=False):
     counts = ["%d %s" % (sum(f["severity"] == s for f in findings), s) for s in reversed(SEVERITIES)]
     print("Found:  %s in %d files\n" % (", ".join(counts), report["files_scanned"]))
     shown = findings if show_all else [f for f in findings if f["severity"] != "info"][:40]
-    print_findings(shown)
+    name_tool = bool(report["scanners"])  # without other tools, all findings are our own
+    print_findings(shown, name_tool)
     if len(shown) < len(findings):
         print("\n%d more finding(s) not shown; use --all." % (len(findings) - len(shown)))
     leaks = report["secrets"]
     if leaks:
         print("\nSecrets, not part of the grade (%d):\n" % len(leaks))
-        print_findings(leaks if show_all else leaks[:40])
+        print_findings(leaks if show_all else leaks[:40], name_tool)
         if len(leaks) > 40 and not show_all:
             print("\n%d more secret(s) not shown; use --all." % (len(leaks) - 40))
     if report["scanners"]:
