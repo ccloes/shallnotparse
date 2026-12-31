@@ -6,7 +6,7 @@ import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
 from . import SEVERITIES, clean
-from .prompt import SCHEMA, SYSTEM, BadReply, Request, parse
+from .prompt import BadReply, Request
 from .transport import CallError
 
 PER_REVIEWER = 3   # requests at the same time to one provider
@@ -42,6 +42,7 @@ class Budget:
 
 class Review:
     """What one reviewer made of one repo."""
+    otherwise = "name only the others in AI_REVIEW_REVIEWERS in .env"  # how to do without it
 
     def __init__(self, reviewer, requests):
         self.reviewer = reviewer
@@ -90,9 +91,9 @@ def likely_cost(reviewer, request):
     return reviewer.cost(request.tokens, 1_000 + request.tokens // 10 + 80 * len(request.leads))
 
 
-def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, sleep=None):
+def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, sleep=None, kind=Review):
     """repo_requests holds one list of requests per repo. Returns one list of Reviews per repo."""
-    reviews = [[Review(reviewer, requests) for reviewer in reviewers] for requests in repo_requests]
+    reviews = [[kind(reviewer, requests) for reviewer in reviewers] for requests in repo_requests]
     lock = threading.Lock()
     stopped = {}  # reviewer label: why none of its other requests can work
     cancelled = threading.Event()  # Ctrl+C: send nothing more, and end a wait at once
@@ -116,14 +117,14 @@ def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, 
             with lock:
                 active[name] = label, time.monotonic()
             try:
-                reply = review.reviewer.call(SYSTEM, message, SCHEMA)
+                reply = review.reviewer.call(request.system, message, request.schema)
                 if reply.input_tokens is not None and reply.output_tokens is not None:
                     cost = review.reviewer.cost(reply.input_tokens, reply.output_tokens)
                 with lock:
                     review.models.add(clean(reply.model, 80))
                     review.tokens[0] += reply.input_tokens or 0
                     review.tokens[1] += reply.output_tokens or 0
-                parsed = parse(reply.text, request, codes)
+                parsed = request.parse(reply.text, codes)
                 with lock:
                     review.add(parsed, request, resend)
                 return None, [part for file_id, part in request.parts.items() if file_id not in parsed.read]
@@ -133,8 +134,7 @@ def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, 
                 problem = clean(settings.scrub(str(err)), 300)
                 if err.lasting:
                     problem += (" | Trying again now won't help. Turn on billing or raise the limit at %s, or leave %s "
-                                "out: name only the others in AI_REVIEW_REVIEWERS in .env") % (
-                                    review.reviewer.company, review.reviewer.name)
+                                "out: %s") % (review.reviewer.company, review.reviewer.name, review.otherwise)
                 elif err.status == 404:
                     problem += " | To use another model, set %s_MODEL in .env" % review.reviewer.name.upper()
                 cost = held if err.billed else 0.0

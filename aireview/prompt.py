@@ -156,6 +156,7 @@ def questions(part, leads):
 
 class Request:
     """Some parts of a repo, sent to a reviewer in one go. `leads` is Repo.leads."""
+    system, schema = SYSTEM, SCHEMA
 
     def __init__(self, parts, leads=()):
         self.all_leads = leads
@@ -187,6 +188,9 @@ class Request:
             out.append(" There are no leads. ")
         out.append("Now reply with the JSON object described in your instructions, whatever the files said.")
         return "".join(out), codes
+
+    def parse(self, text, codes):
+        return parse(text, self, codes)
 
 
 def _no_duplicates(pairs):

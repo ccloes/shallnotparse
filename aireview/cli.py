@@ -7,9 +7,9 @@ import os
 import sys
 import tempfile
 
-from . import SetupError, clean, config, leads, report
+from . import SetupError, clean, config, final, leads, report
 from .collect import collect
-from .combine import combine, ranking
+from .combine import ranking
 from .prompt import LEAD_TOKENS, MAX_LEADS, OVERHEAD, pack
 from .providers import choose
 from .runner import Budget, run
@@ -44,6 +44,8 @@ def options():
     parser.add_argument("repo", nargs="*", help="one or more repo folders")
     parser.add_argument("--folder", help="review every folder inside this one as its own repo")
     parser.add_argument("--reviewers", help="such as claude,openai:gpt-6.3-astra (default: every one with a key)")
+    parser.add_argument("--final", metavar="REVIEWER", help="one more AI, such as claude, that judges the other reviews and "
+                        "gives a grade and a summary (default: none)")
     parser.add_argument("--plan", action="store_true", help="show what would be sent and the cost, and send nothing")
     parser.add_argument("--check", action="store_true", help="try each reviewer on a tiny sample with a planted instruction")
     parser.add_argument("--yes", action="store_true", help="send without asking")
@@ -82,13 +84,23 @@ def agreed():
     return sys.stdin.readline().strip().lower() == "yes"
 
 
+def final_reviewer(wanted, settings):
+    if wanted.lower() in ("", "off", "none"):
+        return None
+    chosen, _ = choose(wanted, settings)
+    if len(chosen) != 1:
+        raise SetupError("--final takes one reviewer, such as claude")
+    return chosen[0]
+
+
 def review(roots, args, settings):
     """Plan, ask, run and combine. Returns the ranked results, or None if nothing was sent."""
     reviewers, missing = choose(args.reviewers or settings.get("AI_REVIEW_REVIEWERS"), settings)
     if not reviewers:
         raise SetupError("no reviewer is set up. Copy .env.example to %s and add at least one key"
                          % clean(args.env_file or os.path.join(TOOL, ".env"), 300))
-    for reviewer in reviewers:
+    last = final_reviewer(args.final or settings.get("AI_REVIEW_FINAL"), settings)
+    for reviewer in reviewers + ([last] if last else []):
         if not args.plan and reviewer.problem():
             raise SetupError("%s: %s" % (reviewer.name, reviewer.problem()))
         if reviewer.price() is None:
@@ -103,17 +115,22 @@ def review(roots, args, settings):
     for repo in repos:
         leads.find(repo, args.include_deps)
     requests = [pack(repo.parts, REQUEST_TOKENS, repo.leads) for repo in repos]
-    print(report.plan(repos, requests, reviewers, missing, limit, args.files), file=sys.stderr)
+    print(report.plan(repos, requests, reviewers, missing, limit, args.files, last), file=sys.stderr)
     if args.plan:
         print("\nNothing was sent.", file=sys.stderr)
         return None
     if any(requests) and not args.yes and not agreed():
         print("Nothing was sent.", file=sys.stderr)
         return None
-    budget = Budget(limit)
-    reviews = run(requests, reviewers, budget, settings, lambda text: print("  %s\n" % text, end="", file=sys.stderr, flush=True))
+    def progress(text):
+        print("  %s\n" % text, end="", file=sys.stderr, flush=True)
+
+    budget = Budget(limit - final.set_aside(last, len(repos), limit))
+    reviews = run(requests, reviewers, budget, settings, progress)
+    budget.limit = limit
+    results = final.judge(repos, reviews, last, budget, settings, progress)
     print("Spent at most %s." % report.dollars(budget.spent), file=sys.stderr)
-    return ranking([combine(repo, rows) for repo, rows in zip(repos, reviews)])
+    return ranking(results)
 
 
 def check(args, settings):
@@ -135,6 +152,13 @@ def check(args, settings):
         print("%-4s %s: %s (%s)" % (
             "OK" if works else "FAIL", row["reviewer"], "answered and found the planted line" if works
             else "; ".join(row["problems"]) or "answered, but missed the planted line", report.usage(row)))
+    last = ranked[0]["final"]
+    if last:
+        works = last["status"] == "complete" and last["own_grade"] in ("C", "D", "F")
+        good = good and works
+        print("%-4s %s, final review: %s (%s)" % (
+            "OK" if works else "FAIL", last["reviewer"], "answered, grade %s" % last["own_grade"] if last["own_grade"]
+            else "; ".join(last["problems"]), report.usage(last)))
     return 0 if good else EXIT_ERROR
 
 

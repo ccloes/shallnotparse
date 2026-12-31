@@ -9,6 +9,8 @@ from . import SEVERITIES, clean, leads
 
 NEAR = 3  # findings of different reviewers this many lines apart, in one file, are the same
 FLAG = SEVERITIES.index("medium")
+GRADES = "ABCDF"
+LIMIT = {"critical": "F", "high": "C", "medium": "B"}  # the best grade with such a finding, as in the static scan
 
 
 def rank_of(severity):
@@ -49,29 +51,45 @@ def describe(entry, reviews):
         "line": lead["line"], "why": clean(lead["why"], 600), "quote": clean(lead["quote"], 200),
         "quote_found": lead["quote_found"],
         "reported_by": {reviews[n].reviewer.label: f["severity"] for n, f in sorted(by.items())},
-        "other_explanations": others, "not_reported_by": silent, "not_read_by": unread}
+        "other_explanations": others, "not_reported_by": silent, "not_read_by": unread,
+        "final": None}  # the final reviewer's view, see final.py
+
+
+def order(finding):
+    return -rank_of(finding["severity"]), -len(finding["reported_by"]), finding["file"], finding["line"] or 0
+
+
+def settle(result):
+    """Sort the findings and work out the result of a repo from them."""
+    result["findings"].sort(key=order)
+    worst = result["worst"] = result["findings"][0]["severity"] if result["findings"] else None
+    flagged = worst is not None and rank_of(worst) >= FLAG
+    result["result"] = "flagged" if flagged else "no flags" if result["complete"] else "incomplete"
+    return result
+
+
+def best_grade(result):
+    """The best grade that the findings allow."""
+    return max([LIMIT.get(result["worst"], "A"), "A" if result["complete"] else "C"], key=GRADES.index)
 
 
 def combine(repo, reviews):
     """The result for one repo, as plain data for --json."""
-    findings = sorted(group(reviews), key=lambda f: (-rank_of(f["severity"]), -len(f["reported_by"]), f["file"], f["line"] or 0))
-    worst = findings[0]["severity"] if findings else None
     gap_tokens = sum(g["tokens"] for g in repo.gaps)
     total = repo.tokens + gap_tokens
     share = [sum(p.tokens for p in review.read) / total for review in reviews] if total and reviews else [0]
     complete = bool(reviews) and bool(repo.parts) and not repo.gaps and all(r.status == "complete" for r in reviews)
-    flagged = worst is not None and rank_of(worst) >= FLAG
-    return {
+    return settle({
         "repo": clean(repo.root, 300), "name": clean(repo.name, 100),
-        "result": "flagged" if flagged else "no flags" if complete else "incomplete",
-        "worst": worst, "complete": complete,
+        "result": None, "worst": None, "complete": complete,
+        "final": None,  # filled in by final.py if there is a final review
         "read_share": round(sum(share) / len(share), 3),
         "reviewers": [reviewer_row(review, total) for review in reviews],
-        "findings": findings,
+        "findings": group(reviews),
         "leads": leads.describe(repo, reviews),
         "not_sent": [{"path": clean(g["path"], 300), "reason": g["reason"]} for g in repo.gaps],
         "skipped": [{"path": clean(s["path"], 300), "reason": s["reason"]} for s in repo.skipped],
-        "masked": [{"path": clean(m["path"], 300), "line": m["line"]} for m in repo.masked]}
+        "masked": [{"path": clean(m["path"], 300), "line": m["line"]} for m in repo.masked]})
 
 
 def reviewer_row(review, total):
@@ -86,12 +104,14 @@ def reviewer_row(review, total):
 
 
 def ranking(results):
-    """Worst first: by worst finding, then how many reviewers agree, then how much was not
-    read. A repo that wasn't fully reviewed ranks above one with only small findings."""
+    """Worst first: by worst finding, then the final grade if there is one, then how many
+    reviewers agree, then how much was not read. A repo that wasn't fully reviewed ranks above
+    one with only small findings."""
     def key(result):
         worst = rank_of(result["worst"]) if result["worst"] else -1
         if result["result"] == "incomplete":
             worst = FLAG - 0.5
         agree = max((len(f["reported_by"]) for f in result["findings"] if f["severity"] == result["worst"]), default=0)
-        return -worst, -agree, result["read_share"], -len(result["findings"]), result["name"]
+        grade = GRADES.index(result["final"]["grade"] or best_grade(result)) if result.get("final") else 0
+        return -worst, -grade, -agree, result["read_share"], -len(result["findings"]), result["name"]
     return sorted(results, key=key)
