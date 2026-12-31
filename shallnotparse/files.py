@@ -66,6 +66,11 @@ class RepoFile(Item):
         return self.name in AGENT_FILES or self.name.endswith(AGENT_EXT) or any(p in AGENT_DIRS for p in self.folders)
 
     @cached_property
+    def is_instructions(self):
+        """True for agent files that a person should read. Settings in JSON have checks of their own."""
+        return self.is_agent and not self.name.endswith(".json")
+
+    @cached_property
     def in_docs(self):
         """True for docs, tests and examples, which often quote attack patterns."""
         return self.name.endswith(DOC_EXT) or any(p in DOC_DIRS for p in self.folders)

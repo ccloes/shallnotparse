@@ -12,7 +12,7 @@ FETCH = rx(r"\b(curl|wget)\s[^\n]{0,200}https?://[^\s`\"']{1,200}")
 
 @text_check()
 def agent_instructions(file):
-    if not file.is_agent or file.name.endswith(".json"):
+    if not file.is_instructions:
         return
     yield file.flag("info", "agent-file", "Agent instruction or support file: read it yourself")
     if not file.name.endswith((".md", ".mdc")):

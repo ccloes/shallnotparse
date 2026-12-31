@@ -3,8 +3,10 @@
 """The report as text for people or JSON for programs."""
 import json
 
-from .scoring import SEVERITIES, grade_for, score_findings
+from .scoring import COST, SEVERITIES, grade_for, score_findings
 from .util import clean
+
+MAX_FILES, MAX_VALUES = 10, 5  # agent files, and commands or addresses of each, without --all
 
 
 def worst_first(findings):
@@ -15,7 +17,7 @@ def build_report(scanner, statuses=(), leaks=()):
     score = score_findings(scanner.findings)
     grade, advice = grade_for(score)
     return {"repo": scanner.root, "score": score, "grade": grade, "advice": advice,
-            "files_scanned": scanner.scanned, "findings": worst_first(scanner.findings),
+            "files_scanned": scanner.scanned, "agent_files": scanner.agent_files, "findings": worst_first(scanner.findings),
             "unscanned": scanner.unscanned, "scanners": list(statuses), "secrets": worst_first(leaks)}
 
 
@@ -32,18 +34,47 @@ def print_findings(findings, name_tool):
             print("           > %s" % f["evidence"])
 
 
+def print_agent_files(files, findings, show_all):
+    """What each file of agent instructions asks for, worst first."""
+    warnings = {f["file"]: [] for f in files}
+    for finding in findings:
+        if finding["severity"] != "info" and finding["file"] in warnings:
+            warnings[finding["file"]].append(finding)
+    files = sorted(files, key=lambda f: (-sum(COST[w["severity"]] for w in warnings[f["file"]]), f["file"].count("/"), f["file"]))
+    print("\nAgent files (%d). An AI agent follows these, so read them yourself:" % len(files))
+    for f in files if show_all else files[:MAX_FILES]:
+        print("\n  %s (%d line%s)" % (f["file"], f["lines"], "" if f["lines"] == 1 else "s"))
+        for w in warnings[f["file"]]:
+            print("    - %s%s: %s" % (w["severity"].upper(), ", line %d" % w["line"] if w["line"] else "", w["message"]))
+        if not warnings[f["file"]]:
+            print("    - No warning signs that this scan knows")
+        for label, values in ("Commands", ["`%s`" % command for command in f["commands"]]), ("Web addresses", f["addresses"]):
+            if values:
+                shown = values if show_all else [v if len(v) <= 70 else v[:70] + "...`" for v in values[:MAX_VALUES]]
+                more = len(values) - len(shown)
+                print("    - %s: %s%s" % (label, ", ".join(shown), " and %d more" % more if more else ""))
+    if len(files) > MAX_FILES and not show_all:
+        print("\n%d more agent file(s) not listed; use --all." % (len(files) - MAX_FILES))
+
+
 def print_text(report, show_all=False):
     findings, unscanned = report["findings"], report["unscanned"]
     print("\nRepo:   %s" % clean(report["repo"], 300))
     print("Grade:  %s  (%d/100)" % (report["grade"], report["score"]))
     print("Advice: %s" % report["advice"])
     counts = ["%d %s" % (sum(f["severity"] == s for f in findings), s) for s in reversed(SEVERITIES)]
-    print("Found:  %s in %d files\n" % (", ".join(counts), report["files_scanned"]))
+    print("Found:  %s in %d files" % (", ".join(counts), report["files_scanned"]))
+    if not show_all:  # the section on agent files covers these
+        findings = [f for f in findings if f["rule"] != "agent-file"]
     shown = findings if show_all else [f for f in findings if f["severity"] != "info"][:40]
     name_tool = bool(report["scanners"])  # without other tools, all findings are our own
-    print_findings(shown, name_tool)
+    if shown:
+        print()
+        print_findings(shown, name_tool)
     if len(shown) < len(findings):
         print("\n%d more finding(s) not shown; use --all." % (len(findings) - len(shown)))
+    if report["agent_files"]:
+        print_agent_files(report["agent_files"], findings, show_all)
     leaks = report["secrets"]
     if leaks:
         print("\nSecrets, not part of the grade (%d):\n" % len(leaks))

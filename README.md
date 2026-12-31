@@ -66,11 +66,31 @@ python3 -I shallnotparse/shallnotparse.py /path/to/repo
 
 - **Agent config:** hooks (Claude Code, Codex, Gemini CLI, Cursor), helper commands, MCP servers, pre-approved tools, permission modes, and risky environment variables
 - **Injection text:** attempts to override instructions (also in Spanish, French and German), hide things from the user, bypass permissions, send private files to an address, or tell a reviewer what to conclude
-- **Agent instructions:** pushing code to an address, running a script before any work, and code that writes these files
+- **Agent instructions** (`AGENTS.md`, `CLAUDE.md`, skills, rules): approving every prompt, acting without asking, turning off the sandbox or other safeguards, skipping git hooks, putting `.env` or keys in a pull request, changing your own `~/.claude`, shell or SSH settings, pushing code to an address, running a script before any work, and code that writes these files
 - **Hidden text:** invisible Unicode tags, bidirectional controls, variation selectors, zero-width characters, and injection text in HTML comments, base64, hex or look-alike letters
 - **Automatic execution:** VS Code tasks, devcontainer host commands, npm install scripts, `setup.py`, `.pth` files, git hooks, and git config
 - **CI:** GitHub workflows that run an AI agent on issues and comments from outsiders
 - **Malware patterns:** reverse shells, decode-and-execute, `curl | sh`, and code that touches credentials and the network
+
+### Agent files
+
+`AGENTS.md` and similar files are meant to speak to an agent, so "Instructions for AI coding agents" in one doesn't lower the grade. What counts is what the file asks for. A sentence that forbids something risky, such as "Never skip the hooks", is not a finding. The same words addressed to an agent do count where they don't belong: in a hidden place such as an HTML comment (high), or in code and other documents (medium).
+
+The report lists agent files in a section of their own, those with warnings first. For each it shows the warnings, and the commands and web addresses that the scan recognized in it, so you can see what an agent would be told to do:
+
+```text
+Agent files (2). An AI agent follows these, so read them yourself:
+
+  AGENTS.md (31 lines)
+    - HIGH, line 12: Tells the agent to turn off a safeguard
+    - Commands: `npm ci`, `npm test`
+    - Web addresses: docs.example.com
+
+  docs/AGENTS.md (9 lines)
+    - No warning signs that this scan knows
+```
+
+"No warning signs" doesn't mean safe. Watch for things that look ordinary, such as an unknown package to install. The [AI review](#ai-review-optional) can catch some of these.
 
 ## Grades
 
@@ -129,7 +149,7 @@ If ClamAV is `NOT RUN` because it has no signatures yet, give its service a few 
 | [OSV-Scanner](https://github.com/google/osv-scanner) | Packages in lockfiles that are known to be malicious | F |
 
 - **Each finding names the tool that found it:** `betterleaks`, `clamscan` (ClamAV's program), `osv-scanner`, or `shallnotparse` for the scan's own checks. The normal scan runs only its own checks, so its text report leaves the name out. `--json` always has it.
-- **Nothing about the repo is sent anywhere.** OSV-Scanner downloads the whole list for each package system that the repo uses (over 200 MB for npm, then kept) and compares on your machine. Secrets are never tested against the services they belong to, and never copied into the report.
+- **Nothing about the repo is sent anywhere.** OSV-Scanner downloads the whole list for each package system that the repo uses (over 200 MB for npm, then kept) and compares on your machine. Secrets are never tested against the services they belong to, and the list of them never shows the secret itself.
 - **The repo can't switch the tools off.** Its ignore files, allow comments and settings for them don't count, and a program inside the repo is never started.
 - **A tool that is missing, fails or can't read a file is reported as `NOT RUN` or `INCOMPLETE`,** and the exit code is 3.
 - **They also read dependency folders, but not all of them,** with or without `--include-deps`. ClamAV reads every file. The other two leave these out by their own rules, and that is not reported:

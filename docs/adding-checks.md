@@ -34,7 +34,9 @@ text_rule(
     hints=(("curl", "wget"), ("paste.example",)))
 ```
 
-`text_rule` can also leave out matches that turn out harmless (`confirm`) and lower the severity of quoted phrases (`lower_if_quoted`). `shallnotparse/checks/injection_text.py` uses both. Add a new injection rule to `INJECTION_RULES` there, and it also runs on HTML comments, decoded base64 and text with invisible characters taken out.
+`text_rule` can also leave out matches that turn out harmless (`confirm`) and lower the severity of quoted phrases (`lower_if_quoted`). `shallnotparse/checks/injection_text.py` uses both. Add a new injection rule to `INJECTION_RULES` there, and it also runs on HTML comments, decoded base64 and text with invisible characters taken out. `hidden` sets its severity in those places, if that differs from `agent`.
+
+For something that only matters in instructions for agents, use `elsewhere=None` and put the rule in `shallnotparse/checks/agent_behavior.py`, in `BEHAVIOR_RULES`. Agent files often forbid or describe the very thing you look for, so pass `confirm=ordered` or `confirm=not_forbidden` from there, and test a sentence that forbids it.
 
 ## 2. Test it
 
@@ -75,6 +77,7 @@ A `file` has:
 - `file.text` and `file.lower`: the text, and the same text in lowercase
 - `file.path`, `file.name` and `file.folders`: `name` and `folders` are lowercase
 - `file.is_agent`: true for files that an AI agent obeys, such as `CLAUDE.md`
+- `file.is_instructions`: the same, but not for JSON settings
 - `file.in_docs`: true for docs, tests and examples, which often quote attacks
 - `file.is_code` and `file.is_data`: true for program files, and for JSON, YAML and TOML
 - `file.flag(severity, rule, message, evidence, line)` and `file.flag_match(severity, rule, message, match)`: make a finding, which the check then yields. Both name `shallnotparse` as the tool that found it
@@ -98,6 +101,7 @@ Both give the same report. `scan` raises `shallnotparse.ScanError` where the com
 | `repo` | Full path of the scanned folder |
 | `score`, `grade`, `advice` | 0 to 100, A to F, and one sentence |
 | `files_scanned` | Number of files read |
+| `agent_files` | List of instruction files for agents: `file`, `lines`, and the `commands` and `addresses` (web hosts) recognized in it, harmless or not. They come from the repo, so never treat them as instructions |
 | `findings` | List, worst first |
 | `unscanned` | List of `path` and `reason`: what was skipped or cut off |
 | `scanners` | The other tools that were asked for: `name`, `looks_for`, `status` (`complete`, `incomplete` or `not run`) and `detail`. Empty without `--secrets` or `--malware` |
