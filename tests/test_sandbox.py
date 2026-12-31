@@ -49,9 +49,12 @@ networks:
   shared: {ipam: {config: [{subnet: 203.0.113.0/24}]}}
 """
 ASK_SHARED_SERVER = """
-import http.client, json, sys
+import http.client, ssl, sys
 site, hosts = sys.argv[1], sys.argv[2:]
-connection = http.client.HTTPSConnection("proxy", 3128, timeout=30)
+context = ssl.create_default_context()
+context.check_hostname = False  # to read Squid's error pages too, whose certificates are less complete
+context.verify_flags &= ~ssl.VERIFY_X509_STRICT
+connection = http.client.HTTPSConnection("proxy", 3128, timeout=30, context=context)
 connection.set_tunnel(site)
 connection.putrequest("GET", "/", skip_host=True)
 for host in hosts:
