@@ -29,6 +29,8 @@ shallnotparse /path/to/repo
 
 This also installs `ai-review`, the [AI review](#ai-review-optional). Update both with `uv tool upgrade shallnotparse`.
 
+It doesn't install the three scanners behind `--secrets` and `--malware`. They are separate programs, and the normal scan doesn't need them. See [how to install them](#secrets-and-malware-optional).
+
 The commands import nothing from the current folder, so you can start them inside a repo that you don't trust.
 
 > **Don't use `uv run` or `uv sync` in a repo that you haven't scanned yet.** They can build and install that project first, which runs its code. `uv tool` commands ignore a repo's own uv settings.
@@ -92,15 +94,33 @@ The weights are a judgment call, not an industry standard. Change them in `COST`
 
 ## Secrets and malware (optional)
 
-These scans use existing tools, which you install yourself. On macOS:
+These scans use existing tools, which you install yourself. Their own instructions cover more systems: [Betterleaks](https://github.com/betterleaks/betterleaks#installation), [ClamAV](https://docs.clamav.net/manual/Installing.html), [OSV-Scanner](https://google.github.io/osv-scanner/installation/).
+
+On macOS, with [Homebrew](https://brew.sh):
 
 ```bash
 brew install betterleaks clamav osv-scanner
 cp "$(brew --prefix)/etc/clamav/freshclam.conf.sample" "$(brew --prefix)/etc/clamav/freshclam.conf"
 sed -i '' '/^Example/d' "$(brew --prefix)/etc/clamav/freshclam.conf"
 freshclam   # downloads the malware signatures; run it again at least every two weeks
+```
+
+On Debian or Ubuntu, with uv and [Go](https://go.dev/doc/install) 1.26.2 or newer:
+
+```bash
+sudo apt update && sudo apt install clamav   # its service downloads the malware signatures and keeps them fresh
+uv tool install betterleaks-cli
+CGO_ENABLED=0 go install github.com/google/osv-scanner/v2/cmd/osv-scanner@latest
+export PATH="$PATH:$(go env GOPATH)/bin"     # where Go puts programs; add this line to your shell's settings too
+```
+
+Then, on either:
+
+```bash
 shallnotparse /path/to/repo --full
 ```
+
+If ClamAV is `NOT RUN` because it has no signatures yet, give its service a few minutes after the install.
 
 | Tool | Finds | Effect on the grade |
 |---|---|---|
@@ -110,8 +130,10 @@ shallnotparse /path/to/repo --full
 
 - **Nothing about the repo is sent anywhere.** OSV-Scanner downloads the whole list for each package system that the repo uses (over 200 MB for npm, then kept) and compares on your machine. Secrets are never tested against the services they belong to, and never copied into the report.
 - **The repo can't switch the tools off.** Its ignore files, allow comments and settings for them don't count, and a program inside the repo is never started.
-- **A tool that is missing, fails or skips a file is reported as `NOT RUN` or `INCOMPLETE`,** and the exit code is 3.
-- They also read dependency folders, with or without `--include-deps`.
+- **A tool that is missing, fails or can't read a file is reported as `NOT RUN` or `INCOMPLETE`,** and the exit code is 3.
+- **They also read dependency folders, but not all of them,** with or without `--include-deps`. ClamAV reads every file. The other two leave these out by their own rules, and that is not reported:
+  - Betterleaks: `node_modules`, `bower_components`, the packages in a virtualenv, most of `vendor` for Go and Ruby, most lockfiles, images, fonts, and a few well-known files such as `gradlew` and jQuery. A secret in there is not found.
+  - OSV-Scanner: lockfiles inside `node_modules`. It reads the lockfile next to that folder.
 
 They don't look at Git history, where a deleted secret can remain, and they don't list ordinary vulnerabilities in packages. ClamAV knows existing malware, and rarely recognizes a new or purpose-made script.
 
@@ -126,6 +148,8 @@ python3 -m unittest discover -s tests
 ```
 
 The hostile samples are written to a temporary folder while the tests run. Nothing in them is executed.
+
+`tests/test_real_tools.py` checks what Betterleaks, ClamAV and OSV-Scanner really read and skip. It skips the ones that you haven't installed; GitHub runs all three, on Linux and macOS. The OSV-Scanner tests download its list for npm.
 
 With uv, `uv sync` sets up a development environment from `uv.lock`, and `uv run ruff check` checks the code. GitHub runs both the check and the tests on every pull request.
 
