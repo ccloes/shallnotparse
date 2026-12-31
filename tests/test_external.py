@@ -280,6 +280,26 @@ class ExternalTest(ExternalCase):
                 os.chdir(folder)
                 self.assertEqual(self.report("--secrets")["status"], {"betterleaks": status})
 
+    def test_links_into_the_current_folder_are_not_followed(self):
+        with tempfile.TemporaryDirectory() as home:
+            home = os.path.realpath(home)
+            below, on_path = os.path.join(home, ".local/share/tool"), os.path.join(home, ".local/bin")
+            os.makedirs(below)
+            os.makedirs(on_path)
+            self.addCleanup(os.chdir, os.getcwd())
+            os.chdir(home)
+            for target, link_folder, status in [
+                    (home, self.bin, "not run"), (below, self.bin, "not run"),
+                    (below, on_path, "complete")]:  # how "uv tool install" does it, started in the home folder
+                with self.subTest(target=target, link_folder=link_folder), mock.patch.dict(os.environ, {"PATH": link_folder}):
+                    self.fake("betterleaks", self.leaks(), folder=target)
+                    link = os.path.join(link_folder, "betterleaks")
+                    os.symlink(os.path.join(target, "betterleaks"), link)
+                    result = self.report("--secrets")["status"]
+                    os.remove(link)
+                    self.assertEqual(result, {"betterleaks": status})
+            os.chdir("/")  # before the folder is deleted
+
     def test_tools_start_in_an_empty_folder_without_their_variables(self):
         self.fake("betterleaks", self.leaks())
         with mock.patch.dict(os.environ, {"BETTERLEAKS_VALIDATE": "true"}):
