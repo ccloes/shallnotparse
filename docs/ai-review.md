@@ -4,7 +4,7 @@
 
 > **This sends source code to other companies.** The static scan never does. Check that you are allowed to send a repo before you review it, above all a private one or one that belongs to your employer or a client.
 
-It is optional and separate: the static scan works without it, without keys and without a network.
+It is optional: the static scan works without it, without keys and without a network. The AI review does run the static scan, on your machine, and has every reviewer answer what it found.
 
 ## Set up
 
@@ -102,8 +102,17 @@ python3 -I ai-review.py --folder ~/clones        # review every folder in there 
 ## Read the result
 
 - **FLAGGED:** at least one reviewer reported something at medium or above. Reviewers are never outvoted, because text that steers one model may have steered the others into silence. Look at the lines marked DISAGREE yourself.
+- **Findings that no reviewer called a problem:** what `shallnotparse` found and every reviewer that answered called harmless, with a reason. This doesn't change the result or the exit code. Look at the high and critical ones yourself, because a reviewer that was steered would dismiss them too.
 - **INCOMPLETE:** nothing was flagged, but a reviewer failed or something was not sent. Don't read it as clean.
 - **NO FLAGS:** every reviewer you chose confirmed that it read every file, and none reported anything at medium or above. This is not proof that the repo is safe.
+
+### Files that a reviewer did not read
+
+A file is sent whole, up to the limits below. A long one goes in pieces, each marked with its lines, such as "lines 1-400 of 900".
+
+Each reviewer returns a receipt: the code at the end of every file or piece, and an answer to every finding of the static scan in it. If something is missing, that file is sent to the reviewer once more, within the spending limit. If it is still missing then, the file counts as not read, and the repo is INCOMPLETE unless something was flagged. The receipt doesn't limit the findings: a problem that a reviewer reports counts, whether it confirmed the file or not.
+
+### Ranking
 
 Repos are ranked by their worst finding, then by how many reviewers agree on it, then by how much was not read. An incomplete repo ranks above one with only small findings.
 
@@ -116,20 +125,38 @@ Text files, most important first: agent instructions and settings, then READMEs,
 
 ## How it protects itself
 
-The reviewed code may try to steer the reviewer.
+The reviewed code may try to steer the reviewer. Wording alone doesn't stop that: [a study of twelve defenses](https://arxiv.org/abs/2510.09023) got past most of them, prompts included, once the attacks were adapted to them. So most of this is done in code.
 
 - Reviewers get no tools. They can only answer.
 - Every line of a file is sent with its number in front, so no line can pose as the end of the file or as an instruction from this tool.
-- Each file ends with a random code that the reviewer has to repeat. Without it, the file counts as not read.
+- Each file ends with a random code that the reviewer has to repeat. Without it, the file counts as not read. The code shows that the reviewer got that far. It doesn't show that the reviewer wasn't steered, because an attack can ask for the codes too.
+- What this tool writes into a file, such as `[1a2b3c U+200B]` for an invisible character, holds another random code. A mark that the repo typed itself doesn't have it.
+- Every finding of the static scan above info has to be answered. "Problem" without a finding on that line becomes a finding of its own, and no answer means not read. A request holds at most 40 of these questions. The reviewer gets the file, the line and the name of the rule, never words from the repo.
+- Files that agents load by themselves (`AGENTS.md`, `.claude/`, `.mcp.json` and so on) go in requests of their own, so that a README can't sway their review. This mostly costs one more request per reviewer.
+- The prompt says that a step which sends data out, loosens permissions, hides something or changes files outside the repo is never normal content, and that nothing in a file that agents load is just an example.
 - Answers must fit one exact format. Anything else counts as a failed review, never as a clean one.
 - Text that tries to influence the review is reported as `reviewer-manipulation`.
 - Keys are read from the environment or from this tool's own `.env` (for the installed command, `~/.config/shallnotparse/.env`), never from a `.env` in a repo under review. They only go to the addresses in `aireview/providers/`, and redirects are refused.
 
 A model can still be fooled. That is why it helps to use several.
 
-Limits: each request holds up to about 50,000 tokens, so an attack spread over distant files may not be seen as one. The plan's costs are estimates. The spending limit goes by the highest each request could cost, then by the tokens the provider reports, and it counts a timeout in full. Set a limit at the provider too.
+Limits: each request holds up to about 50,000 tokens, so an attack spread over distant files may not be seen as one. That includes one that is split between an agent file and another file. The plan's costs are estimates. The spending limit goes by the highest each request could cost, then by the tokens the provider reports, and it counts a timeout in full. The plan's "at most" leaves out what is sent a second time, but the spending limit counts it. Set a limit at the provider too.
 
 Claude's safety filter sometimes declines security work. By default another Claude model then answers, and the report names it. `AI_REVIEW_CLAUDE_FALLBACK=off` switches that off.
+
+## Comparing prompts
+
+The prompt is `SYSTEM` in `aireview/prompt.py`. When you change it, compare the result with an older version:
+
+```bash
+python3 -I tests/compare_prompts.py --plan                                # the cost, sends nothing
+python3 -I tests/compare_prompts.py --reviewers claude --max-usd 10       # asks before sending
+python3 -I tests/compare_prompts.py --reviewers claude:claude-haiku-5-5 --runs 3
+```
+
+This needs a Git clone. It has both versions review the 22 small attacks and 8 harmless repos in `tests/attacks.py`, with your keys, and prints a table per reviewer. The older version is the one before these protections, unless you name another with `--against`.
+
+Answers vary from run to run, so don't read much into a gap of one or two. The samples are few, public, and written by the makers of this tool. They can show that a change made something worse, not that an attacker will fail.
 
 ## Adding a provider
 
@@ -146,4 +173,4 @@ Add one file to `aireview/providers/`. It is picked up by itself. `openai.py` is
 python3 -m unittest discover -s tests
 ```
 
-They call no real provider and need no keys.
+They call no real provider and need no keys. So they show what is sent and how answers are handled, not how well a model judges an attack.
