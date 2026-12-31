@@ -116,7 +116,6 @@ class ExternalTest(ExternalCase):
         text = self.run_cli("--secrets").stdout
         self.assertIn(b"Secrets, not part of the grade (2)", text)
         self.assertNotIn(b"THE-SECRET", text + self.run_cli("--secrets", "--json").stdout)
-        self.assertIn("--redact", self.seen("betterleaks")["args"])
 
     def test_known_malware_is_an_f(self):
         self.fake("clamscan", out="%s/a: b.exe: Win.Trojan.X-1 FOUND\n" % self.root, code=1)

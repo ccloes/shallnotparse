@@ -94,6 +94,10 @@ class RealBetterleaks(RealCase):
         self.write("a.zip", "PK\x03\x04 and then nothing that belongs in a zip")
         self.assertEqual(self.report("--secrets")["status"], {"betterleaks": "incomplete"})
 
+    def test_a_secret_that_is_also_a_folder_name(self):
+        self.write("tangerine/settings.py", 'db_password = "tangerine"\n')
+        self.assertEqual([f["file"] for f in self.report("--secrets")["secrets"]], ["tangerine/settings.py"])
+
     def test_a_repo_cannot_hide_a_secret_or_start_a_program(self):
         self.write("app.py", 'token = "%s"  # betterleaks:allow gitleaks:allow\n' % self.token)
         for name in (".betterleaks.toml", ".gitleaks.toml"):

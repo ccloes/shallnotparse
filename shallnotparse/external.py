@@ -160,8 +160,10 @@ def relative(path, root):
 
 def betterleaks(program, scanner, temp, found):
     """Secrets in the files, and in .git/config. "filesystem" never starts git, unlike "git"."""
+    # Not with --redact: it also blanks the secret where it is part of a path or a rule name, so a
+    # password like "app" would hide where it was found. The report is in a private folder, soon deleted.
     out = os.path.join(temp, "report.json")
-    code, _, errors = start([program, "filesystem", scanner.root, "--output", out, "--exit-code", "0", "--redact",
+    code, _, errors = start([program, "filesystem", scanner.root, "--output", out, "--exit-code", "0", "--silent",
                              "--no-allow-signatures", "--no-banner", "--no-color"], temp)
     report = load_report(out, code, errors)
     for leak in as_list(report["findings"]):
