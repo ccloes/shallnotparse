@@ -104,12 +104,20 @@ def run_tool(name, looks_for, function, scanner, findings):
 
 def find_program(name, root):
     """Find a program on PATH, but not in the current folder or in the scanned repo."""
-    folders = [f for f in os.environ.get("PATH", "").split(os.pathsep) if os.path.isabs(f)]
+    folders = [f for f in os.environ.get("PATH", "").split(os.pathsep) if os.path.isabs(f) and not is_current(f)]
     for folder in folders:
         program = shutil.which(name, path=folder)
         if program and not inside(folder, root) and not inside(program, root):
             return program
     return None
+
+
+def is_current(folder):
+    """Only the current folder itself: people often start this in their home folder, and ~/.local/bin is fine."""
+    try:
+        return os.path.samefile(folder, ".")
+    except OSError:
+        return False
 
 
 def inside(path, root):

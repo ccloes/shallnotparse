@@ -273,6 +273,14 @@ class ExternalTest(ExternalCase):
             self.assertEqual(self.report("--secrets")["status"], {"betterleaks": "not run"})
         self.assertFalse(os.path.exists(os.path.join(self.bin, "betterleaks.seen")))
 
+    def test_programs_in_the_current_folder_are_not_started(self):
+        self.fake("betterleaks", self.leaks())
+        self.addCleanup(os.chdir, os.getcwd())
+        for folder, status in [(self.bin, "not run"), (os.path.dirname(self.bin), "complete")]:
+            with self.subTest(folder=folder):
+                os.chdir(folder)
+                self.assertEqual(self.report("--secrets")["status"], {"betterleaks": status})
+
     def test_tools_start_in_an_empty_folder_without_their_variables(self):
         self.fake("betterleaks", self.leaks())
         with mock.patch.dict(os.environ, {"BETTERLEAKS_VALIDATE": "true"}):
