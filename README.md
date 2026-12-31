@@ -10,7 +10,7 @@ Scan a repository for red flags **before** you open it with an AI coding agent s
 
 It is plain Python with no dependencies. It is read-only: it runs nothing from the target repo (not even `git`, because a hostile `.git/config` can execute commands), follows no symlinks, and makes no network calls. The optional [secrets and malware scans](#secrets-and-malware-optional) use other tools.
 
-> **A good grade is not proof that a repo is safe.** This finds known patterns only. For code from unknown authors, still use a VM or container with no credentials in it.
+> **A good grade is not proof that a repo is safe.** This finds known patterns only. For code from unknown authors, still use a VM or container with no credentials in it. This repo [has one](docs/sandbox.md).
 
 ![Terminal recording: uv installs shallnotparse, a scan of a small sample repo finds a redirected AI address and hidden text and gives it an F, and ai-review --plan shows the cost without sending anything](docs/images/demo.gif)
 
@@ -151,6 +151,8 @@ python3 -m unittest discover -s tests
 The hostile samples are written to a temporary folder while the tests run. Nothing in them is executed.
 
 `tests/test_real_tools.py` checks what Betterleaks, ClamAV and OSV-Scanner really read and skip. It skips the ones that you haven't installed; GitHub runs all three, on Linux and macOS. The OSV-Scanner tests download its list for npm.
+
+`.devcontainer/sandbox test` runs Ruff and the tests in a container that has no network and can't change your files. See [Sandbox](docs/sandbox.md).
 
 With uv, `uv sync` sets up a development environment from `uv.lock`, and `uv run ruff check` checks the code. GitHub runs both the check and the tests on every pull request.
 

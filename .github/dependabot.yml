@@ -1,0 +1,14 @@
+# Proposes newer versions of what is pinned here, as pull requests. A pin that nobody moves
+# keeps old holes. The wait gives others time to find a hijacked release.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /.devcontainer
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups: {images: {patterns: ["*"]}}
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups: {actions: {patterns: ["*"]}}

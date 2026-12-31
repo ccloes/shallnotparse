@@ -1,0 +1,133 @@
+# The sandboxes. Start them with .devcontainer/sandbox, and read docs/sandbox.md for the reasons.
+name: shallnotparse
+
+x-locked: &locked
+  build: &build
+    context: ..
+    dockerfile: .devcontainer/Dockerfile
+    target: tools
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 1024
+  mem_limit: 4g
+  init: true
+  tmpfs: ["/tmp:mode=1777,size=1g"] # Docker adds noexec
+
+x-proxied: &proxied
+  HTTPS_PROXY: http://proxy:3128
+  https_proxy: http://proxy:3128
+
+x-proxy: &proxy
+  build:
+    context: ..
+    dockerfile: .devcontainer/Dockerfile
+    target: proxy
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 128
+  mem_limit: 512m
+  init: true
+  tmpfs: ["/tmp:mode=1777,size=16m"]
+  healthcheck:
+    test: ["CMD", "nc", "-z", "127.0.0.1", "3128"]
+    interval: 1s
+    timeout: 2s
+    retries: 30
+
+x-inside: &inside # no way out, not even to this computer
+  internal: true
+  enable_ipv6: false
+  driver_opts:
+    com.docker.network.bridge.gateway_mode_ipv4: isolated
+
+services:
+  # A place to work in, without any network. devcontainer.json opens this one.
+  dev:
+    <<: *locked
+    network_mode: none
+    entrypoint: ["sandbox-start"]
+    command: ["sleep", "infinity"]
+    volumes:
+      - work:/workspace
+      - {type: bind, source: ../.git, target: /source/.git, read_only: true, bind: {create_host_path: false}}
+    tmpfs: ["/tmp:exec,mode=1777,size=1g", "/home/dev:exec,mode=700,uid=1000,gid=1000,size=2g"]
+
+  # The checks that GitHub runs too, on your files as they are now
+  test:
+    <<: *locked
+    network_mode: none
+    command: ["sh", "-c", "ruff check && python -m unittest discover -s tests"]
+    tmpfs: ["/tmp:exec,mode=1777,size=1g"] # the tests start small programs of their own
+    volumes:
+      - {type: bind, source: .., target: /workspace, read_only: true}
+
+  # shallnotparse on a repo that you don't trust
+  scan:
+    <<: *locked
+    network_mode: none
+    entrypoint: ["python", "-I", "/tool/shallnotparse.py", "/repo"]
+    command: []
+    volumes:
+      - {type: bind, source: "${SANDBOX_REPO:-/no-repo-given}", target: /repo, read_only: true, bind: {create_host_path: false}}
+      - {type: bind, source: ../shallnotparse.py, target: /tool/shallnotparse.py, read_only: true}
+      - {type: bind, source: ../shallnotparse, target: /tool/shallnotparse, read_only: true}
+
+  # ai-review: the only sandbox that gets keys. It can reach the four providers and nothing else
+  ai-review:
+    <<: *locked
+    networks: [ai-review]
+    dns: [127.0.0.1] # names outside this network are never looked up from here
+    depends_on: {ai-review-proxy: {condition: service_healthy}}
+    entrypoint: ["python", "-I", "/tool/ai-review.py"]
+    command: ["/repo"]
+    env_file: [{path: "${SANDBOX_KEYS:-/no-keys-given}", required: false}]
+    environment: *proxied
+    volumes:
+      - {type: bind, source: "${SANDBOX_REPO:-/no-repo-given}", target: /repo, read_only: true, bind: {create_host_path: false}}
+      - {type: bind, source: ../ai-review.py, target: /tool/ai-review.py, read_only: true}
+      - {type: bind, source: ../aireview, target: /tool/aireview, read_only: true}
+      - {type: bind, source: ../shallnotparse, target: /tool/shallnotparse, read_only: true}
+
+  ai-review-proxy:
+    <<: *proxy
+    networks: {ai-review: {aliases: [proxy]}, outside: {}}
+    volumes:
+      - {type: bind, source: allowed-ai-review.txt, target: /etc/squid/allowed.txt, read_only: true}
+
+  # Claude Code in the same workspace as dev. It can reach Anthropic and nothing else
+  claude:
+    <<: *locked
+    build: {<<: *build, target: claude}
+    networks: [claude]
+    dns: [127.0.0.1]
+    depends_on: {claude-proxy: {condition: service_healthy}}
+    entrypoint: ["sandbox-start", "claude"]
+    command: []
+    environment:
+      <<: *proxied
+      CLAUDE_CONFIG_DIR: /home/dev/.claude
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+      DISABLE_AUTOUPDATER: "1"
+      ENABLE_CLAUDEAI_MCP_SERVERS: "false"
+    volumes:
+      - work:/workspace
+      - {type: bind, source: ../.git, target: /source/.git, read_only: true, bind: {create_host_path: false}}
+      - claude-home:/home/dev/.claude # the sign-in and the history
+    tmpfs: ["/tmp:exec,mode=1777,size=1g", "/home/dev:exec,mode=700,uid=1000,gid=1000,size=1g"]
+
+  claude-proxy:
+    <<: *proxy
+    networks: {claude: {aliases: [proxy]}, outside: {}}
+    volumes:
+      - {type: bind, source: allowed-claude.txt, target: /etc/squid/allowed.txt, read_only: true}
+
+networks:
+  ai-review: *inside
+  claude: *inside
+  outside: # only the proxies are in here
+
+volumes:
+  work:
+  claude-home:
