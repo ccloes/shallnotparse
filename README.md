@@ -165,6 +165,8 @@ ai-review /path/to/repo --plan                               # sends nothing
 python3 -I shallnotparse/ai-review.py /path/to/repo --plan   # the same, from a clone
 ```
 
+Planned features are in [TODO.md](TODO.md).
+
 ## License
 
 [Apache License 2.0](LICENSE)
