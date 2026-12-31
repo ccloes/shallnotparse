@@ -3,15 +3,11 @@
 # by digest (each covers Intel and Arm); Dependabot proposes newer ones.
 
 FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2 AS proxy
-# Squid needs a certificate to read the name in a TLS greeting, and shows it when it refuses one.
-RUN apk add --no-cache openssl squid \
- && openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=not allowed by the sandbox" \
-      -keyout /etc/squid/refusal.pem -out /tmp/cert.pem 2>/dev/null \
- && cat /tmp/cert.pem >> /etc/squid/refusal.pem && rm /tmp/cert.pem \
- && chown squid:squid /etc/squid/refusal.pem && chmod 400 /etc/squid/refusal.pem
+RUN apk add --no-cache openssl squid && install -d -m 1777 /ca
 COPY .devcontainer/squid.conf /etc/squid/squid.conf
+COPY --chmod=755 .devcontainer/start-proxy.sh /usr/local/bin/start-proxy
 USER squid
-CMD ["squid", "-N", "-f", "/etc/squid/squid.conf"]
+CMD ["start-proxy"]
 
 FROM astral/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb AS uv
 
@@ -20,7 +16,8 @@ RUN apt-get update \
  && apt-get install --yes --no-install-recommends git \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --create-home --uid 1000 dev \
- && install --directory --owner=dev --group=dev /workspace /home/dev/.claude
+ && install --directory --owner=dev --group=dev /workspace /home/dev/.claude \
+ && install --directory --mode=1777 /ca
 # The packages of uv.lock, checked against its hashes. --no-build takes only ready-made
 # packages, so no package can run code here.
 COPY pyproject.toml uv.lock /tmp/project/

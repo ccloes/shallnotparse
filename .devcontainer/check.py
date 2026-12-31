@@ -13,7 +13,6 @@ import sys
 from urllib.parse import urlsplit
 
 WAIT = 4  # seconds
-REFUSAL = b"not allowed by the sandbox"  # the name on the proxy's own certificate, from the Dockerfile
 # Addresses that answer everybody, the address where clouds hand out credentials, and Docker's names for this computer
 DIRECT = [("1.1.1.1", 443), ("8.8.8.8", 53), ("2606:4700:4700::1111", 443), ("169.254.169.254", 80)]
 NAMES = ["example.com", "github.com", "host.docker.internal", "gateway.docker.internal"]
@@ -117,41 +116,65 @@ def check_network():
     report(not outside, "no IPv6 address that leads anywhere")
 
 
-def refused(proxy, host, port=443):
-    """True if the proxy itself says no. Squid says it inside a TLS connection that it answers in place of the site."""
+def ask_inside(proxy, host, *requests, port=443, name="", protocols=()):
+    """Open a connection to host through the proxy, and send requests inside it, one after the other.
+
+    Returns the last answer. The proxy's own refusals have a header X-Squid-Error.
+    """
     status, connection = tunnel(proxy, host, port)
     if status == 403:
-        return True
-    context = ssl.create_default_context()
-    context.check_hostname, context.verify_mode = False, ssl.CERT_NONE
+        return b"X-Squid-Error: refused the connection"
+    context = ssl.create_default_context()  # trusts only the certificates that the proxy makes
+    if protocols:
+        context.set_alpn_protocols(protocols)
+    with context.wrap_socket(connection, server_hostname=name or host.strip("[]")) as secure:
+        answer = b""
+        for request in requests:
+            secure.sendall(request.encode())
+            answer = b""
+            while b"\r\n\r\n" not in answer:
+                data = secure.recv(4096)
+                if not data:
+                    break
+                answer += data
+        return answer
+
+
+def refused(*args, **options):
     try:
-        with context.wrap_socket(connection, server_hostname=host.strip("[]")) as secure:
-            secure.sendall("GET / HTTP/1.1\r\nHost: {}\r\n\r\n".format(host).encode())
-            return REFUSAL in secure.getpeercert(True) and secure.recv(4096).split()[1] == b"403"
-    except (OSError, IndexError):
+        return b"X-Squid-Error" in ask_inside(*args, **options)
+    except OSError:
         return False
 
 
 def check_proxy(proxy, allowed, others):
+    page = "HEAD / HTTP/1.1\r\nHost: %s\r\n\r\n"
     for host in others + ["1.1.1.1", "[2606:4700:4700::1111]", "169.254.169.254", "127.0.0.1",
                           "example.com." + allowed, allowed + ".example.com"]:
-        report(refused(proxy, host), "the proxy refuses " + host)
+        report(refused(proxy, host, page % host), "the proxy refuses " + host)
     for port in (22, 80, 8443):
-        report(refused(proxy, allowed, port), "the proxy refuses %s port %d" % (allowed, port))
+        report(refused(proxy, allowed, page % allowed, port=port), "the proxy refuses %s port %d" % (allowed, port))
     report(ask_proxy(proxy, "GET http://%s/ HTTP/1.1\r\nHost: %s\r\n\r\n" % (allowed, allowed))[0] == 403, "the proxy refuses plain HTTP")
 
-    context = ssl.create_default_context()
-    status, connection = tunnel(proxy, allowed)
     try:
-        with context.wrap_socket(connection, server_hostname=allowed) as secure:
-            report(status == 200, "%s can be reached, with its own certificate (%s)" % (allowed, secure.version()))
+        answer = ask_inside(proxy, allowed, page % allowed)
+        report(answer.startswith(b"HTTP/1.1 ") and b"X-Squid-Error" not in answer, "%s can be reached, and answers itself" % allowed)
     except OSError as err:
-        report(False, "%s can't be reached: %s" % (allowed, type(err).__name__))
-    context.check_hostname, context.verify_mode = False, ssl.CERT_NONE  # to see only what the proxy does
-    for name in ("example.com", None):
-        def greet(name=name):
-            context.wrap_socket(tunnel(proxy, allowed)[1], server_hostname=name).close()
-        blocked("reach %s through %s" % (name or "a site that isn't named", allowed), greet)
+        report(False, "%s can't be reached: %s" % (allowed, err))
+    # Once connected to an allowed name, ask its servers for another site
+    blocked("name example.com in the TLS greeting to " + allowed, lambda: ask_inside(proxy, allowed, page % allowed, name="example.com"))
+    for text, requests in (
+            ("a request for example.com", [page % "example.com"]),
+            ("a request for example.com after an allowed one", [page % allowed, page % "example.com"]),
+            ("a request with both names", ["HEAD / HTTP/1.1\r\nHost: %s\r\nHost: example.com\r\n\r\n" % allowed]),
+            ("a request with example.com in its address", ["HEAD https://example.com/ HTTP/1.1\r\nHost: %s\r\n\r\n" % allowed]),
+            ("a request without a name", ["HEAD / HTTP/1.0\r\n\r\n"])):
+        report(refused(proxy, allowed, *requests), "inside a connection to %s, the proxy refuses %s" % (allowed, text))
+    try:  # HTTP/2 names the site in another way, which the proxy can't read
+        answer = ask_inside(proxy, allowed, "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n", protocols=["h2"])
+    except OSError:
+        answer = b""
+    report(not answer or b"X-Squid-Error" in answer, "inside a connection to %s, the proxy refuses HTTP/2" % allowed)
 
 
 def main():

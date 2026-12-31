@@ -53,7 +53,8 @@ class SandboxTests(unittest.TestCase):
     def test_nothing_gets_out_of_any_sandbox(self):
         out = self.sandbox("check")
         self.assertEqual(out.count("All limits hold."), 5, out)
-        self.assertEqual(out.count("api.anthropic.com can be reached"), 2, out)
+        self.assertEqual(out.count("ok   api.anthropic.com can be reached"), 2, out)
+        self.assertEqual(out.count("ok   inside a connection to api.anthropic.com, the proxy refuses a request for example.com\n"), 2, out)
         print("\n" + out)
 
     def test_the_check_notices_an_ordinary_container(self):

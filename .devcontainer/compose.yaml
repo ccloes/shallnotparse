@@ -17,6 +17,8 @@ x-locked: &locked
 x-proxied: &proxied
   HTTPS_PROXY: http://proxy:3128
   https_proxy: http://proxy:3128
+  SSL_CERT_FILE: /ca/ca.pem # the proxy's own, see start-proxy.sh
+  NODE_EXTRA_CA_CERTS: /ca/ca.pem
 
 x-proxy: &proxy
   build:
@@ -31,7 +33,7 @@ x-proxy: &proxy
   init: true
   tmpfs: ["/tmp:mode=1777,size=16m"]
   healthcheck:
-    test: ["CMD", "nc", "-z", "127.0.0.1", "3128"]
+    test: ["CMD", "nc", "-z", "127.0.0.1", "3128"] # by then the certificate is there
     interval: 1s
     timeout: 2s
     retries: 30
@@ -89,12 +91,14 @@ services:
       - {type: bind, source: ../ai-review.py, target: /tool/ai-review.py, read_only: true}
       - {type: bind, source: ../aireview, target: /tool/aireview, read_only: true}
       - {type: bind, source: ../shallnotparse, target: /tool/shallnotparse, read_only: true}
+      - ai-review-ca:/ca:ro
 
   ai-review-proxy:
     <<: *proxy
     networks: {ai-review: {aliases: [proxy]}, outside: {}}
     volumes:
       - {type: bind, source: allowed-ai-review.txt, target: /etc/squid/allowed.txt, read_only: true}
+      - ai-review-ca:/ca
 
   # Claude Code in the same workspace as dev. It can reach Anthropic and nothing else
   claude:
@@ -115,6 +119,7 @@ services:
       - work:/workspace
       - {type: bind, source: ../.git, target: /source/.git, read_only: true, bind: {create_host_path: false}}
       - claude-home:/home/dev/.claude # the sign-in and the history
+      - claude-ca:/ca:ro
     tmpfs: ["/tmp:exec,mode=1777,size=1g", "/home/dev:exec,mode=700,uid=1000,gid=1000,size=1g"]
 
   claude-proxy:
@@ -122,6 +127,7 @@ services:
     networks: {claude: {aliases: [proxy]}, outside: {}}
     volumes:
       - {type: bind, source: allowed-claude.txt, target: /etc/squid/allowed.txt, read_only: true}
+      - claude-ca:/ca
 
 networks:
   ai-review: *inside
@@ -131,3 +137,5 @@ networks:
 volumes:
   work:
   claude-home:
+  ai-review-ca:
+  claude-ca:

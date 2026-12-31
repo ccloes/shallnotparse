@@ -42,7 +42,9 @@ In all of them:
 - **No Docker socket, SSH agent, home folder or host network.**
 - **Nothing runs on your computer by itself.** There is no `initializeCommand`. The `sandbox` script runs there, but only when you type it.
 
-`claude` and `ai-review` have no route out of their own. They can only ask a second container, [Squid](https://www.squid-cache.org/), which passes on encrypted connections to the names in `.devcontainer/allowed-*.txt`. It checks the name in the request and the one in the TLS greeting, and doesn't decrypt what it passes on. A program that asks for any other name sees a certificate error that says `not allowed by the sandbox`. That design needs no extra rights, unlike a firewall inside the container, which needs `NET_ADMIN`.
+`claude` and `ai-review` have no route out of their own. They can only ask a second container, [Squid](https://www.squid-cache.org/), which passes on https requests to the names in `.devcontainer/allowed-*.txt`. It checks the name when a connection opens, in the TLS greeting, and in each request inside. The last one matters because many sites share servers: with an allowed connection, a program could otherwise ask those servers for another site.
+
+To read the requests, Squid decrypts them and encrypts them again. So it sees prompts and keys, but it runs on your computer and logs only times, addresses and sizes. It makes a new certificate at each start, which only the sandbox next to it trusts, and it still checks the real site's certificate. This design needs no extra rights, unlike a firewall inside the container, which needs `NET_ADMIN`.
 
 Packages come from `uv.lock` while the image is built, with their hashes checked and without running any package's own code. That is why working needs no network.
 
@@ -106,7 +108,7 @@ Keep keys out of this folder. A `.env` in it is readable by `test`, which can't 
 ## What this doesn't protect against
 
 - **A container is not a virtual machine.** It shares a Linux kernel with the other containers, and on Linux with your whole computer. A hole in the kernel or in Docker can lead out. On a Mac, Docker's own virtual machine is in between. For code that you expect to be hostile, use a separate virtual machine, such as [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/).
-- **Allowed names can still carry data out.** Hostile code in the `claude` sandbox could send this repo and your Claude Code sign-in to Anthropic [under the attacker's own API key](https://www.securityweek.com/claude-ai-apis-can-be-abused-for-data-exfiltration/). The list is short to keep that small, not to rule it out.
+- **Allowed names can still carry data out.** Squid checks which site a request goes to, not what is in it. Hostile code in the `claude` sandbox could send this repo and your Claude Code sign-in to Anthropic [under the attacker's own API key](https://www.securityweek.com/claude-ai-apis-can-be-abused-for-data-exfiltration/). The list is short to keep that small, not to rule it out.
 - **What you fetch.** A commit made by a fooled agent is as hostile as any other. The review is yours.
 - **What you do outside.** An agent on your computer itself isn't in any sandbox, whatever the repo holds.
 - **The people you trust with the build:** Docker, Debian, Alpine, Python, uv, and Anthropic for Claude Code. Base images and Claude Code are pinned by checksum. Git and Squid are the newest that Debian and Alpine have signed.
