@@ -39,7 +39,7 @@ run() {
 
 # A proxy would go on running after the last sandbox that needs it.
 stop_proxy() {
-    [ -n "$(docker ps --quiet --filter label=com.docker.compose.project=shallnotparse \
+    [ -n "$(docker ps --quiet --filter "label=com.docker.compose.project=${COMPOSE_PROJECT_NAME:-shallnotparse}" \
         --filter "label=com.docker.compose.service=$1")" ] ||
         compose --progress quiet rm --stop --force "$1-proxy" >/dev/null 2>&1 || true
 }

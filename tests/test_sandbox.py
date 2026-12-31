@@ -11,6 +11,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SANDBOX = os.path.join(ROOT, ".devcontainer", "sandbox")
+COMPOSE = ["docker", "compose", "--file", os.path.join(ROOT, ".devcontainer", "compose.yaml")]
+PROJECT = "shallnotparse-test"  # so that your own clone and sign-in in the sandbox stay as they are
 KEY = "sk-ant-not-a-real-key-0123456789"
 
 
@@ -27,6 +29,7 @@ def git(*args):
 class SandboxTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        os.environ["COMPOSE_PROJECT_NAME"] = PROJECT
         cls.temp = tempfile.mkdtemp()
         cls.keys = os.path.join(cls.temp, "keys.env")
         cls.repo = os.path.join(cls.temp, "repo")
@@ -39,6 +42,8 @@ class SandboxTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls.temp)
+        run(*COMPOSE, "down", "--volumes", "--rmi", "local")
+        del os.environ["COMPOSE_PROJECT_NAME"]
 
     def sandbox(self, *args, code=0, **env):
         done = run(SANDBOX, *args, env={**os.environ, **env})
@@ -54,7 +59,7 @@ class SandboxTests(unittest.TestCase):
     def test_the_check_notices_an_ordinary_container(self):
         # Without this, "blocked" could also mean that this machine has no network at all.
         self.sandbox("shell", "true")
-        out = run("docker", "run", "--rm", "--user", "0", "--entrypoint", "sandbox-check", "shallnotparse-dev").stdout
+        out = run("docker", "run", "--rm", "--user", "0", "--entrypoint", "sandbox-check", PROJECT + "-dev").stdout
         for problem in ("connect to 1.1.1.1 port 443: POSSIBLE", "look up example.com: POSSIBLE", "write to /etc: POSSIBLE",
                         "user 0 is not root", "no capabilities", "programs can't gain rights"):
             self.assertRegex(out, "FAIL " + re.escape(problem))
@@ -64,6 +69,8 @@ class SandboxTests(unittest.TestCase):
             return (git("status", "--porcelain", "--ignored", "--untracked-files=all"), git("config", "--local", "--list"),
                     sorted(os.listdir(os.path.join(ROOT, ".git", "hooks"))), git("for-each-ref", "refs/heads", "refs/tags"))
         before = state()
+        fetched = git("rev-parse", "--quiet", "--verify", "refs/remotes/sandbox/latest").strip()
+        self.addCleanup(git, "update-ref", *(["refs/remotes/sandbox/latest", fetched] if fetched else ["-d", "refs/remotes/sandbox/latest"]))
         name = "sandbox-test-%d" % os.getpid()
         self.sandbox("shell", "sh", "-c", """set -e
             printf '#!/bin/sh\\ntouch /tmp/ran\\n' > .git/hooks/post-checkout && chmod +x .git/hooks/post-checkout
@@ -89,9 +96,8 @@ class SandboxTests(unittest.TestCase):
 
     def test_only_ai_review_gets_the_keys(self):
         env = {"SANDBOX_KEYS": self.keys, "SANDBOX_REPO": self.repo}
-        compose = ["docker", "compose", "--file", os.path.join(ROOT, ".devcontainer", "compose.yaml"), "run", "--rm", "--no-deps"]
         for service in ("dev", "test", "scan", "claude", "ai-review"):
-            out = run(*compose, "--entrypoint", "env", service, env={**os.environ, **env}).stdout
+            out = run(*COMPOSE, "run", "--rm", "--no-deps", "--entrypoint", "env", service, env={**os.environ, **env}).stdout
             self.assertIn("PATH=/opt/venv/bin", out)
             self.assertEqual(KEY in out, service == "ai-review", service)
 
@@ -112,12 +118,11 @@ class SandboxTests(unittest.TestCase):
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
         time.sleep(3)
         look_up = "import socket\ntry: socket.getaddrinfo('%s.example.com', 443)\nexcept OSError: pass"
-        run("docker", "run", "--rm", "--entrypoint", "python", "shallnotparse-dev", "-c", look_up % "ordinary-container")
-        compose = ["docker", "compose", "--file", os.path.join(ROOT, ".devcontainer", "compose.yaml"), "run", "--rm"]
+        run("docker", "run", "--rm", "--entrypoint", "python", PROJECT + "-dev", "-c", look_up % "ordinary-container")
         for service in ("dev", "claude", "ai-review"):
-            run(*compose, "--entrypoint", "python", service, "-c", look_up % ("sandbox-" + service),
+            run(*COMPOSE, "run", "--rm", "--entrypoint", "python", service, "-c", look_up % ("sandbox-" + service),
                 env={**os.environ, "SANDBOX_REPO": self.repo})
-        run("docker", "compose", "--file", compose[3], "rm", "--stop", "--force")
+        run(*COMPOSE, "rm", "--stop", "--force")
         time.sleep(2)
         run("sudo", "-n", "pkill", "tcpdump")
         seen = capture.communicate(timeout=30)[0]
