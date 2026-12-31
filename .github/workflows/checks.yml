@@ -44,3 +44,52 @@ jobs:
         run: uv run --no-project --python ${{ matrix.python }} python -m unittest discover -s tests
       - name: Tests with the AWS extra, from uv.lock
         run: uv run --locked --extra aws --python ${{ matrix.python }} python -m unittest discover -s tests
+
+  real-tools: # the other tests use stand-ins, which can't show that a tool skips a file
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include: # checksums from the release pages; ClamAV's is of the file as downloaded on Dec 31, 2026
+          - os: ubuntu-latest
+            betterleaks: linux_x64.tar.gz
+            betterleaks-sha256: 08300905d9c526a19712779ba05084a734ed9fdcc633da72a8ec4a708a6ba2ac
+            clamav: linux.x86_64.deb
+            clamav-sha256: fff17fb1f8917d1ea1308c9736dabe376077458aba000a5dadcce7193a8c538c
+            osv-scanner: linux_amd64
+            osv-scanner-sha256: 57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f
+          - os: macos-latest
+            betterleaks: darwin_arm64.tar.gz
+            betterleaks-sha256: 66b4ee570aeb0a8183503c89f39c5f619a526756ddc07ceaf67e7903754b7fce
+            clamav: macos.universal.pkg
+            clamav-sha256: b69eecbfc4eba394d7ee44b07abe9d0215801c14819465876b6e5c739205fb51
+            osv-scanner: darwin_arm64
+            osv-scanner-sha256: 93c32a5854767fe0d99a5065ee082d9d9f62a20499b3dae2d0d7d21e62d84fe5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12" # the newest whose checksum comes with this setup-uv
+          require-checksums: true
+          enable-cache: false
+      - name: Install Betterleaks, ClamAV and OSV-Scanner
+        run: |
+          mkdir "$RUNNER_TEMP/tools" && cd "$RUNNER_TEMP/tools"
+          get() { # address, file, checksum
+            curl --fail --silent --show-error --location --retry 3 --output "$2" "https://github.com/$1"
+            echo "$3  $2" | shasum -a 256 --check
+          }
+          get "betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_${{ matrix.betterleaks }}" betterleaks.tar.gz ${{ matrix.betterleaks-sha256 }}
+          get "Cisco-Talos/clamav/releases/download/clamav-1.5.5/clamav-1.5.5.${{ matrix.clamav }}" clamav.${{ runner.os == 'macOS' && 'pkg' || 'deb' }} ${{ matrix.clamav-sha256 }}
+          get "google/osv-scanner/releases/download/v2.8.1/osv-scanner_${{ matrix.osv-scanner }}" osv-scanner ${{ matrix.osv-scanner-sha256 }}
+          tar -xzf betterleaks.tar.gz betterleaks
+          chmod +x osv-scanner
+          if [ "$RUNNER_OS" = macOS ]; then sudo installer -pkg clamav.pkg -target /; else sudo dpkg --install clamav.deb; fi
+          printf '%s\n' "$PWD" /usr/local/clamav/bin >> "$GITHUB_PATH" # the second is where macOS puts ClamAV
+      - name: Tests with the real tools
+        env:
+          SHALLNOTPARSE_REAL_TOOLS: "1" # a missing tool fails instead of being skipped
+        run: uv run --no-project --python 3.15 python -m unittest discover -s tests -p test_real_tools.py -v
