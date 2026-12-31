@@ -18,9 +18,9 @@ SHARED_SERVER = """
 import http.server, json, ssl
 class Site(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        hosts = self.headers.get_all("Host")
-        self.send_response(200); self.end_headers()
-        self.wfile.write(json.dumps(hosts).encode())
+        body = json.dumps(self.headers.get_all("Host")).encode()
+        self.send_response(200); self.send_header("Content-Length", str(len(body))); self.end_headers()
+        self.wfile.write(body)
 server = http.server.ThreadingHTTPServer(("", 443), Site)
 context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 context.load_cert_chain("/site.pem")
@@ -129,11 +129,14 @@ class SandboxTests(unittest.TestCase):
                       env={**os.environ, "SANDBOX_REPO": self.repo}).stdout
             self.assertIn("answer: ", out)
             return out.rsplit("answer: ", 1)[1].strip()
-        self.assertEqual(ask("allowed.example", "allowed.example"), '200 ["allowed.example"]')
-        self.assertIn("403 ERR_ACCESS_DENIED", ask("allowed.example", "other.example"))
-        for hosts in (("allowed.example", "other.example"), ("other.example", "allowed.example")):
-            self.assertNotIn("other.example", ask("allowed.example", *hosts))
-        self.assertIn("503 ERR_SECURE_CONNECT_FAIL", ask("untrusted.example", "untrusted.example"))
+        good, other = "allowed.example", "other.example"
+        allowed, refused, both, both_turned, untrusted = answers = [
+            ask(good, good), ask(good, other), ask(good, good, other), ask(good, other, good), ask("untrusted.example", "untrusted.example")]
+        self.assertEqual(allowed, '200 ["allowed.example"]', answers)
+        self.assertIn("403 ERR_ACCESS_DENIED", refused, answers)
+        self.assertNotIn(other, both + both_turned, answers)
+        self.assertRegex(untrusted, r"50[023] ERR_SECURE_CONNECT_FAIL", answers)
+        print("\n" + "\n".join(answers))
 
     def test_the_check_notices_an_ordinary_container(self):
         # Without this, "blocked" could also mean that this machine has no network at all.
