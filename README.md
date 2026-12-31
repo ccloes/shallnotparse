@@ -162,6 +162,16 @@ They don't look at Git history, where a deleted secret can remain, and they don'
 
 Each file in `shallnotparse/checks/` holds one group of checks, and a new file there is picked up by itself. [Adding a check](docs/adding-checks.md) has an example to copy.
 
+## Research
+
+[research/](research/README.md) is a cited, ranked collection of what is known about prompt injection in source code:
+
+- [Sources cited](research/sources.md), with [BibTeX](research/sources.bib) for publications
+- [Rankings](research/rankings.md), updated monthly, with their history
+- [People and groups](research/people-and-groups.md) who publish on it
+- [Other tools and open source projects](research/tools.md), compared
+- [Ways to sandbox and isolate](research/isolation.md) an agent, and what gets out of each
+
 ## Tests
 
 ```bash

@@ -1,0 +1,138 @@
+list,id,marks,reason
+sources,willison2022prompt,evidence=2 method=2 independence=3 relevance=1 reproducibility=3,Named the problem and saw why quoting doesn't fix it; not about code
+sources,perez2022ignore,evidence=2 method=2 independence=3 relevance=1 reproducibility=3,"Early paper on the attack, with a public framework; GPT-3 only and not about code"
+sources,greshake2023not,evidence=3 method=3 independence=3 relevance=3 reproducibility=3,"Early, central paper on indirect injection, and it already tried code completion; no success rates"
+sources,liu2023prompt,evidence=3 method=3 independence=4 relevance=1 reproducibility=1,"Broad test on real apps; not about code, and no code found"
+sources,liu2024formalizing,evidence=4 method=4 independence=4 relevance=1 reproducibility=4,"A common framework and benchmark, peer reviewed and public; plain text tasks, not code"
+sources,yi2025benchmarking,evidence=4 method=4 independence=3 relevance=2 reproducibility=4,"Large public benchmark, peer reviewed, with a code task; most of it is not about code"
+sources,schuster2021you,evidence=3 method=3 independence=4 relevance=3 reproducibility=1,"Showed early that public repos can steer a coding assistant; through training, not at run time"
+sources,boucher2023trojan,evidence=3 method=3 independence=4 relevance=3 reproducibility=3,Peer reviewed and shown in many languages; the reader it fools is a person
+sources,spracklen2025we,evidence=3 method=3 independence=4 relevance=2 reproducibility=3,"Large, peer reviewed measurement of a neighbouring risk that injection now builds on"
+sources,storek2025xoxo,evidence=3 method=3 independence=4 relevance=3 reproducibility=4,"Good study of a repo attack that no text scan can see, with code; small functions only"
+sources,liu2025your,evidence=4 method=3 independence=4 relevance=4 reproducibility=2,Large test of poisoned rule files on real editors; approvals were switched off
+sources,xie2025queryipi,evidence=3 method=3 independence=4 relevance=2 reproducibility=4,"Careful attack on coding agents with code, but through tool descriptions, not repo files"
+sources,bagmar2026setup,evidence=3 method=3 independence=3 relevance=4 reproducibility=2,"Directly on setup files that lead an agent to bad packages, with a tested hook; few cases per attack"
+sources,zhu2026beyond,evidence=4 method=4 independence=4 relevance=4 reproducibility=4,"Real repos, 1,920 runs, public benchmark, and a useful result about how users ask"
+sources,wang2026package,evidence=4 method=3 independence=4 relevance=4 reproducibility=1,Broad test across eight agent frameworks of rule files that cause bad imports; no public code
+sources,li2026repoguardbench,evidence=2 method=2 independence=4 relevance=4 reproducibility=1,"The closest benchmark to our question, but small local models and only the abstract read"
+sources,day2026workspace,evidence=2 method=2 independence=4 relevance=4 reproducibility=1,"Peer reviewed and on our exact subject, but its page gives no rates and we read only that"
+sources,peng2026when,evidence=4 method=4 independence=3 relevance=3 reproducibility=4,"Peer reviewed, public code, 12 agent and model pairs; the way in is an issue, not a file"
+sources,fu2026cari,evidence=3 method=3 independence=3 relevance=3 reproducibility=1,"Shows a channel that a repo scan can't see, at scale; toy apps and no public code"
+sources,gao2026delegation,evidence=3 method=3 independence=2 relevance=4 reproducibility=1,"Clean experiment with a finding users can act on; few models, and code not found"
+sources,nakibly2026who,evidence=4 method=4 independence=2 relevance=4 reproducibility=3,The largest measurement here of how often hidden AI-directed text occurs on GitHub
+sources,isbarov2026gitinject,evidence=4 method=4 independence=4 relevance=4 reproducibility=4,"Live tests in real workflows, public code, peer reviewed, and config files proved the strongest way in"
+sources,wang2026demystifying,evidence=4 method=4 independence=3 relevance=4 reproducibility=1,"Large scan of agent workflows, with confirmed zero-days; the tool was not found in public"
+sources,thornton2026can,evidence=3 method=3 independence=2 relevance=3 reproducibility=1,"A rare negative result with 14,000 evaluations, but the comments did not adapt"
+sources,wu2026alibi,evidence=3 method=3 independence=4 relevance=3 reproducibility=1,Strong adaptive attack with a cheap defence that works; two bug classes only
+sources,alexopoulos2026when,evidence=4 method=4 independence=4 relevance=3 reproducibility=2,"Real projects and real review products, with a careful before and after; replication package not seen"
+sources,chowdhury2026pkgscanarena,evidence=1 method=2 independence=4 relevance=4 reproducibility=3,The benchmark nearest to scanning packages with a model; results not seen
+sources,beurerkellner2026toxicskills,evidence=3 method=3 independence=1 relevance=3 reproducibility=1,"Early count of bad skills, made with the maker's own scanner"
+sources,liu2026agentskills,evidence=3 method=3 independence=3 relevance=2 reproducibility=2,"Large, early survey of skills; flags, not confirmed attacks"
+sources,liu2026donot,evidence=4 method=4 independence=4 relevance=3 reproducibility=4,"Confirmed malicious skills by running them, peer reviewed, data archived"
+sources,wang2026whenskills,evidence=1 method=1 independence=4 relevance=4 reproducibility=0,"Exactly our case of hidden comments, but two models and no counts"
+sources,guo2026malskillbench,evidence=4 method=4 independence=4 relevance=3 reproducibility=2,Verified by running; shows that skill scanners are weak on injection. Data link not found in the text
+sources,ji2026cloak,evidence=4 method=4 independence=4 relevance=3 reproducibility=1,Shows with real malware that packing defeats every scanner tested; code not released
+sources,wang2026maliciousskillbench,evidence=4 method=4 independence=4 relevance=2 reproducibility=3,Good evidence that detectors learn the source and not the attack; skills only
+sources,hines2024defending,evidence=2 method=3 independence=1 relevance=2 reproducibility=2,"Simple idea, but tested by its maker on weak attacks and later broken"
+sources,wallace2024instruction,evidence=3 method=3 independence=1 relevance=1 reproducibility=0,Training method from a model maker; no code and no numbers on sizes
+sources,chen2025struq,evidence=4 method=4 independence=4 relevance=1 reproducibility=2,Peer reviewed and honest about what still breaks it; needs control of the model
+sources,debenedetti2024agentdojo,evidence=4 method=4 independence=4 relevance=1 reproducibility=4,"Public test bed that several other papers here use; office tasks, no code"
+sources,debenedetti2025defeating,evidence=4 method=4 independence=1 relevance=2 reproducibility=4,"The strongest design defence here, with code; written by a maker, and coding is not among the tasks"
+sources,beurerkellner2025design,evidence=2 method=3 independence=3 relevance=3 reproducibility=1,Practical patterns with a section on coding agents; no experiments
+sources,nasr2025attacker,evidence=4 method=4 independence=3 relevance=2 reproducibility=1,"Broke 12 published defences, most above 90%. The strongest reason not to trust a filter"
+sources,choudhary2025how,evidence=3 method=3 independence=4 relevance=2 reproducibility=4,"Short, reproducible proof that a popular detector design fails"
+sources,chennabasappa2025llamafirewall,evidence=3 method=3 independence=1 relevance=2 reproducibility=4,"Measured, open and in use at its maker; its checks see text at run time, not a repo"
+sources,willison2025lethal,evidence=2 method=2 independence=3 relevance=3 reproducibility=2,"A clear rule of thumb for users, and code hosts are among its examples"
+sources,maloyan2026prompt,evidence=2 method=2 independence=4 relevance=4 reproducibility=1,The survey on our exact subject; its own counts differ between abstract and text
+sources,wang2026landscape,evidence=3 method=3 independence=4 relevance=2 reproducibility=1,"Solid survey plus a benchmark; agents in general, one model"
+sources,kim2026attack,evidence=3 method=4 independence=4 relevance=3 reproducibility=0,"Broad and systematic, and it compares what real coding agents defend against"
+sources,vassilev2025adversarial,evidence=3 method=3 independence=4 relevance=1 reproducibility=0,"The official vocabulary, from a standards body"
+sources,owasp2025llm01,evidence=2 method=2 independence=4 relevance=2 reproducibility=1,A common reference; general and without evidence of its own
+sources,owasp2025agentic,evidence=2 method=2 independence=4 relevance=2 reproducibility=1,"Common list of agent risks, with supply chain in it; we read the announcement"
+sources,chismon2025prompt,evidence=2 method=3 independence=4 relevance=2 reproducibility=0,"Plain advice from a government body: plan for injection, don't expect a cure"
+sources,karliner2025rules,evidence=2 method=2 independence=1 relevance=4 reproducibility=2,"Early report on poisoned rule files, after which GitHub changed its site"
+sources,github2025warning,evidence=3 method=2 independence=2 relevance=3 reproducibility=4,The platform's own record of its fix
+sources,rehberger2024ascii,evidence=3 method=3 independence=3 relevance=3 reproducibility=4,"Clear demonstration with a public tool, and the basis of our Unicode tag check"
+sources,rehberger2025copilot,evidence=4 method=3 independence=3 relevance=4 reproducibility=2,"Working exploit from a repo to code execution, confirmed by a CVE and a patch"
+sources,milanta2025github,evidence=3 method=2 independence=1 relevance=3 reproducibility=2,"The case that made toxic flows known, with a full trace; one scenario"
+sources,daelman2025promptpwnd,evidence=3 method=2 independence=1 relevance=4 reproducibility=1,"Found the CI pattern in real projects, and Google fixed one within days"
+sources,khan2026clinejection,evidence=4 method=4 independence=3 relevance=4 reproducibility=3,"Well documented chain from an issue title to a stolen release token, and a bad release followed"
+sources,donenfeld2026caught,evidence=4 method=3 independence=2 relevance=4 reproducibility=2,"Three flaws in how one agent trusts a repo, each fixed and with an advisory"
+sources,edry2026securing,evidence=4 method=3 independence=2 relevance=3 reproducibility=2,"Careful lab analysis of a popular action, with vendor fix and version"
+sources,pezo2026promptmink,evidence=3 method=3 independence=1 relevance=3 reproducibility=2,Long campaign tracked across packages; that agents were the target is a reading
+sources,socket2026trapdoor,evidence=3 method=3 independence=1 relevance=4 reproducibility=2,"Real packages that plant hidden text in agent files, on three registries at once"
+sources,singh2026shaihulud,evidence=2 method=2 independence=1 relevance=3 reproducibility=1,Useful timeline of the worm family; mostly retells other reports
+sources,noirotferrand2026npm,evidence=3 method=2 independence=1 relevance=4 reproducibility=2,A real package built against AI scanners; its effect on scanners was not tested
+sources,unit422026chaindrop,evidence=4 method=3 independence=1 relevance=3 reproducibility=2,Thorough analysis of a worm that starts from agent hooks
+sources,korolevski2026beyond,evidence=4 method=4 independence=1 relevance=3 reproducibility=2,"Shows how size alone hides malware from code search, with hooks for four agents"
+sources,lakshmanan2026websites,evidence=2 method=1 independence=3 relevance=3 reproducibility=1,Only a news report could be read; no theft confirmed
+sources,jannasch2026your,evidence=3 method=3 independence=4 relevance=4 reproducibility=2,"Fresh survey of what packages really ship, with false alarms counted"
+sources,anthropic2026env,evidence=4 method=3 independence=2 relevance=3 reproducibility=2,Confirmed by the maker; a repo file alone was enough
+sources,anthropic2026hooks,evidence=4 method=3 independence=2 relevance=3 reproducibility=2,Confirmed by the maker; the way out was a file the sandbox let it write
+sources,anthropic2026trust,evidence=4 method=3 independence=2 relevance=3 reproducibility=2,Confirmed by the maker; exactly what our permission mode check looks for
+sources,anthropic2026worktree,evidence=4 method=3 independence=2 relevance=3 reproducibility=2,"Confirmed by the maker; the trick sits in .git, which many scanners skip"
+sources,agache2020firecracker,evidence=3 method=3 independence=1 relevance=3 reproducibility=4,"Peer reviewed design of the microVM under AWS Lambda, by its maker, with public code"
+sources,andronchik2026sandboxes,evidence=3 method=3 independence=3 relevance=4 reproducibility=4,"Side by side measurement of sandbox engines for agent code; one host, defaults only"
+sources,marchand2026quantifying,evidence=4 method=4 independence=4 relevance=4 reproducibility=4,"A government lab measured that models do break out of badly set up containers, with a public benchmark"
+sources,rashidi2026balkanization,evidence=2 method=2 independence=4 relevance=4 reproducibility=1,"Short map of the field that names what nobody has measured; single author, no experiments"
+sources,souppaya2017application,evidence=3 method=3 independence=4 relevance=2 reproducibility=0,"A standards body on container risk; from 2017, before agents"
+sources,docker2026engine,evidence=3 method=3 independence=2 relevance=3 reproducibility=3,Maintainers' own list of what a container does and doesn't protect
+sources,docker2026seccomp,evidence=3 method=3 independence=2 relevance=2 reproducibility=3,Exact description of the default filter
+sources,docker2026rootless,evidence=3 method=3 independence=2 relevance=2 reproducibility=3,Clear on what running without root removes
+sources,docker2026sandboxes,evidence=2 method=3 independence=1 relevance=4 reproducibility=3,"Made for agents, and frank about what is still shared"
+sources,gvisor2026security,evidence=3 method=4 independence=2 relevance=3 reproducibility=3,Unusually clear security model with stated gaps
+sources,sarai2025runc,evidence=4 method=4 independence=3 relevance=3 reproducibility=3,"A maintainer's account of three ways out of runc, the program that starts Docker's containers"
+sources,salaun2026landlock,evidence=3 method=4 independence=3 relevance=2 reproducibility=4,"Kernel documentation, current, with its gaps listed"
+sources,bubblewrap2026readme,evidence=3 method=3 independence=3 relevance=3 reproducibility=4,The tool under several agent sandboxes says itself that it is only a building block
+sources,apple2017sandboxexec,evidence=2 method=2 independence=2 relevance=2 reproducibility=2,Shows that macOS agents rely on a tool Apple calls deprecated; an old copy on a third party's site
+sources,devcontainers2026reference,evidence=3 method=3 independence=3 relevance=4 reproducibility=4,The specification says it outright: one of the commands runs on the host
+sources,mccrindle2021exploiting,evidence=3 method=2 independence=4 relevance=4 reproducibility=3,Old but exact list of how a dev container file attacks its user
+sources,microsoft2026trust,evidence=3 method=3 independence=2 relevance=3 reproducibility=2,"States what the editor blocks before you trust a folder, agents included"
+sources,anthropic2026bash,evidence=3 method=3 independence=1 relevance=4 reproducibility=3,The maker says plainly that its sandbox is no security boundary
+sources,anthropic2026environments,evidence=3 method=3 independence=1 relevance=4 reproducibility=3,"Clear comparison of options, by the maker of one agent"
+sources,anthropic2026devcontainer,evidence=3 method=3 independence=1 relevance=4 reproducibility=4,"A working example with a firewall, and a clear warning about hostile repos"
+sources,openai2026sandbox,evidence=2 method=3 independence=1 relevance=4 reproducibility=2,Names the mechanism on each system; says little about gaps
+sources,cohen2026week,evidence=3 method=3 independence=1 relevance=4 reproducibility=2,"Escapes from four agents' sandboxes, several with fixes and advisories"
+sources,guan2026second,evidence=3 method=3 independence=4 relevance=4 reproducibility=3,"Independent, with versions and a test anyone can repeat"
+sources,mcguinness2026how,evidence=3 method=3 independence=1 relevance=4 reproducibility=1,"A maker describes its own failures, with numbers"
+sources,github2026npm,evidence=3 method=3 independence=2 relevance=2 reproducibility=3,Official notice of the change that removes the most common way to run code at install
+tools,shallnotparse,relevance=4 evidence=1 safe_use=4 upkeep=1 candour=4,"Covers the whole repo offline and lists its gaps. Only its maker has measured it, and it missed most reworded attacks"
+tools,skill-scanner,relevance=2 evidence=3 safe_use=3 upkeep=4 candour=4,"Few false alarms and honest figures, but made for skills: it caught 5 of our 36"
+tools,skillspector,relevance=2 evidence=3 safe_use=2 upkeep=4 candour=3,"Best pattern scanner in our test by a little, with more false alarms, and it sends content out by default"
+tools,agent-scan,relevance=1 evidence=1 safe_use=1 upkeep=4 candour=3,Good for what is installed on a machine; needs an account and sends content out
+tools,mcp-scanner,relevance=1 evidence=1 safe_use=2 upkeep=4 candour=3,"Current and documented, for tool servers rather than repos"
+tools,ai-infra-guard,relevance=1 evidence=1 safe_use=1 upkeep=4 candour=2,"Broad and active, but mostly for running systems, with little said about data"
+tools,guarddog,relevance=1 evidence=3 safe_use=3 upkeep=4 candour=2,Mature malware scanner that runs sandboxed; doesn't look for text aimed at AI
+tools,zizmor,relevance=1 evidence=2 safe_use=4 upkeep=4 candour=2,Careful linter for GitHub Actions; no rule about agents that we could find
+tools,ipi-scan,relevance=2 evidence=3 safe_use=3 upkeep=2 candour=4,"From the best field study, with its data public; hidden text on GitHub only"
+tools,agentic-actions-auditor,relevance=2 evidence=1 safe_use=2 upkeep=3 candour=3,"Careful method for agents in CI from a respected firm; an agent carries it out, so results vary"
+tools,sisakulint,relevance=2 evidence=1 safe_use=3 upkeep=3 candour=2,"Has five rules for agents in workflows, more than any other linter we read"
+tools,gh-prompt-scan,relevance=2 evidence=1 safe_use=3 upkeep=2 candour=4,Small and clear about its limits; workflows only
+tools,llamafirewall,relevance=1 evidence=3 safe_use=2 upkeep=2 candour=2,"Measured in a paper, but it guards an app at run time"
+tools,claude-hooks,relevance=1 evidence=1 safe_use=3 upkeep=2 candour=3,"Easy extra warning inside one agent; patterns only, and it doesn't block"
+tools,cloneguard,relevance=3 evidence=1 safe_use=2 upkeep=2 candour=3,Closest in aim: scans before launch and while the agent runs; only its maker has measured it
+tools,agentshield,relevance=2 evidence=1 safe_use=3 upkeep=3 candour=2,Wide rules for one agent's settings; made for your own setup rather than a stranger's repo
+tools,medusa,relevance=2 evidence=1 safe_use=2 upkeep=3 candour=1,"Very wide, with a repo mode; loud claims, own numbers that disagree, and a strong copyleft licence"
+tools,parry-guard,relevance=1 evidence=1 safe_use=3 upkeep=3 candour=3,Run-time guard with local models that treats doubt as unsafe; early
+tools,repo-inject-guard,relevance=3 evidence=1 safe_use=3 upkeep=2 candour=4,"Close to our aim, reads issues too, and always says what it did not inspect"
+tools,promptwarden,relevance=2 evidence=1 safe_use=4 upkeep=1 candour=4,"Offline, small and frank; three commits old"
+tools,ghost-scan,relevance=2 evidence=1 safe_use=4 upkeep=1 candour=4,Offline and frank; one commit
+tools,agentcheck,relevance=2 evidence=1 safe_use=3 upkeep=2 candour=4,"Clear about its limits, with a small field check by its maker"
+tools,ctxsentry,relevance=3 evidence=1 safe_use=4 upkeep=2 candour=4,Reads the whole repo offline and says what gets past it; perfect scores only on its own samples
+tools,mirsad,relevance=3 evidence=1 safe_use=4 upkeep=1 candour=3,"Whole repo, offline, and links an instruction to its effect; one early release"
+tools,clawcare,relevance=1 evidence=1 safe_use=2 upkeep=1 candour=2,"Skills and shell commands only, by its own list; young project"
+tools,code-threat-scan,relevance=2 evidence=1 safe_use=3 upkeep=1 candour=1,"Same question as ours, before running a stranger's repo; no limits or results stated"
+tools,cleaner-code,relevance=2 evidence=1 safe_use=2 upkeep=1 candour=1,"Adds a local model to eight checks; claims without figures, and two licences named"
+tools,ramparts,relevance=1 evidence=1 safe_use=2 upkeep=3 candour=3,"For tool servers, by a company; read from its package page"
+isolation,microvm,strength=4 coverage=4 evidence=4 secrets=2 ease=1,The only option here with a kernel of its own. Secrets still depend on what you pass in
+isolation,gvisor,strength=3 coverage=3 evidence=4 secrets=1 ease=2,"Strong record and a clear model, at the price of compatibility"
+isolation,rootless,strength=2 coverage=3 evidence=3 secrets=1 ease=3,Removes the worst outcome of a container escape for little work
+isolation,container,strength=1 coverage=3 evidence=4 secrets=1 ease=3,"Well studied, and the studies show how it fails"
+isolation,devcontainer,strength=1 coverage=3 evidence=3 secrets=1 ease=4,"The easiest to live with, and no protection from the repo that supplies it"
+isolation,os-sandbox,strength=2 coverage=3 evidence=2 secrets=2 ease=3,"Light and able to cover the whole agent, but only as good as its rules"
+isolation,agent-sandbox,strength=1 coverage=1 evidence=3 secrets=1 ease=4,"Worth switching on, but bypassed again and again"
+isolation,filters,strength=2 coverage=1 evidence=4 secrets=0 ease=3,Useful layers that isolate nothing by themselves
+isolation,allowlist,strength=2 coverage=2 evidence=3 secrets=4 ease=2,The wall that stops theft. Weak only where the list is long
+isolation,no-credentials,strength=3 coverage=2 evidence=3 secrets=4 ease=2,Works even when every wall fails
+isolation,no-install,strength=1 coverage=1 evidence=3 secrets=1 ease=3,"Closes the commonest door, but only that one"
+isolation,restricted-mode,strength=1 coverage=1 evidence=2 secrets=1 ease=4,"Free and useful for reading, and gone after one click"
