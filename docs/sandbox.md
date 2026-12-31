@@ -44,7 +44,7 @@ In all of them:
 
 `claude` and `ai-review` have no route out of their own. They can only ask a second container, [Squid](https://www.squid-cache.org/), which passes on https requests to the names in `.devcontainer/allowed-*.txt`. It checks the name when a connection opens, in the TLS greeting, and in each request inside. The last one matters because many sites share servers: with an allowed connection, a program could otherwise ask those servers for another site.
 
-To read the requests, Squid decrypts them and encrypts them again. So it sees prompts and keys, but it runs on your computer and logs only times, addresses and sizes. It makes a new certificate at each start, which only the sandbox next to it trusts, and it still checks the real site's certificate. This design needs no extra rights, unlike a firewall inside the container, which needs `NET_ADMIN`.
+To read the requests, Squid decrypts them and encrypts them again. So it sees the prompts, the API keys and the Claude Code sign-in that pass through. It runs on your computer and logs only times, addresses and sizes. It makes a new certificate at each start, which only the sandbox next to it trusts, and it still checks the real site's certificate. This design needs no extra rights, unlike a firewall inside the container, which needs `NET_ADMIN`.
 
 Packages come from `uv.lock` while the image is built, with their hashes checked and without running any package's own code. That is why working needs no network.
 
