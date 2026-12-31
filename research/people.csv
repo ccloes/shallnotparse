@@ -1,0 +1,16 @@
+name,also,works,basis
+Nicholas Carlini,,debenedetti2025defeating nasr2025attacker,Same name and four shared co-authors on both papers
+Ilia Shumailov,,debenedetti2025defeating nasr2025attacker isbarov2026gitinject,"Same name and shared co-authors on the first two. The third gives a new affiliation, so that link is our inference"
+Jamie Hayes,,debenedetti2025defeating nasr2025attacker,Same name and shared co-authors
+Andreas Terzis,,debenedetti2025defeating nasr2025attacker,Same name and shared co-authors
+Florian Tramèr,,debenedetti2024agentdojo debenedetti2025defeating beurerkellner2025design nasr2025attacker,Same name and shared co-authors
+Edoardo Debenedetti,,debenedetti2024agentdojo debenedetti2025defeating beurerkellner2025design,Same name and affiliation
+Daniel Fabian,,debenedetti2025defeating beurerkellner2025design,Same name and affiliation
+Chawin Sitawarin,,chen2025struq nasr2025attacker,Same rare name and field; our inference
+Luca Beurer-Kellner,,debenedetti2024agentdojo beurerkellner2025design milanta2025github beurerkellner2026toxicskills,"Same name, Invariant Labs on the first three. Snyk now publishes the scanner that Invariant Labs made, so the fourth is our inference"
+Marco Milanta,,milanta2025github beurerkellner2026toxicskills,"Same name and the same co-author, Luca Beurer-Kellner"
+Yi Liu,,liu2023prompt liu2026agentskills liu2026donot wang2026maliciousskillbench,"Same name and the same co-authors, Gelei Deng and Yuekang Li, on all four. One paper names Quantstamp instead of Griffith University"
+Leo Yu Zhang,Leo Zhang,liu2023prompt liu2026agentskills liu2026donot wang2026maliciousskillbench,Same affiliation and co-authors. Two papers leave out the middle name
+Johann Rehberger,,rehberger2024ascii rehberger2025copilot,Same blog
+Simon Willison,,willison2022prompt willison2025lethal,Same blog
+Xiaofeng Wang,,liu2023prompt,"Kept apart from the Xiaofeng Wang of wang2026landscape, whose affiliation differs"
