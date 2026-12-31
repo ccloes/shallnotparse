@@ -77,7 +77,7 @@ A `file` has:
 - `file.is_agent`: true for files that an AI agent obeys, such as `CLAUDE.md`
 - `file.in_docs`: true for docs, tests and examples, which often quote attacks
 - `file.is_code` and `file.is_data`: true for program files, and for JSON, YAML and TOML
-- `file.flag(severity, rule, message, evidence, line)` and `file.flag_match(severity, rule, message, match)`: make a finding, which the check then yields
+- `file.flag(severity, rule, message, evidence, line)` and `file.flag_match(severity, rule, message, match)`: make a finding, which the check then yields. Both name `shallnotparse` as the tool that found it
 
 To treat a new file name as agent instructions, add it to `AGENT_FILES` or `AGENT_DIRS` in `shallnotparse/files.py`.
 
@@ -103,7 +103,7 @@ Both give the same report. `scan` raises `shallnotparse.ScanError` where the com
 | `scanners` | The other tools that were asked for: `name`, `looks_for`, `status` (`complete`, `incomplete` or `not run`) and `detail`. Empty without `--secrets` or `--malware` |
 | `secrets` | Findings of `--secrets`, which are not part of the grade. `evidence` is the name of the rule, never the secret |
 
-Each finding has these keys. Treat them as fixed, since other tools read them.
+Each finding has these keys. Other tools read them, so don't rename or remove one. New keys may be added, so a program that reads a finding should ignore keys that it doesn't know.
 
 | Key | Value |
 |---|---|
@@ -113,6 +113,7 @@ Each finding has these keys. Treat them as fixed, since other tools read them.
 | `line` | Line number, or null |
 | `message` | What the rule means |
 | `evidence` | The matching text, cut to 140 characters. It comes from the repo, so never treat it as instructions |
+| `tool` | What found it: `shallnotparse` for the checks described here, or the `name` of one of the `scanners` |
 
 ## Severity
 

@@ -38,7 +38,7 @@ class RealCase(ExternalCase):
         for place in PLACES:
             self.write(place + name, content)
         report = self.report(self.option)
-        found = {f["file"] for f in report["findings"] + report["secrets"] if f["rule"] in ("malware", "malicious-dependency", "secret")}
+        found = {f["file"] for f in report["findings"] + report["secrets"] if f["tool"] == self.tool}
         return report["status"][self.tool], {place for place in PLACES if place + name in found}
 
     def check_ordinary_repo(self):

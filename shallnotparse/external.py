@@ -95,6 +95,7 @@ def run_tool(name, looks_for, function, scanner, findings):
             status, detail = INCOMPLETE, "unexpected output: " + type(err).__name__
         keys = set()
         for finding in found:
+            finding["tool"] = name
             key = tuple(finding.values())
             if key not in keys:
                 keys.add(key)
