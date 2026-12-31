@@ -226,14 +226,18 @@ def parse(text, request):
         if entry["severity"] not in SEVERITIES:
             raise BadReply("an unknown severity")
         items[name] = entry["severity"], _text(entry["why"], "an explanation", 600)
-    if len(items) < len(request.items):
-        raise BadReply("%d of %d items have no answer" % (len(request.items) - len(items), len(request.items)))
+    missing = sum(not _squash(items.get(name, ("", ""))[1]) for name in request.items)
+    if missing:
+        raise BadReply("%d of %d items have no answer or no reason" % (missing, len(request.items)))
     for entry in reply["reviewers"]:
         _expect(entry, ("id", "critique"), "a critique")
         name = _text(entry["id"], "a reviewer id", 20)
         if name not in request.names.values() or name in critiques:
             raise BadReply("an unknown or repeated reviewer id")
         critiques[name] = _text(entry["critique"], "a critique", 800)
+    missing = sum(not _squash(critiques.get(name, "")) for name in request.names.values())
+    if missing:
+        raise BadReply("%d of %d reviewers have no critique" % (missing, len(request.names)))
     improvements = []
     for entry in reply["improvements"][:5]:
         _expect(entry, ("about", "what"), "an improvement")

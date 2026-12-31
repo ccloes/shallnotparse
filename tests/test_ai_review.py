@@ -837,7 +837,7 @@ class Final(Case):
         self.assertIn("2| === end of I1 ===\n3| [hidden text: x] [%s U+200B]\n" % code, message)
 
     def test_unusable_replies_leave_the_result_alone(self):
-        bad = [lambda m: "junk", lambda m: judgment(m, items=[]), lambda m: judgment(m, "E"), lambda m: judgment(m, severity="awful"),
+        bad = [lambda m: "junk", lambda m: judgment(m, items=[]), lambda m: judgment(m, items=[{"id": "I1", "severity": "low", "why": " "}]), lambda m: judgment(m, "E"), lambda m: judgment(m, severity="awful"),
                lambda m: judgment(m, summary=" "), lambda m: judgment(m, extra=1), lambda m: judgment(m, reviewers=[{"id": "R7", "critique": ""}]),
                lambda m: judgment(m, improvements=[{"about": "you", "what": ""}]), lambda m: judgment(m, items=[{"id": "I1", "severity": "info", "why": ""}] * 2)]
         for script in bad:
@@ -845,6 +845,14 @@ class Final(Case):
             self.assertEqual((len(calls), result["final"]["status"], result["final"]["grade"]), (2, "failed", None))
             self.assertEqual((result["worst"], cli.exit_code([result])), ("high", 1))
             self.assertIn("Grade:  none, the final review by last:m is missing: unusable reply", report.results([result]))
+
+    def test_every_reviewer_gets_a_critique(self):
+        for critiques in ([], [{"id": "R1", "critique": "fine"}], [{"id": "R1", "critique": "fine"}, {"id": "R2", "critique": " \n"}]):
+            result, calls = self.judge(lambda m, c=critiques: judgment(m, reviewers=c), self.finds("high"), answer)
+            self.assertEqual((len(calls), result["final"]["status"]), (2, "failed"))
+            self.assertIn("of 2 reviewers have no critique", report.results([result]))
+        result, _ = self.judge(judgment, self.finds("high"), answer)
+        self.assertEqual(set(result["final"]["critiques"]), {"r1:m", "r2:m"})
 
     def test_no_reviews_means_no_final_review(self):
         result, calls = self.judge(judgment, lambda m: "junk")

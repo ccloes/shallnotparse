@@ -131,7 +131,7 @@ It gets the reviews and up to four lines before and after each finding, not the 
 - Its grade can't be better than the findings allow: F with a critical finding, C at best with a high one or if not everything was read, B at best with a medium one. If it said something better, the report shows that.
 - A grade of C or worse that no finding explains becomes a finding.
 
-If it fails or the money runs out, the report says that the final review is missing. The rest of the result and the exit code are the same as without it.
+It has to answer for every finding it was sent and critique every reviewer. An answer that leaves one out is asked for once more, and then counts as failed. If it fails or the money runs out, the report says that the final review is missing. The rest of the result and the exit code are the same as without it.
 
 Up to a quarter of `--max-usd` is kept for it, so the other reviewers can spend a little less. With several repos, the worst come first. A repo with very many findings may have more than fit in one message; the least serious are left out, and the report says how many.
 
