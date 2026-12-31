@@ -192,8 +192,11 @@ class SandboxTests(unittest.TestCase):
         out = self.sandbox("ai-review", self.repo, "--yes", "--reviewers", "claude", code=4, SANDBOX_KEYS=self.keys)
         self.assertIn("HTTP 401", out)  # Anthropic answered, and refused the made-up key
 
-    def test_claude_starts(self):
+    def test_claude_starts_and_reaches_anthropic(self):
         self.assertRegex(self.sandbox("claude", "--version"), r"\d+\.\d+\.\d+ \(Claude Code\)")
+        out = run(*COMPOSE, "run", "--rm", "--env", "ANTHROPIC_API_KEY=" + KEY, "claude", "--print", "hello").stdout
+        self.assertRegex(out, r"(?i)invalid (x-)?api[- ]key")  # Anthropic answered, and refused the made-up key
+        print("\n" + out[-300:])
 
     @unittest.skipUnless(shutil.which("tcpdump") and shutil.which("sudo"), "needs tcpdump and sudo")
     def test_no_lookup_leaves_this_computer(self):
