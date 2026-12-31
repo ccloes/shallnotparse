@@ -114,7 +114,7 @@ class SandboxTests(unittest.TestCase):
         for name in ("site", "untrusted"):
             made = run("openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=" + name,
                        "-addext", "subjectAltName=DNS:allowed.example,DNS:other.example,DNS:untrusted.example",
-                       "-keyout", name + ".key", "-out", name + ".crt", cwd=folder)
+                       "-addext", "basicConstraints=critical,CA:FALSE", "-keyout", name + ".key", "-out", name + ".crt", cwd=folder)
             self.assertEqual(made.returncode, 0, made.stdout)
             with open(os.path.join(folder, name + ".pem"), "w", encoding="utf-8") as pem:
                 for part in (".key", ".crt"):
