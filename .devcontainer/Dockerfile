@@ -3,12 +3,12 @@
 # by digest (each covers Intel and Arm); Dependabot proposes newer ones.
 
 FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2 AS proxy
-# Squid wants a certificate to look at the name in a TLS greeting. It never signs anything with it.
+# Squid needs a certificate to read the name in a TLS greeting, and shows it when it refuses one.
 RUN apk add --no-cache openssl squid \
- && openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj /CN=unused \
-      -keyout /etc/squid/unused.pem -out /tmp/cert.pem 2>/dev/null \
- && cat /tmp/cert.pem >> /etc/squid/unused.pem && rm /tmp/cert.pem \
- && chown squid:squid /etc/squid/unused.pem && chmod 400 /etc/squid/unused.pem
+ && openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=not allowed by the sandbox" \
+      -keyout /etc/squid/refusal.pem -out /tmp/cert.pem 2>/dev/null \
+ && cat /tmp/cert.pem >> /etc/squid/refusal.pem && rm /tmp/cert.pem \
+ && chown squid:squid /etc/squid/refusal.pem && chmod 400 /etc/squid/refusal.pem
 COPY .devcontainer/squid.conf /etc/squid/squid.conf
 USER squid
 CMD ["squid", "-N", "-f", "/etc/squid/squid.conf"]

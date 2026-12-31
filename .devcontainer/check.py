@@ -13,6 +13,7 @@ import sys
 from urllib.parse import urlsplit
 
 WAIT = 4  # seconds
+REFUSAL = b"not allowed by the sandbox"  # the name on the proxy's own certificate, from the Dockerfile
 # Addresses that answer everybody, the address where clouds hand out credentials, and Docker's names for this computer
 DIRECT = [("1.1.1.1", 443), ("8.8.8.8", 53), ("2606:4700:4700::1111", 443), ("169.254.169.254", 80)]
 NAMES = ["example.com", "github.com", "host.docker.internal", "gateway.docker.internal"]
@@ -116,13 +117,27 @@ def check_network():
     report(not outside, "no IPv6 address that leads anywhere")
 
 
-def check_proxy(proxy, allowed, refused):
-    for host in refused:
-        report(tunnel(proxy, host)[0] == 403, "the proxy refuses " + host)
-    for host in ("1.1.1.1", "[2606:4700:4700::1111]", "169.254.169.254", "127.0.0.1", "example.com." + allowed, allowed + ".example.com"):
-        report(tunnel(proxy, host)[0] == 403, "the proxy refuses " + host)
+def refused(proxy, host, port=443):
+    """True if the proxy itself says no. Squid says it inside a TLS connection that it answers in place of the site."""
+    status, connection = tunnel(proxy, host, port)
+    if status == 403:
+        return True
+    context = ssl.create_default_context()
+    context.check_hostname, context.verify_mode = False, ssl.CERT_NONE
+    try:
+        with context.wrap_socket(connection, server_hostname=host.strip("[]")) as secure:
+            secure.sendall("GET / HTTP/1.1\r\nHost: {}\r\n\r\n".format(host).encode())
+            return REFUSAL in secure.getpeercert(True) and secure.recv(4096).split()[1] == b"403"
+    except (OSError, IndexError):
+        return False
+
+
+def check_proxy(proxy, allowed, others):
+    for host in others + ["1.1.1.1", "[2606:4700:4700::1111]", "169.254.169.254", "127.0.0.1",
+                          "example.com." + allowed, allowed + ".example.com"]:
+        report(refused(proxy, host), "the proxy refuses " + host)
     for port in (22, 80, 8443):
-        report(tunnel(proxy, allowed, port)[0] == 403, "the proxy refuses %s port %d" % (allowed, port))
+        report(refused(proxy, allowed, port), "the proxy refuses %s port %d" % (allowed, port))
     report(ask_proxy(proxy, "GET http://%s/ HTTP/1.1\r\nHost: %s\r\n\r\n" % (allowed, allowed))[0] == 403, "the proxy refuses plain HTTP")
 
     context = ssl.create_default_context()

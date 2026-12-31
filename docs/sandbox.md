@@ -42,7 +42,7 @@ In all of them:
 - **No Docker socket, SSH agent, home folder or host network.**
 - **Nothing runs on your computer by itself.** There is no `initializeCommand`. The `sandbox` script runs there, but only when you type it.
 
-`claude` and `ai-review` have no route out of their own. They can only ask a second container, [Squid](https://www.squid-cache.org/), which passes on encrypted connections to the names in `.devcontainer/allowed-*.txt`. It checks the name in the request and the one in the TLS greeting, and decrypts nothing. That design needs no extra rights, unlike a firewall inside the container, which needs `NET_ADMIN`.
+`claude` and `ai-review` have no route out of their own. They can only ask a second container, [Squid](https://www.squid-cache.org/), which passes on encrypted connections to the names in `.devcontainer/allowed-*.txt`. It checks the name in the request and the one in the TLS greeting, and doesn't decrypt what it passes on. A program that asks for any other name sees a certificate error that says `not allowed by the sandbox`. That design needs no extra rights, unlike a firewall inside the container, which needs `NET_ADMIN`.
 
 Packages come from `uv.lock` while the image is built, with their hashes checked and without running any package's own code. That is why working needs no network.
 
