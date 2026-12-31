@@ -46,6 +46,7 @@ jobs:
         run: uv run --locked --extra aws --python ${{ matrix.python }} python -m unittest discover -s tests
 
   real-tools: # the other tests use stand-ins, which can't show that a tool skips a file
+    name: real-tools (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:

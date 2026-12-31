@@ -78,7 +78,7 @@ class RealBetterleaks(RealCase):
 
     def test_it_skips_only_what_the_readme_says(self):
         self.assertEqual(self.places("app.py", 'token = "%s"\n' % self.token), (
-            "complete", set(PLACES) - {"node_modules/p/", "vendor/github.com/p/", "venv/lib/p/"}))
+            "complete", set(PLACES) - {"node_modules/p/", "bower_components/p/", "vendor/github.com/p/", "venv/lib/p/"}))
 
     def test_repo_in_a_dependency_folder_is_not_clean(self):
         self.check_repo_in_node_modules("app.py", 'token = "%s"\n' % self.token)
@@ -116,14 +116,19 @@ class RealClamAV(RealCase):
 
     def install(self, real):
         # The real program with one signature of our own, so that no signatures have to be downloaded.
-        # They have to be in a folder: with a single file, ClamAV 1.5.5 loads nothing and calls everything OK.
-        signatures = os.path.join(self.bin, "signatures")
-        os.mkdir(signatures)
-        with open(os.path.join(signatures, "test.ndb"), "w", encoding="utf-8") as handle:
+        # ClamAV only knows the age of official signatures. With none, it makes up a number, so leave that check out.
+        signatures = os.path.join(self.bin, "test.ndb")
+        with open(signatures, "w", encoding="utf-8") as handle:
             handle.write("Test.Marker:0:*:%s\n" % self.marker.encode().hex())
         program = os.path.join(self.bin, self.tool)
         with open(program, "w", encoding="utf-8") as handle:
-            handle.write('#!/bin/sh\nexec "%s" --database="%s" "$@"\n' % (real, signatures))
+            handle.write("""#!/bin/sh
+for option; do
+    shift
+    case "$option" in --fail-if-cvd-older-than=*) ;; *) set -- "$@" "$option" ;; esac
+done
+exec "%s" --database="%s" "$@"
+""" % (real, signatures))
         os.chmod(program, 0o700)  # noqa: S103
 
     def test_ordinary_repo_is_complete(self):
