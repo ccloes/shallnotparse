@@ -24,6 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - run: docker version && docker compose version && docker buildx version
       - name: Ruff and the tests, in the sandbox
         run: .devcontainer/sandbox test
       - name: Try to break out
