@@ -13,6 +13,53 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SANDBOX = os.path.join(ROOT, ".devcontainer", "sandbox")
 COMPOSE = ["docker", "compose", "--file", os.path.join(ROOT, ".devcontainer", "compose.yaml")]
 PROJECT = "shallnotparse-test"  # so that your own clone and sign-in in the sandbox stay as they are
+# Two sites on one server, as at the big hosting companies. The server goes by the Host in the request.
+SHARED_SERVER = """
+import http.server, json, ssl
+class Site(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        hosts = self.headers.get_all("Host")
+        self.send_response(200); self.end_headers()
+        self.wfile.write(json.dumps(hosts).encode())
+server = http.server.ThreadingHTTPServer(("", 443), Site)
+context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+context.load_cert_chain("/site.pem")
+server.socket = context.wrap_socket(server.socket, server_side=True)
+server.serve_forever()
+"""
+SHARED_SERVER_COMPOSE = """
+services:
+  ai-review-proxy:
+    networks: {shared: {}}
+    extra_hosts: ["allowed.example:203.0.113.10", "untrusted.example:203.0.113.11"]
+    volumes:
+      - {type: bind, source: ./allowed.txt, target: /etc/squid/allowed.txt, read_only: true}
+      - {type: bind, source: ./site.crt, target: /etc/ssl/certs/ca-certificates.crt, read_only: true}
+    depends_on: [allowed, untrusted]
+  allowed: &site
+    image: shallnotparse-test-dev
+    command: ["python", "/server.py"]
+    networks: {shared: {ipv4_address: 203.0.113.10}}
+    volumes: ["./server.py:/server.py:ro", "./site.pem:/site.pem:ro"]
+  untrusted:
+    <<: *site
+    networks: {shared: {ipv4_address: 203.0.113.11}}
+    volumes: ["./server.py:/server.py:ro", "./untrusted.pem:/site.pem:ro"]
+networks:
+  shared: {ipam: {config: [{subnet: 203.0.113.0/24}]}}
+"""
+ASK_SHARED_SERVER = """
+import http.client, json, sys
+site, hosts = sys.argv[1], sys.argv[2:]
+connection = http.client.HTTPSConnection("proxy", 3128, timeout=30)
+connection.set_tunnel(site)
+connection.putrequest("GET", "/", skip_host=True)
+for host in hosts:
+    connection.putheader("Host", host)
+connection.endheaders()
+answer = connection.getresponse()
+print("answer:", answer.status, answer.read().decode() if answer.status == 200 else answer.headers["X-Squid-Error"])
+"""
 KEY = "sk-ant-not-a-real-key-0123456789"
 
 
@@ -56,6 +103,37 @@ class SandboxTests(unittest.TestCase):
         self.assertEqual(out.count("ok   api.anthropic.com can be reached"), 2, out)
         self.assertEqual(out.count("ok   inside a connection to api.anthropic.com, the proxy refuses a request for example.com\n"), 2, out)
         print("\n" + out)
+
+    def test_no_other_site_on_the_servers_of_an_allowed_one(self):
+        folder = os.path.join(self.temp, "shared")
+        os.mkdir(folder)
+        for name, text in (("server.py", SHARED_SERVER), ("compose.yaml", SHARED_SERVER_COMPOSE.replace("./", folder + "/")),
+                           ("allowed.txt", "^allowed\\.example$\n^untrusted\\.example$\n")):
+            with open(os.path.join(folder, name), "w", encoding="utf-8") as handle:
+                handle.write(text)
+        for name in ("site", "untrusted"):
+            made = run("openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=" + name,
+                       "-addext", "subjectAltName=DNS:allowed.example,DNS:other.example,DNS:untrusted.example",
+                       "-keyout", name + ".key", "-out", name + ".crt", cwd=folder)
+            self.assertEqual(made.returncode, 0, made.stdout)
+            with open(os.path.join(folder, name + ".pem"), "w", encoding="utf-8") as pem:
+                for part in (".key", ".crt"):
+                    with open(os.path.join(folder, name + part), encoding="utf-8") as handle:
+                        pem.write(handle.read())
+        self.sandbox("shell", "true")  # builds the image for the two servers
+        compose = [*COMPOSE, "--file", os.path.join(folder, "compose.yaml")]
+        self.addCleanup(run, *compose, "down")
+
+        def ask(site, *hosts):
+            out = run(*compose, "run", "--rm", "--build", "--entrypoint", "python", "ai-review", "-c", ASK_SHARED_SERVER, site, *hosts,
+                      env={**os.environ, "SANDBOX_REPO": self.repo}).stdout
+            self.assertIn("answer: ", out)
+            return out.rsplit("answer: ", 1)[1].strip()
+        self.assertEqual(ask("allowed.example", "allowed.example"), '200 ["allowed.example"]')
+        self.assertIn("403 ERR_ACCESS_DENIED", ask("allowed.example", "other.example"))
+        for hosts in (("allowed.example", "other.example"), ("other.example", "allowed.example")):
+            self.assertNotIn("other.example", ask("allowed.example", *hosts))
+        self.assertIn("503 ERR_SECURE_CONNECT_FAIL", ask("untrusted.example", "untrusted.example"))
 
     def test_the_check_notices_an_ordinary_container(self):
         # Without this, "blocked" could also mean that this machine has no network at all.

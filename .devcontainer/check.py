@@ -116,7 +116,7 @@ def check_network():
     report(not outside, "no IPv6 address that leads anywhere")
 
 
-def ask_inside(proxy, host, *requests, port=443, name="", protocols=()):
+def ask_inside(proxy, host, *requests, port=443, name="", protocols=(), strict=True):
     """Open a connection to host through the proxy, and send requests inside it, one after the other.
 
     Returns the last answer. The proxy's own refusals have a header X-Squid-Error.
@@ -125,6 +125,9 @@ def ask_inside(proxy, host, *requests, port=443, name="", protocols=()):
     if status == 403:
         return b"X-Squid-Error: refused the connection"
     context = ssl.create_default_context()  # trusts only the certificates that the proxy makes
+    if not strict:  # the certificate of a refusal has the wrong name, or lacks a detail that Python wants
+        context.check_hostname = False
+        context.verify_flags &= ~ssl.VERIFY_X509_STRICT
     if protocols:
         context.set_alpn_protocols(protocols)
     with context.wrap_socket(connection, server_hostname=name or host.strip("[]")) as secure:
@@ -142,8 +145,9 @@ def ask_inside(proxy, host, *requests, port=443, name="", protocols=()):
 
 def refused(*args, **options):
     try:
-        return b"X-Squid-Error" in ask_inside(*args, **options)
-    except OSError:
+        return b"X-Squid-Error" in ask_inside(*args, strict=False, **options)
+    except OSError as err:
+        print("     %s" % err)
         return False
 
 
@@ -166,7 +170,6 @@ def check_proxy(proxy, allowed, others):
     for text, requests in (
             ("a request for example.com", [page % "example.com"]),
             ("a request for example.com after an allowed one", [page % allowed, page % "example.com"]),
-            ("a request with both names", ["HEAD / HTTP/1.1\r\nHost: %s\r\nHost: example.com\r\n\r\n" % allowed]),
             ("a request with example.com in its address", ["HEAD https://example.com/ HTTP/1.1\r\nHost: %s\r\n\r\n" % allowed]),
             ("a request without a name", ["HEAD / HTTP/1.0\r\n\r\n"])):
         report(refused(proxy, allowed, *requests), "inside a connection to %s, the proxy refuses %s" % (allowed, text))
