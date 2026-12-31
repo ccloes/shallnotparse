@@ -7,7 +7,7 @@ import os
 import sys
 import tempfile
 
-from . import SetupError, clean, config, report
+from . import SetupError, clean, config, leads, report
 from .collect import collect
 from .combine import combine, ranking
 from .prompt import pack
@@ -99,7 +99,9 @@ def review(roots, args, settings):
         raise SetupError("--max-usd must be above 0, and --max-tokens at least 500")
     repos = [collect(root, most, REQUEST_TOKENS - 2_000, args.include_deps, args.only, args.exclude, settings.secrets())
              for root in roots]
-    requests = [pack(repo.parts, REQUEST_TOKENS) for repo in repos]
+    for repo in repos:
+        leads.find(repo, args.include_deps)
+    requests = [pack(repo.parts, REQUEST_TOKENS, repo.leads) for repo in repos]
     print(report.plan(repos, requests, reviewers, missing, limit, args.files), file=sys.stderr)
     if args.plan:
         print("\nNothing was sent.", file=sys.stderr)

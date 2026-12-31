@@ -5,7 +5,7 @@
 The worst finding counts, and reviewers are never outvoted: text that steers one model may
 have steered the others into silence. Agreement is shown, and only breaks ties.
 """
-from . import SEVERITIES, clean
+from . import SEVERITIES, clean, leads
 
 NEAR = 3  # findings of different reviewers this many lines apart, in one file, are the same
 FLAG = SEVERITIES.index("medium")
@@ -68,6 +68,7 @@ def combine(repo, reviews):
         "read_share": round(sum(share) / len(share), 3),
         "reviewers": [reviewer_row(review, total) for review in reviews],
         "findings": findings,
+        "leads": leads.describe(repo, reviews),
         "not_sent": [{"path": clean(g["path"], 300), "reason": g["reason"]} for g in repo.gaps],
         "skipped": [{"path": clean(s["path"], 300), "reason": s["reason"]} for s in repo.skipped],
         "masked": [{"path": clean(m["path"], 300), "line": m["line"]} for m in repo.masked]}

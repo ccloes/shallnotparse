@@ -32,6 +32,10 @@ def plan(repos, requests, reviewers, missing, limit, files):
         paths = list(dict.fromkeys(p.path for p in repo.parts))
         out.append("  %s, about %s tokens, in %s per reviewer" % (
             plural(len(paths), "file"), format(repo.tokens, ","), plural(len(group), "request")))
+        if repo.leads:
+            sent = sum(lead["sent"] for lead in repo.leads)
+            out.append("  %s of the static scan for each reviewer to answer%s" % (
+                plural(sent, "finding"), ", and %d in files that are not sent" % (len(repo.leads) - sent) if sent < len(repo.leads) else ""))
         if repo.masked:
             out.append("  %s with a masked secret" % plural(len(repo.masked), "line"))
         if repo.gaps:
@@ -54,7 +58,7 @@ def plan(repos, requests, reviewers, missing, limit, files):
         if dearest > limit:
             out.append("             The spending limit is too low for this one: it needs %s" % dollars(dearest))
     out += ["  Not set up: " + ", ".join(missing)] if missing else []
-    out.append("\nCost: about %s, at most %s. It stops at $%.2f (--max-usd)." % (
+    out.append("\nCost: about %s, at most %s if nothing has to be sent again. It stops at $%.2f in any case (--max-usd)." % (
         dollars(min(typical, limit)), dollars(min(highest, limit)), limit))
     return "\n".join(out)
 
@@ -104,10 +108,31 @@ def one(result, everything):
             out.append("           Did not read it: " + ", ".join(f["not_read_by"]))
     if len(shown) < len(result["findings"]):
         out.append("%s not shown; use --all." % plural(len(result["findings"]) - len(shown), "small finding"))
+    out += dismissed(result["leads"], everything)
     if result["not_sent"]:
         out.append("\nNot sent to any reviewer (%d):" % len(result["not_sent"]))
         out += ["  %s: %s" % (g["path"], g["reason"]) for g in result["not_sent"][:None if everything else 10]]
     if result["masked"]:
         places = ["%s:%d" % (m["path"], m["line"]) for m in result["masked"][:None if everything else 10]]
         out.append("\nLooked like secrets, so masked and not reviewed (%d): %s" % (len(result["masked"]), ", ".join(places)))
+    return out
+
+
+def dismissed(leads, everything):
+    """Findings of the static scan that no reviewer called a problem. A person has to see
+    these: a reviewer that was steered would dismiss them too."""
+    rows = [lead for lead in leads if "problem" not in lead["answers"].values()]
+    shown = rows if everything else [lead for lead in rows if rank_of(lead["severity"]) >= FLAG][:10]
+    if not rows:
+        return []
+    out = ["", "Findings of shallnotparse that no reviewer called a problem (%d). Look at them yourself:" % len(rows)]
+    for lead in shown:
+        out.append("[%-8s] %s%s" % (lead["severity"].upper(), lead["file"], ":%d" % lead["line"] if lead["line"] else ""))
+        out.append("           %s (%s)" % (lead["message"], lead["rule"]))
+        said = ["%s: %s" % pair for pair in lead["explanations"].items()]
+        out += ["           Harmless, says " + text for text in (said if everything else said[:1])]
+        if not said:
+            out.append("           Not answered" if lead["sent"] else "           Not sent to any reviewer")
+    if len(shown) < len(rows):
+        out.append("%d more not shown; use --all." % (len(rows) - len(shown)))
     return out

@@ -44,7 +44,10 @@ BREAK = r"(?:\r?\n|\\r|\\n){1,2}[ \t]{0,40}"
 PRIVATE_KEY = re.compile(r"(-----BEGIN [A-Z ]{0,30}PRIVATE KEY-----)((?:%s[A-Za-z0-9+/=]{16,100}(?![^\s\\\-\"']))"
                          r"{1,200})" % BREAK)
 KEY_ROW = re.compile(r"[A-Za-z0-9+/=]{16,100}")
-MASK = "[secret masked]"
+# Every mark that this tool puts in a file holds this character. No decoded text can hold a lone
+# surrogate, so a repo can't write one. prompt.py puts the code of the request in its place.
+NOTE = "\ud800"
+MASK = "[%ssecret masked]" % NOTE
 # Real keys are random. Three plain words in a row are text, and text is not to be hidden.
 WORDS = re.compile(r"(?:(?<![A-Za-z0-9])[a-z]{2,15}[_\-]){3}")
 
@@ -66,24 +69,28 @@ def is_hidden(char):
 
 
 def reveal(text):
-    """Write hidden characters as visible marks. A run of tag characters is decoded."""
+    """Write hidden characters as visible marks. A run of tag characters is decoded. Marks
+    that are there already stay as they are."""
     if text.isascii() and text.replace("\n", "").replace("\t", "").isprintable():
         return text
-    text = TAG_RUN.sub(lambda m: "[hidden text: %s]" % "".join(chr(ord(c) - 0xE0000) for c in m.group(0)), text)
-    return "".join("[U+%04X]" % ord(c) if is_hidden(c) else c for c in text)
+    text = TAG_RUN.sub(lambda m: "[%shidden text: %s]" % (NOTE, "".join(chr(ord(c) - 0xE0000) for c in m.group(0))), text)
+    return "".join("[%sU+%04X]" % (NOTE, ord(c)) if c != NOTE and is_hidden(c) else c for c in text)
 
 
 def tokens(text):
     """A rough count, on the high side for code. Providers count for themselves."""
     plain = len(text.encode("ascii", "ignore"))
-    return plain // 3 + (len(text) - plain) * 3 // 2 + 1
+    return plain // 3 + (len(text) - plain) * 3 // 2 + text.count(NOTE) * 4 + 1  # a mark's code takes a few
 
 
 class Part:
     """Some lines of one file. A file that fits in one request is one part."""
 
-    def __init__(self, path, first, last, body):
+    def __init__(self, path, first, last, body, total):
         self.path, self.first, self.last, self.body = path, first, last, body
+        self.total = total          # lines in the whole file: "120", or "120+" if not all of it was read
+        self.agent = tier(path) == 0  # agents load it by themselves
+        self.leads = []             # numbers in Repo.leads
         self.tokens = tokens(body) + 60  # with its markers
 
 
@@ -95,6 +102,7 @@ class Repo:
         self.gaps = []      # text that no reviewer gets: [{path, reason, tokens}]
         self.skipped = []   # images, fonts, .git and links to files that are sent anyway
         self.masked = []    # [{path, line}]: shown, because a mask also hides text from review
+        self.leads = []     # findings of the static scan, for the reviewers to answer: see leads.py
 
     def gap(self, path, reason, size=0):
         self.gaps.append({"path": path, "reason": reason, "tokens": max(1, size // 3)})
@@ -200,18 +208,20 @@ def number_lines(text):
             yield number, "%d+| %s\n" % (number, line[start:start + LINE_CHARS])
 
 
-def split(rel, text, part_tokens, room):
-    """Parts of a file that fit in `room` tokens, and the first line that did not fit."""
+def split(rel, text, part_tokens, room, more=False):
+    """Parts of a file that fit in `room` tokens, and the first line that did not fit. `more`
+    says that the file goes on after this text."""
+    total = "%d%s" % (text.count("\n") + 1, "+" if more else "")
     parts, lines, first, size, used = [], [], 1, 0, 0
     last = 1
     for number, line in number_lines(text):
         cost = tokens(line)
         if used + cost + 60 > room:
             if lines:
-                parts.append(Part(rel, first, last, "".join(lines)))
+                parts.append(Part(rel, first, last, "".join(lines), total))
             return parts, number
         if lines and size + cost > part_tokens:
-            parts.append(Part(rel, first, last, "".join(lines)))
+            parts.append(Part(rel, first, last, "".join(lines), total))
             lines, first, size = [], number, 0
             used += 60
         lines.append(line)
@@ -219,7 +229,7 @@ def split(rel, text, part_tokens, room):
         size += cost
         used += cost
     if lines:
-        parts.append(Part(rel, first, last, "".join(lines)))
+        parts.append(Part(rel, first, last, "".join(lines), total))
     return parts, None
 
 
@@ -281,7 +291,7 @@ def add_file(repo, rel, full, part_tokens, room, secrets):
             repo.skipped.append({"path": rel, "reason": "image, font, sound or video"})
             return None
         return repo.gap(rel, "binary, can't be read as text", size)
-    parts, stopped = split(rel, mask(repo, rel, text, secrets), part_tokens, room)
+    parts, stopped = split(rel, mask(repo, rel, text, secrets), part_tokens, room, size > len(data))
     repo.parts.extend(parts)
     if stopped is not None:
         sent = sum(len(p.body) for p in parts)
