@@ -5,6 +5,7 @@ import os
 from fnmatch import fnmatchcase
 from functools import cached_property
 
+from .masking import mask_secrets
 from .scoring import SEVERITIES
 from .util import clean, line_at, load_jsonc
 
@@ -29,11 +30,11 @@ class Item:
         self.path = path
 
     def flag(self, severity, rule, message, evidence="", line=None, path=None):
-        """Build one finding. Repo-controlled text is made safe to print here."""
+        """Build one finding. Repo-controlled text is made safe to print here, and keys in it are masked."""
         if severity not in SEVERITIES:
             raise ValueError("unknown severity: %r" % (severity,))
         return {"severity": severity, "rule": rule, "file": clean(path or self.path, 300),
-                "line": line, "message": message, "evidence": clean(evidence),
+                "line": line, "message": message, "evidence": clean(mask_secrets(evidence)),
                 "tool": "shallnotparse"}  # external.py puts the name of another tool here
 
 

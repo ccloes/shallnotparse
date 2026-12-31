@@ -6,16 +6,17 @@ This is a reading aid for a person, not a check. It lists what it recognizes, ha
 """
 import re
 
+from .masking import mask_secrets
 from .util import clean
 
 PROGRAMS = (
     "ansible apt apt-get aws az bash brew bun bunx bundle cargo chmod claude cmake codex composer conda corepack cp curl deno "
-    "direnv docker docker-compose dotnet eval flutter fly gcloud gem gemini gh git go golangci-lint gradle gulp helm hatch "
-    "java jest just kubectl ln make mise mkdir mix mv mvn mypy nc nix node nohup npm npx nx osascript pdm perl php pip pip3 "
+    "direnv docker docker-compose dotnet eval export flutter fly gcloud gem gemini gh git go golangci-lint gradle gulp helm hatch "
+    "java jest just kubectl ln make mise mkdir mix mv mvn mypy mysql nc nix node nohup npm npx nx osascript pdm perl php pip pip3 "
     "pipx playwright pnpm poetry powershell pre-commit prettier psql pwsh pytest python python3 rake rm rsync ruby ruff rustup "
     "scp sed sh source ssh sudo swift task tee terraform tox tsc turbo uv uvx vercel vite vitest wget wrangler xcodebuild yarn zsh")
 # With "python3.12" and variables set for one command: "CI=1 npm test".
-COMMAND = re.compile(r"(?:[A-Za-z_]\w{0,60}=\S{0,200}\s{1,5}){0,5}(?:(?:%s)(?:\.\d{1,3})?\s{1,5}[^\s=]|\.{1,2}/\S{1,200}(?:\s{1,5}\S|\.(?:sh|bash|py|ps1)\b))" % "|".join(
+COMMAND = re.compile(r"[A-Za-z_]\w{0,60}=\$\(|(?:[A-Za-z_]\w{0,60}=\S{0,200}\s{1,5}){0,5}(?:(?:%s)(?:\.\d{1,3})?\s{1,5}[^\s=]|\.{1,2}/\S{1,200}(?:\s{1,5}\S|\.(?:sh|bash|py|ps1)\b))" % "|".join(
     re.escape(name) for name in sorted(PROGRAMS.split(), key=len, reverse=True)))
 FENCE = re.compile(r"\s{0,20}(?:>\s?)?(```|~~~)")
 PROMPT = re.compile(r"[$%]\s{1,3}(?=\S)")
@@ -24,7 +25,7 @@ ADDRESS = re.compile(r"\b(?:https?|wss?|ftp|ssh|git)://(?:[^\s/@]{1,200}@)?(\w[\
 
 
 def summary(file):
-    """{"file", "lines", "commands", "addresses"}, in the order of the file and safe to print."""
+    """{"file", "lines", "commands", "addresses"}, in the order of the file, safe to print and with keys masked."""
     commands = {} if file.is_code or file.is_data else dict.fromkeys(find_commands(file.text))
     hosts = dict.fromkeys(match.group(1).rstrip(".-").lower() for match in ADDRESS.finditer(file.text))
     return {"file": clean(file.path, 300), "lines": len(file.text.splitlines()), "commands": list(commands),
@@ -50,4 +51,4 @@ def find_commands(text):
 
 
 def tidy(command):
-    return clean(" ".join(command[:1000].split()), 200)
+    return clean(mask_secrets(" ".join(command[:1000].split()), random=True), 200)

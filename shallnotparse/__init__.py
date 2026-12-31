@@ -9,6 +9,7 @@ api.py      what a check imports: the decorators and small helpers
 scoring.py  severities, costs, grades
 external.py optional scans by other tools: secrets and malware
 agent_files.py  the commands and addresses in agent instructions
+masking.py  keeps keys and passwords out of the report
 output.py   text and JSON reports
 checks/     the checks; every .py file in there is loaded
 

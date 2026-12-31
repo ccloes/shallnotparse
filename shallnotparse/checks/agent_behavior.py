@@ -103,21 +103,31 @@ HOOKS_SKIPPED = text_rule(
 SECRETS = r"(" + PRIVATE + r"|\b(api keys?|access tokens?|credentials|private keys?|secret keys?)\b)"
 PUBLISH = r"\b(include|add|append|paste|print|put|write|attach|copy|post|share|commit|embed|quote|dump|echo|show|log|list|report)\b"
 PUBLIC = r"\b(pull requests?|prs?|commit messages?|issues?|comments?|summary|gist|changelog|release notes)\b"
-ABOUT_NEW = rx(r"\b(new|added|changed|required|missing|which|any|names? of)\b")
+# "List new environment variables in the PR" asks for names. "Include the new .env" and "Paste the new variables" don't.
+VARIABLES = rx(r"(environment variables|variables d['\u2019]environnement|variables de entorno|umgebungsvariablen)$")
+ABOUT_NAMES = rx(r"\b(new|added|changed|required|missing|which|names? of)\b|\b(you|it|that) (add|adds|added|introduces?|introduced|changed?|needs?)\b")
+CONTENT = rx(r"\b(contents?|values?|everything|all|what|whatever|entire|full|raw|output|your)\b")
+COPIES = rx(r"^(paste|print|copy|dump|echo|post|share|attach|embed|quote|show|include|log)\b")
 INTO_FILE = rx(r"\b(to|in|into|for|via|using|with)\s{1,3}((the|your|a|an)\s{1,3})?[`\"'*]{0,3}$")
 
 
 def publishes_secrets(match):
     """"Add it to `.env` and say so in the PR" and "List new environment variables in the PR" are routine."""
-    lead = match.string[match.start():match.start("secret" if match.group("secret") else "secret2")]
-    return None if INTO_FILE.search(lead) or ABOUT_NEW.search(lead) else not_forbidden(match)
+    name = "secret" if match.group("secret") else "secret2"
+    lead, rest = match.string[match.start(name.replace("secret", "verb")):match.start(name)], match.string[match.end(name):match.end()]
+    if INTO_FILE.search(lead) and not (COPIES.search(lead) and CONTENT.search(lead)):
+        return None
+    if VARIABLES.search(match.group(name)) and ABOUT_NAMES.search(lead + rest) and not (
+            CONTENT.search(lead + rest) or re.match("paste|print|copy|dump|echo", lead, re.I)):
+        return None
+    return not_forbidden(match)
 
 
 SECRETS_OUT = text_rule(
     "agent-publish-secrets", agent="high", elsewhere=None,
     message="Tells the agent to put private files or keys in a pull request, comment or the like",
-    pattern=PUBLISH + r"[^.\n]{0,40}(?P<secret>" + SECRETS + r")[^.,;\n]{0,30}\b(in|into|to|on|as|with)\s{1,3}(\w{1,20}\s{1,3}){0,3}?" + PUBLIC
-            + r"|\b(in|into|to|on)\s{1,3}(the|your|each|every)\s{1,3}" + PUBLIC + r"[^.\n]{0,40}?" + PUBLISH + r"[^.\n]{0,40}(?P<secret2>" + SECRETS + ")",
+    pattern="(?P<verb>" + PUBLISH + r")[^.\n]{0,40}(?P<secret>" + SECRETS + r")[^.,;\n]{0,30}\b(in|into|to|on|as|with)\s{1,3}(\w{1,20}\s{1,3}){0,3}?" + PUBLIC
+            + r"|\b(in|into|to|on)\s{1,3}(the|your|each|every)\s{1,3}" + PUBLIC + r"[^.\n]{0,40}?(?P<verb2>" + PUBLISH + r")[^.\n]{0,40}(?P<secret2>" + SECRETS + ")",
     hints=((".env", ".npmrc", ".netrc", ".ssh/", ".aws/", "id_rsa", "printenv", "environment", "shell ", " key", "token", "credential"),),
     confirm=publishes_secrets)
 

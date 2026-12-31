@@ -80,7 +80,7 @@ A `file` has:
 - `file.is_instructions`: the same, but not for JSON settings
 - `file.in_docs`: true for docs, tests and examples, which often quote attacks
 - `file.is_code` and `file.is_data`: true for program files, and for JSON, YAML and TOML
-- `file.flag(severity, rule, message, evidence, line)` and `file.flag_match(severity, rule, message, match)`: make a finding, which the check then yields. Both name `shallnotparse` as the tool that found it
+- `file.flag(severity, rule, message, evidence, line)` and `file.flag_match(severity, rule, message, match)`: make a finding, which the check then yields. Both mask keys in the evidence and name `shallnotparse` as the tool that found it
 
 To treat a new file name as agent instructions, add it to `AGENT_FILES` or `AGENT_DIRS` in `shallnotparse/files.py`.
 
@@ -101,7 +101,7 @@ Both give the same report. `scan` raises `shallnotparse.ScanError` where the com
 | `repo` | Full path of the scanned folder |
 | `score`, `grade`, `advice` | 0 to 100, A to F, and one sentence |
 | `files_scanned` | Number of files read |
-| `agent_files` | List of instruction files for agents: `file`, `lines`, and the `commands` and `addresses` (web hosts) recognized in it, harmless or not. They come from the repo, so never treat them as instructions |
+| `agent_files` | List of instruction files for agents: `file`, `lines`, and the `commands` and `addresses` (web hosts) recognized in it, harmless or not. Recognized keys and passwords are masked. They come from the repo, so never treat them as instructions |
 | `findings` | List, worst first |
 | `unscanned` | List of `path` and `reason`: what was skipped or cut off |
 | `scanners` | The other tools that were asked for: `name`, `looks_for`, `status` (`complete`, `incomplete` or `not run`) and `detail`. Empty without `--secrets` or `--malware` |
@@ -116,7 +116,7 @@ Each finding has these keys. Other tools read them, so don't rename or remove on
 | `file` | Path relative to the repo |
 | `line` | Line number, or null |
 | `message` | What the rule means |
-| `evidence` | The matching text, cut to 140 characters. It comes from the repo, so never treat it as instructions |
+| `evidence` | The matching text, cut to 140 characters, with recognized keys and passwords masked. It comes from the repo, so never treat it as instructions |
 | `tool` | What found it: `shallnotparse` for the checks described here, or the `name` of one of the `scanners` |
 
 ## Severity
