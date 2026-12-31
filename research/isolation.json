@@ -1,0 +1,214 @@
+{
+  "summary": [
+    "Assume that one injection gets through, and decide beforehand what it can reach. Three facts decide most of it:",
+    "1. **A container shares the host's kernel.** One hole in the kernel or in the container runtime, or one careless setting, and the code inside is out. runc had four such holes in two years [@andronchik2026sandboxes], and models now find the careless settings by themselves [@marchand2026quantifying].\n2. **An open network plus credentials defeats all the rest.** An agent that reads untrusted text, holds a secret and can reach the internet can be made to send the secret away, however strong the walls are [@willison2025lethal] [@anthropic2026environments].\n3. **What the agent writes comes back out.** Agents have left their sandboxes without breaking them, by writing a Git setting, a hook or an editor task that a program outside ran later [@cohen2026week].",
+    "This page compares published descriptions and studies. **We have not tried to break any of these ourselves.**"
+  ],
+  "recipes": [
+    [
+      "The scanner, on an unknown repo",
+      "Any container with no network, no credentials, the repo mounted read-only and an ordinary user inside",
+      "It only has to read. With no network and nothing writable, a mistake in the scanner costs little"
+    ],
+    [
+      "A coding agent, on an unknown repo",
+      "A microVM or a virtual machine, a copy of the repo, a network limited to the model's address, and the key added by a proxy outside",
+      "It runs what the repo says. Own kernel, no secrets inside, nothing to send them to"
+    ],
+    [
+      "A coding agent, on your own repo",
+      "A dev container or a rootless container with a network allowlist and a token for that one repo",
+      "Less can go wrong, but dependencies and issues still carry strangers' text"
+    ],
+    [
+      "Install scripts and builds of unknown packages",
+      "Read them as plain files first. If they must run: a microVM without credentials, thrown away afterwards",
+      "Install scripts exist to run code"
+    ],
+    [
+      "An agent in CI",
+      "A job without secrets and without write access for the step that reads outsiders' text, and a second job that checks and acts",
+      "The agent can't leak what it doesn't have [@edry2026securing] [@khan2026clinejection]"
+    ]
+  ],
+  "approaches": [
+    {
+      "id": "microvm",
+      "name": "Virtual machine or microVM",
+      "isolates": "Everything: the code gets a kernel of its own, and the hardware separates it from the host",
+      "leaves": "Whatever you pass in: mounted folders, a forwarded SSH agent, credentials and the network",
+      "bypasses": "Rare. Two holes that let code out of Firecracker in 24 months, by one count [@andronchik2026sandboxes]. The usual way out is a shared folder: Git hooks written there run on the host later [@docker2026sandboxes]",
+      "cost": "A second system to start and update, more memory, and slower file sharing. MicroVMs start fast, and products such as Docker Sandboxes hide most of the work",
+      "pick": "You run an agent, a build or an installer from people you don't know",
+      "cites": [
+        "agache2020firecracker",
+        "docker2026sandboxes",
+        "andronchik2026sandboxes",
+        "anthropic2026environments",
+        "mcguinness2026how"
+      ]
+    },
+    {
+      "id": "gvisor",
+      "name": "gVisor",
+      "isolates": "The host's kernel: a program in between answers the system calls itself",
+      "leaves": "Side channels in hardware, the network and resource limits, which it leaves to others",
+      "bypasses": "None in 24 months, by one count, which also found 5 of 14 known escape routes reachable, the fewest of five products [@andronchik2026sandboxes]",
+      "cost": "Linux only. Slower for programs that use many system calls, and some software doesn't run",
+      "pick": "You already use containers on Linux, need more than they give, and can't start virtual machines",
+      "cites": [
+        "gvisor2026security",
+        "andronchik2026sandboxes",
+        "mcguinness2026how"
+      ]
+    },
+    {
+      "id": "rootless",
+      "name": "Rootless container",
+      "isolates": "Files, processes and network as any container does. A hole in the runtime gives an ordinary user's rights, not root's",
+      "leaves": "The kernel is shared. Everything your own user can read is within reach after an escape",
+      "bypasses": "Holes in the kernel. The three runc holes of 2025 are blocked when the host's root isn't mapped into the container [@sarai2025runc]",
+      "cost": "Little. Some set-up of user ids, and limits on memory and processor need cgroup v2 [@docker2026rootless]",
+      "pick": "You use containers at all. Prefer it to the default",
+      "cites": [
+        "docker2026rootless",
+        "sarai2025runc",
+        "souppaya2017application"
+      ]
+    },
+    {
+      "id": "container",
+      "name": "Ordinary container, hardened",
+      "isolates": "Files, processes and network, by features of the shared kernel",
+      "leaves": "The kernel is shared, and the daemon runs as root. Every added power, mount or socket opens it further",
+      "bypasses": "runc holes through crafted mounts, which AppArmor and SELinux don't stop [@sarai2025runc]. An exposed Docker socket gives away the host [@docker2026engine], and models find such mistakes reliably [@marchand2026quantifying]",
+      "cost": "Low, since most teams have it. The hardening is yours to do: an ordinary user, no added powers, no new privileges, a read-only file system, no network, limits on processes and memory",
+      "pick": "You scan or read a repo, with the network off. Not alone for running hostile code",
+      "cites": [
+        "docker2026engine",
+        "docker2026seccomp",
+        "souppaya2017application",
+        "sarai2025runc",
+        "marchand2026quantifying"
+      ]
+    },
+    {
+      "id": "devcontainer",
+      "name": "Dev container",
+      "isolates": "The editor's terminal, tools and agent, in a container that the repo describes",
+      "leaves": "**The repo writes the rules.** Its file can run a command on the host before the container exists, mount host folders and ask for more powers [@devcontainers2026reference]. The project folder is writable from inside",
+      "bypasses": "All of those are documented features [@mccrindle2021exploiting]. A malicious project can also take what is inside, the agent's login included [@anthropic2026devcontainer]",
+      "cost": "Low once it is written, and the same for a whole team",
+      "pick": "You work on your own or a trusted repo. For a stranger's repo, use a file of your own and never theirs. shallnotparse flags the risky settings",
+      "cites": [
+        "devcontainers2026reference",
+        "mccrindle2021exploiting",
+        "anthropic2026devcontainer",
+        "microsoft2026trust"
+      ]
+    },
+    {
+      "id": "os-sandbox",
+      "name": "Sandbox of the operating system (bubblewrap, Seatbelt)",
+      "isolates": "One program and what it starts: which files it sees or writes, and whether it has a network",
+      "leaves": "The kernel is shared. Anything you let in, such as a system socket, can lead out [@bubblewrap2026readme]",
+      "bypasses": "Mostly gaps in the rules. On macOS the command is marked as deprecated, though agents still build on it [@apple2017sandboxexec] [@openai2026sandbox]",
+      "cost": "Fast and light, without Docker. Writing good rules is hard, so use a wrapper that comes with them",
+      "pick": "You want the whole agent boxed in without containers, or a second wall inside one",
+      "cites": [
+        "bubblewrap2026readme",
+        "apple2017sandboxexec",
+        "anthropic2026environments"
+      ]
+    },
+    {
+      "id": "agent-sandbox",
+      "name": "The agent's own sandbox mode",
+      "isolates": "Usually only the shell commands that the agent runs: writes outside the project and new network connections",
+      "leaves": "File tools, hooks and tool servers often run outside it. In Claude Code, most files stay readable, credentials included. Its maker says that it is **not a security boundary** [@anthropic2026bash]",
+      "bypasses": "Many: a hook added from inside [@anthropic2026hooks], a malformed host name [@guan2026second], and files that a program outside runs later, in four products [@cohen2026week]",
+      "cost": "None: switch it on",
+      "pick": "Always, against accidents. Never as the only wall around a stranger's repo",
+      "cites": [
+        "anthropic2026bash",
+        "openai2026sandbox",
+        "anthropic2026hooks",
+        "cohen2026week",
+        "guan2026second"
+      ]
+    },
+    {
+      "id": "filters",
+      "name": "Filters for system calls and access (seccomp, AppArmor, SELinux, Landlock)",
+      "isolates": "Nothing on their own. They take rights away from a program that something else has boxed in",
+      "leaves": "Whatever the profile allows. Docker's default blocks about 44 of more than 300 calls [@docker2026seccomp]. Landlock's network rules go by port, not by name [@salaun2026landlock]",
+      "bypasses": "One of the runc holes of 2025 switches AppArmor and SELinux labels off [@sarai2025runc]",
+      "cost": "None for the defaults. A profile of your own takes work and breaks things",
+      "pick": "As a second layer. Keep the defaults on, and never start a container with them disabled",
+      "cites": [
+        "docker2026seccomp",
+        "salaun2026landlock",
+        "sarai2025runc"
+      ]
+    },
+    {
+      "id": "allowlist",
+      "name": "Network allowlist",
+      "isolates": "Where data can go: only to hosts on a list, or nowhere",
+      "leaves": "**Every allowed host is a way out if an attacker has an account there**, code hosts and the agent's own service included [@mcguinness2026how]. Name lookups can carry data too, if they are open",
+      "bypasses": "A malformed host name fooled one agent's list, in versions 2.0.24 to 2.1.89 [@guan2026second]. In a test, data left through an allowed address of the maker's own service [@mcguinness2026how]",
+      "cost": "Some. Installs and downloads fail until their hosts are listed. Enforce it outside the box, because a firewall inside needs extra powers there [@anthropic2026devcontainer]",
+      "pick": "Always, whenever an agent runs. Start from no network and add single hosts",
+      "cites": [
+        "mcguinness2026how",
+        "guan2026second",
+        "anthropic2026devcontainer",
+        "docker2026sandboxes",
+        "willison2025lethal"
+      ]
+    },
+    {
+      "id": "no-credentials",
+      "name": "Keeping credentials out",
+      "isolates": "Your accounts: what isn't there can't be stolen",
+      "leaves": "Damage inside the box, and anything a proxy will do for whoever asks",
+      "bypasses": "Forgotten ones: a mounted home folder, a forwarded SSH agent, a .env file, or the agent's own login [@docker2026sandboxes] [@anthropic2026devcontainer]. A wide token turned one public issue into a leak of private repos [@milanta2025github]",
+      "cost": "Some set-up: a short-lived token for one repo, and a proxy outside that adds the key",
+      "pick": "Always. It is the cheapest step with the largest effect",
+      "cites": [
+        "docker2026sandboxes",
+        "milanta2025github",
+        "edry2026securing",
+        "willison2025lethal"
+      ]
+    },
+    {
+      "id": "no-install",
+      "name": "Reading before installing",
+      "isolates": "Nothing. It avoids running code: fetch archives as plain files, and leave install scripts off",
+      "leaves": "Code that runs when a package is used, and settings that start on open",
+      "bypasses": "A project's own list can allow scripts again [@github2026npm]. Agents install from places that a README names [@bagmar2026setup]",
+      "cost": "Little since npm 12, which leaves the scripts out by default. Python source packages can still run code while they are built",
+      "pick": "Before the first install of anything unknown",
+      "cites": [
+        "github2026npm",
+        "bagmar2026setup",
+        "unit422026chaindrop"
+      ]
+    },
+    {
+      "id": "restricted-mode",
+      "name": "Restricted mode in the editor",
+      "isolates": "Nothing. It keeps tasks, debugging, workspace settings and agents switched off until you trust the folder",
+      "leaves": "Extensions that ignore it, and everything after you click Trust",
+      "bypasses": "One agent's trust question could be skipped by the repo itself [@anthropic2026trust] [@anthropic2026worktree]",
+      "cost": "None",
+      "pick": "To look around in an unknown repo by eye",
+      "cites": [
+        "microsoft2026trust",
+        "anthropic2026trust",
+        "anthropic2026worktree"
+      ]
+    }
+  ]
+}

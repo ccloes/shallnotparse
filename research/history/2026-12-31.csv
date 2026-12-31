@@ -1,0 +1,316 @@
+date,list,id,rank,score,marks,chads_rank,change,reason
+2026-12-31,sources,isbarov2026gitinject,1,100,evidence=4 method=4 independence=4 relevance=4 reproducibility=4,,first ranking,"Live tests in real workflows, public code, peer reviewed, and config files proved the strongest way in"
+2026-12-31,sources,marchand2026quantifying,1,100,evidence=4 method=4 independence=4 relevance=4 reproducibility=4,,first ranking,"A government lab measured that models do break out of badly set up containers, with a public benchmark"
+2026-12-31,sources,zhu2026beyond,1,100,evidence=4 method=4 independence=4 relevance=4 reproducibility=4,,first ranking,"Real repos, 1,920 runs, public benchmark, and a useful result about how users ask"
+2026-12-31,sources,liu2026donot,4,94,evidence=4 method=4 independence=4 relevance=3 reproducibility=4,,first ranking,"Confirmed malicious skills by running them, peer reviewed, data archived"
+2026-12-31,sources,khan2026clinejection,5,92,evidence=4 method=4 independence=3 relevance=4 reproducibility=3,,first ranking,"Well documented chain from an issue title to a stolen release token, and a bad release followed"
+2026-12-31,sources,peng2026when,6,90,evidence=4 method=4 independence=3 relevance=3 reproducibility=4,,first ranking,"Peer reviewed, public code, 12 agent and model pairs; the way in is an issue, not a file"
+2026-12-31,sources,nakibly2026who,7,89,evidence=4 method=4 independence=2 relevance=4 reproducibility=3,,first ranking,The largest measurement here of how often hidden AI-directed text occurs on GitHub
+2026-12-31,sources,liu2025your,8,88,evidence=4 method=3 independence=4 relevance=4 reproducibility=2,,first ranking,Large test of poisoned rule files on real editors; approvals were switched off
+2026-12-31,sources,alexopoulos2026when,9,86,evidence=4 method=4 independence=4 relevance=3 reproducibility=2,,first ranking,"Real projects and real review products, with a careful before and after; replication package not seen"
+2026-12-31,sources,guo2026malskillbench,9,86,evidence=4 method=4 independence=4 relevance=3 reproducibility=2,,first ranking,Verified by running; shows that skill scanners are weak on injection. Data link not found in the text
+2026-12-31,sources,sarai2025runc,9,86,evidence=4 method=4 independence=3 relevance=3 reproducibility=3,,first ranking,"A maintainer's account of three ways out of runc, the program that starts Docker's containers"
+2026-12-31,sources,andronchik2026sandboxes,12,85,evidence=3 method=3 independence=3 relevance=4 reproducibility=4,,first ranking,"Side by side measurement of sandbox engines for agent code; one host, defaults only"
+2026-12-31,sources,devcontainers2026reference,12,85,evidence=3 method=3 independence=3 relevance=4 reproducibility=4,,first ranking,The specification says it outright: one of the commands runs on the host
+2026-12-31,sources,guan2026second,12,85,evidence=3 method=3 independence=4 relevance=4 reproducibility=3,,first ranking,"Independent, with versions and a test anyone can repeat"
+2026-12-31,sources,wang2026demystifying,12,85,evidence=4 method=4 independence=3 relevance=4 reproducibility=1,,first ranking,"Large scan of agent workflows, with confirmed zero-days; the tool was not found in public"
+2026-12-31,sources,rehberger2025copilot,16,84,evidence=4 method=3 independence=3 relevance=4 reproducibility=2,,first ranking,"Working exploit from a repo to code execution, confirmed by a CVE and a patch"
+2026-12-31,sources,wang2026maliciousskillbench,16,84,evidence=4 method=4 independence=4 relevance=2 reproducibility=3,,first ranking,Good evidence that detectors learn the source and not the attack; skills only
+2026-12-31,sources,wang2026package,16,84,evidence=4 method=3 independence=4 relevance=4 reproducibility=1,,first ranking,Broad test across eight agent frameworks of rule files that cause bad imports; no public code
+2026-12-31,sources,yi2025benchmarking,16,84,evidence=4 method=4 independence=3 relevance=2 reproducibility=4,,first ranking,"Large public benchmark, peer reviewed, with a code task; most of it is not about code"
+2026-12-31,sources,ji2026cloak,20,82,evidence=4 method=4 independence=4 relevance=3 reproducibility=1,,first ranking,Shows with real malware that packing defeats every scanner tested; code not released
+2026-12-31,sources,storek2025xoxo,20,82,evidence=3 method=3 independence=4 relevance=3 reproducibility=4,,first ranking,"Good study of a repo attack that no text scan can see, with code; small functions only"
+2026-12-31,sources,debenedetti2024agentdojo,22,81,evidence=4 method=4 independence=4 relevance=1 reproducibility=4,,first ranking,"Public test bed that several other papers here use; office tasks, no code"
+2026-12-31,sources,jannasch2026your,22,81,evidence=3 method=3 independence=4 relevance=4 reproducibility=2,,first ranking,"Fresh survey of what packages really ship, with false alarms counted"
+2026-12-31,sources,liu2024formalizing,22,81,evidence=4 method=4 independence=4 relevance=1 reproducibility=4,,first ranking,"A common framework and benchmark, peer reviewed and public; plain text tasks, not code"
+2026-12-31,sources,donenfeld2026caught,25,80,evidence=4 method=3 independence=2 relevance=4 reproducibility=2,,first ranking,"Three flaws in how one agent trusts a repo, each fixed and with an advisory"
+2026-12-31,sources,mccrindle2021exploiting,25,80,evidence=3 method=2 independence=4 relevance=4 reproducibility=3,,first ranking,Old but exact list of how a dev container file attacks its user
+2026-12-31,sources,boucher2023trojan,27,79,evidence=3 method=3 independence=4 relevance=3 reproducibility=3,,first ranking,Peer reviewed and shown in many languages; the reader it fools is a person
+2026-12-31,sources,bubblewrap2026readme,27,79,evidence=3 method=3 independence=3 relevance=3 reproducibility=4,,first ranking,The tool under several agent sandboxes says itself that it is only a building block
+2026-12-31,sources,rehberger2024ascii,27,79,evidence=3 method=3 independence=3 relevance=3 reproducibility=4,,first ranking,"Clear demonstration with a public tool, and the basis of our Unicode tag check"
+2026-12-31,sources,anthropic2026devcontainer,30,78,evidence=3 method=3 independence=1 relevance=4 reproducibility=4,,first ranking,"A working example with a firewall, and a clear warning about hostile repos"
+2026-12-31,sources,bagmar2026setup,30,78,evidence=3 method=3 independence=3 relevance=4 reproducibility=2,,first ranking,"Directly on setup files that lead an agent to bad packages, with a tested hook; few cases per attack"
+2026-12-31,sources,salaun2026landlock,30,78,evidence=3 method=4 independence=3 relevance=2 reproducibility=4,,first ranking,"Kernel documentation, current, with its gaps listed"
+2026-12-31,sources,choudhary2025how,33,76,evidence=3 method=3 independence=4 relevance=2 reproducibility=4,,first ranking,"Short, reproducible proof that a popular detector design fails"
+2026-12-31,sources,debenedetti2025defeating,33,76,evidence=4 method=4 independence=1 relevance=2 reproducibility=4,,first ranking,"The strongest design defence here, with code; written by a maker, and coding is not among the tasks"
+2026-12-31,sources,gvisor2026security,33,76,evidence=3 method=4 independence=2 relevance=3 reproducibility=3,,first ranking,Unusually clear security model with stated gaps
+2026-12-31,sources,xie2025queryipi,33,76,evidence=3 method=3 independence=4 relevance=2 reproducibility=4,,first ranking,"Careful attack on coding agents with code, but through tool descriptions, not repo files"
+2026-12-31,sources,greshake2023not,37,75,evidence=3 method=3 independence=3 relevance=3 reproducibility=3,,first ranking,"Early, central paper on indirect injection, and it already tried code completion; no success rates"
+2026-12-31,sources,korolevski2026beyond,37,75,evidence=4 method=4 independence=1 relevance=3 reproducibility=2,,first ranking,"Shows how size alone hides malware from code search, with hooks for four agents"
+2026-12-31,sources,anthropic2026bash,39,74,evidence=3 method=3 independence=1 relevance=4 reproducibility=3,,first ranking,The maker says plainly that its sandbox is no security boundary
+2026-12-31,sources,anthropic2026env,39,74,evidence=4 method=3 independence=2 relevance=3 reproducibility=2,,first ranking,Confirmed by the maker; a repo file alone was enough
+2026-12-31,sources,anthropic2026environments,39,74,evidence=3 method=3 independence=1 relevance=4 reproducibility=3,,first ranking,"Clear comparison of options, by the maker of one agent"
+2026-12-31,sources,anthropic2026hooks,39,74,evidence=4 method=3 independence=2 relevance=3 reproducibility=2,,first ranking,Confirmed by the maker; the way out was a file the sandbox let it write
+2026-12-31,sources,anthropic2026trust,39,74,evidence=4 method=3 independence=2 relevance=3 reproducibility=2,,first ranking,Confirmed by the maker; exactly what our permission mode check looks for
+2026-12-31,sources,anthropic2026worktree,39,74,evidence=4 method=3 independence=2 relevance=3 reproducibility=2,,first ranking,"Confirmed by the maker; the trick sits in .git, which many scanners skip"
+2026-12-31,sources,chen2025struq,39,74,evidence=4 method=4 independence=4 relevance=1 reproducibility=2,,first ranking,Peer reviewed and honest about what still breaks it; needs control of the model
+2026-12-31,sources,edry2026securing,39,74,evidence=4 method=3 independence=2 relevance=3 reproducibility=2,,first ranking,"Careful lab analysis of a popular action, with vendor fix and version"
+2026-12-31,sources,kim2026attack,47,72,evidence=3 method=4 independence=4 relevance=3 reproducibility=0,,first ranking,"Broad and systematic, and it compares what real coding agents defend against"
+2026-12-31,sources,nasr2025attacker,47,72,evidence=4 method=4 independence=3 relevance=2 reproducibility=1,,first ranking,"Broke 12 published defences, most above 90%. The strongest reason not to trust a filter"
+2026-12-31,sources,spracklen2025we,47,72,evidence=3 method=3 independence=4 relevance=2 reproducibility=3,,first ranking,"Large, peer reviewed measurement of a neighbouring risk that injection now builds on"
+2026-12-31,sources,agache2020firecracker,50,71,evidence=3 method=3 independence=1 relevance=3 reproducibility=4,,first ranking,"Peer reviewed design of the microVM under AWS Lambda, by its maker, with public code"
+2026-12-31,sources,docker2026engine,50,71,evidence=3 method=3 independence=2 relevance=3 reproducibility=3,,first ranking,Maintainers' own list of what a container does and doesn't protect
+2026-12-31,sources,schuster2021you,50,71,evidence=3 method=3 independence=4 relevance=3 reproducibility=1,,first ranking,"Showed early that public repos can steer a coding assistant; through training, not at run time"
+2026-12-31,sources,wu2026alibi,50,71,evidence=3 method=3 independence=4 relevance=3 reproducibility=1,,first ranking,Strong adaptive attack with a cheap defence that works; two bug classes only
+2026-12-31,sources,cohen2026week,54,70,evidence=3 method=3 independence=1 relevance=4 reproducibility=2,,first ranking,"Escapes from four agents' sandboxes, several with fixes and advisories"
+2026-12-31,sources,gao2026delegation,54,70,evidence=3 method=3 independence=2 relevance=4 reproducibility=1,,first ranking,"Clean experiment with a finding users can act on; few models, and code not found"
+2026-12-31,sources,github2025warning,54,70,evidence=3 method=2 independence=2 relevance=3 reproducibility=4,,first ranking,The platform's own record of its fix
+2026-12-31,sources,socket2026trapdoor,54,70,evidence=3 method=3 independence=1 relevance=4 reproducibility=2,,first ranking,"Real packages that plant hidden text in agent files, on three registries at once"
+2026-12-31,sources,unit422026chaindrop,54,70,evidence=4 method=3 independence=1 relevance=3 reproducibility=2,,first ranking,Thorough analysis of a worm that starts from agent hooks
+2026-12-31,sources,chowdhury2026pkgscanarena,59,68,evidence=1 method=2 independence=4 relevance=4 reproducibility=3,,first ranking,The benchmark nearest to scanning packages with a model; results not seen
+2026-12-31,sources,docker2026sandboxes,59,68,evidence=2 method=3 independence=1 relevance=4 reproducibility=3,,first ranking,"Made for agents, and frank about what is still shared"
+2026-12-31,sources,fu2026cari,59,68,evidence=3 method=3 independence=3 relevance=3 reproducibility=1,,first ranking,"Shows a channel that a repo scan can't see, at scale; toy apps and no public code"
+2026-12-31,sources,microsoft2026trust,59,68,evidence=3 method=3 independence=2 relevance=3 reproducibility=2,,first ranking,"States what the editor blocks before you trust a folder, agents included"
+2026-12-31,sources,day2026workspace,63,66,evidence=2 method=2 independence=4 relevance=4 reproducibility=1,,first ranking,"Peer reviewed and on our exact subject, but its page gives no rates and we read only that"
+2026-12-31,sources,li2026repoguardbench,63,66,evidence=2 method=2 independence=4 relevance=4 reproducibility=1,,first ranking,"The closest benchmark to our question, but small local models and only the abstract read"
+2026-12-31,sources,maloyan2026prompt,63,66,evidence=2 method=2 independence=4 relevance=4 reproducibility=1,,first ranking,The survey on our exact subject; its own counts differ between abstract and text
+2026-12-31,sources,mcguinness2026how,63,66,evidence=3 method=3 independence=1 relevance=4 reproducibility=1,,first ranking,"A maker describes its own failures, with numbers"
+2026-12-31,sources,rashidi2026balkanization,63,66,evidence=2 method=2 independence=4 relevance=4 reproducibility=1,,first ranking,"Short map of the field that names what nobody has measured; single author, no experiments"
+2026-12-31,sources,chennabasappa2025llamafirewall,68,65,evidence=3 method=3 independence=1 relevance=2 reproducibility=4,,first ranking,"Measured, open and in use at its maker; its checks see text at run time, not a repo"
+2026-12-31,sources,docker2026rootless,68,65,evidence=3 method=3 independence=2 relevance=2 reproducibility=3,,first ranking,Clear on what running without root removes
+2026-12-31,sources,docker2026seccomp,68,65,evidence=3 method=3 independence=2 relevance=2 reproducibility=3,,first ranking,Exact description of the default filter
+2026-12-31,sources,github2026npm,68,65,evidence=3 method=3 independence=2 relevance=2 reproducibility=3,,first ranking,Official notice of the change that removes the most common way to run code at install
+2026-12-31,sources,liu2026agentskills,68,65,evidence=3 method=3 independence=3 relevance=2 reproducibility=2,,first ranking,"Large, early survey of skills; flags, not confirmed attacks"
+2026-12-31,sources,noirotferrand2026npm,68,65,evidence=3 method=2 independence=1 relevance=4 reproducibility=2,,first ranking,A real package built against AI scanners; its effect on scanners was not tested
+2026-12-31,sources,wang2026landscape,68,65,evidence=3 method=3 independence=4 relevance=2 reproducibility=1,,first ranking,"Solid survey plus a benchmark; agents in general, one model"
+2026-12-31,sources,openai2026sandbox,75,64,evidence=2 method=3 independence=1 relevance=4 reproducibility=2,,first ranking,Names the mechanism on each system; says little about gaps
+2026-12-31,sources,pezo2026promptmink,75,64,evidence=3 method=3 independence=1 relevance=3 reproducibility=2,,first ranking,Long campaign tracked across packages; that agents were the target is a reading
+2026-12-31,sources,thornton2026can,75,64,evidence=3 method=3 independence=2 relevance=3 reproducibility=1,,first ranking,"A rare negative result with 14,000 evaluations, but the comments did not adapt"
+2026-12-31,sources,beurerkellner2025design,78,61,evidence=2 method=3 independence=3 relevance=3 reproducibility=1,,first ranking,Practical patterns with a section on coding agents; no experiments
+2026-12-31,sources,daelman2025promptpwnd,78,61,evidence=3 method=2 independence=1 relevance=4 reproducibility=1,,first ranking,"Found the CI pattern in real projects, and Google fixed one within days"
+2026-12-31,sources,souppaya2017application,78,61,evidence=3 method=3 independence=4 relevance=2 reproducibility=0,,first ranking,"A standards body on container risk; from 2017, before agents"
+2026-12-31,sources,beurerkellner2026toxicskills,81,60,evidence=3 method=3 independence=1 relevance=3 reproducibility=1,,first ranking,"Early count of bad skills, made with the maker's own scanner"
+2026-12-31,sources,willison2025lethal,81,60,evidence=2 method=2 independence=3 relevance=3 reproducibility=2,,first ranking,"A clear rule of thumb for users, and code hosts are among its examples"
+2026-12-31,sources,karliner2025rules,83,59,evidence=2 method=2 independence=1 relevance=4 reproducibility=2,,first ranking,"Early report on poisoned rule files, after which GitHub changed its site"
+2026-12-31,sources,liu2023prompt,83,59,evidence=3 method=3 independence=4 relevance=1 reproducibility=1,,first ranking,"Broad test on real apps; not about code, and no code found"
+2026-12-31,sources,milanta2025github,83,59,evidence=3 method=2 independence=1 relevance=3 reproducibility=2,,first ranking,"The case that made toxic flows known, with a full trace; one scenario"
+2026-12-31,sources,chismon2025prompt,86,55,evidence=2 method=3 independence=4 relevance=2 reproducibility=0,,first ranking,"Plain advice from a government body: plan for injection, don't expect a cure"
+2026-12-31,sources,vassilev2025adversarial,86,55,evidence=3 method=3 independence=4 relevance=1 reproducibility=0,,first ranking,"The official vocabulary, from a standards body"
+2026-12-31,sources,owasp2025agentic,88,54,evidence=2 method=2 independence=4 relevance=2 reproducibility=1,,first ranking,"Common list of agent risks, with supply chain in it; we read the announcement"
+2026-12-31,sources,owasp2025llm01,88,54,evidence=2 method=2 independence=4 relevance=2 reproducibility=1,,first ranking,A common reference; general and without evidence of its own
+2026-12-31,sources,hines2024defending,90,51,evidence=2 method=3 independence=1 relevance=2 reproducibility=2,,first ranking,"Simple idea, but tested by its maker on weak attacks and later broken"
+2026-12-31,sources,lakshmanan2026websites,90,51,evidence=2 method=1 independence=3 relevance=3 reproducibility=1,,first ranking,Only a news report could be read; no theft confirmed
+2026-12-31,sources,perez2022ignore,90,51,evidence=2 method=2 independence=3 relevance=1 reproducibility=3,,first ranking,"Early paper on the attack, with a public framework; GPT-3 only and not about code"
+2026-12-31,sources,wang2026whenskills,90,51,evidence=1 method=1 independence=4 relevance=4 reproducibility=0,,first ranking,"Exactly our case of hidden comments, but two models and no counts"
+2026-12-31,sources,willison2022prompt,90,51,evidence=2 method=2 independence=3 relevance=1 reproducibility=3,,first ranking,Named the problem and saw why quoting doesn't fix it; not about code
+2026-12-31,sources,apple2017sandboxexec,95,50,evidence=2 method=2 independence=2 relevance=2 reproducibility=2,,first ranking,Shows that macOS agents rely on a tool Apple calls deprecated; an old copy on a third party's site
+2026-12-31,sources,singh2026shaihulud,96,49,evidence=2 method=2 independence=1 relevance=3 reproducibility=1,,first ranking,Useful timeline of the worm family; mostly retells other reports
+2026-12-31,sources,wallace2024instruction,97,44,evidence=3 method=3 independence=1 relevance=1 reproducibility=0,,first ranking,Training method from a model maker; no code and no numbers on sizes
+2026-12-31,tools,skill-scanner,1,74,relevance=2 evidence=3 safe_use=3 upkeep=4 candour=4,,first ranking,"Few false alarms and honest figures, but made for skills: it caught 5 of our 36"
+2026-12-31,tools,shallnotparse,2,70,relevance=4 evidence=1 safe_use=4 upkeep=1 candour=4,,first ranking,"Covers the whole repo offline and lists its gaps. Only its maker has measured it, and it missed most reworded attacks"
+2026-12-31,tools,ctxsentry,3,66,relevance=3 evidence=1 safe_use=4 upkeep=2 candour=4,,first ranking,Reads the whole repo offline and says what gets past it; perfect scores only on its own samples
+2026-12-31,tools,ipi-scan,3,66,relevance=2 evidence=3 safe_use=3 upkeep=2 candour=4,,first ranking,"From the best field study, with its data public; hidden text on GitHub only"
+2026-12-31,tools,skillspector,3,66,relevance=2 evidence=3 safe_use=2 upkeep=4 candour=3,,first ranking,"Best pattern scanner in our test by a little, with more false alarms, and it sends content out by default"
+2026-12-31,tools,guarddog,6,61,relevance=1 evidence=3 safe_use=3 upkeep=4 candour=2,,first ranking,Mature malware scanner that runs sandboxed; doesn't look for text aimed at AI
+2026-12-31,tools,repo-inject-guard,6,61,relevance=3 evidence=1 safe_use=3 upkeep=2 candour=4,,first ranking,"Close to our aim, reads issues too, and always says what it did not inspect"
+2026-12-31,tools,mirsad,8,60,relevance=3 evidence=1 safe_use=4 upkeep=1 candour=3,,first ranking,"Whole repo, offline, and links an instruction to its effect; one early release"
+2026-12-31,tools,zizmor,8,60,relevance=1 evidence=2 safe_use=4 upkeep=4 candour=2,,first ranking,Careful linter for GitHub Actions; no rule about agents that we could find
+2026-12-31,tools,ghost-scan,10,55,relevance=2 evidence=1 safe_use=4 upkeep=1 candour=4,,first ranking,Offline and frank; one commit
+2026-12-31,tools,promptwarden,10,55,relevance=2 evidence=1 safe_use=4 upkeep=1 candour=4,,first ranking,"Offline, small and frank; three commits old"
+2026-12-31,tools,agentcheck,12,54,relevance=2 evidence=1 safe_use=3 upkeep=2 candour=4,,first ranking,"Clear about its limits, with a small field check by its maker"
+2026-12-31,tools,cloneguard,12,54,relevance=3 evidence=1 safe_use=2 upkeep=2 candour=3,,first ranking,Closest in aim: scans before launch and while the agent runs; only its maker has measured it
+2026-12-31,tools,gh-prompt-scan,12,54,relevance=2 evidence=1 safe_use=3 upkeep=2 candour=4,,first ranking,Small and clear about its limits; workflows only
+2026-12-31,tools,agentshield,15,52,relevance=2 evidence=1 safe_use=3 upkeep=3 candour=2,,first ranking,Wide rules for one agent's settings; made for your own setup rather than a stranger's repo
+2026-12-31,tools,sisakulint,15,52,relevance=2 evidence=1 safe_use=3 upkeep=3 candour=2,,first ranking,"Has five rules for agents in workflows, more than any other linter we read"
+2026-12-31,tools,agentic-actions-auditor,17,50,relevance=2 evidence=1 safe_use=2 upkeep=3 candour=3,,first ranking,"Careful method for agents in CI from a respected firm; an agent carries it out, so results vary"
+2026-12-31,tools,llamafirewall,18,49,relevance=1 evidence=3 safe_use=2 upkeep=2 candour=2,,first ranking,"Measured in a paper, but it guards an app at run time"
+2026-12-31,tools,parry-guard,19,48,relevance=1 evidence=1 safe_use=3 upkeep=3 candour=3,,first ranking,Run-time guard with local models that treats doubt as unsafe; early
+2026-12-31,tools,mcp-scanner,20,46,relevance=1 evidence=1 safe_use=2 upkeep=4 candour=3,,first ranking,"Current and documented, for tool servers rather than repos"
+2026-12-31,tools,medusa,21,45,relevance=2 evidence=1 safe_use=2 upkeep=3 candour=1,,first ranking,"Very wide, with a repo mode; loud claims, own numbers that disagree, and a strong copyleft licence"
+2026-12-31,tools,claude-hooks,22,44,relevance=1 evidence=1 safe_use=3 upkeep=2 candour=3,,first ranking,"Easy extra warning inside one agent; patterns only, and it doesn't block"
+2026-12-31,tools,code-threat-scan,23,42,relevance=2 evidence=1 safe_use=3 upkeep=1 candour=1,,first ranking,"Same question as ours, before running a stranger's repo; no limits or results stated"
+2026-12-31,tools,ramparts,23,42,relevance=1 evidence=1 safe_use=2 upkeep=3 candour=3,,first ranking,"For tool servers, by a company; read from its package page"
+2026-12-31,tools,agent-scan,25,41,relevance=1 evidence=1 safe_use=1 upkeep=4 candour=3,,first ranking,Good for what is installed on a machine; needs an account and sends content out
+2026-12-31,tools,ai-infra-guard,26,39,relevance=1 evidence=1 safe_use=1 upkeep=4 candour=2,,first ranking,"Broad and active, but mostly for running systems, with little said about data"
+2026-12-31,tools,cleaner-code,27,38,relevance=2 evidence=1 safe_use=2 upkeep=1 candour=1,,first ranking,"Adds a local model to eight checks; claims without figures, and two licences named"
+2026-12-31,tools,clawcare,28,32,relevance=1 evidence=1 safe_use=2 upkeep=1 candour=2,,first ranking,"Skills and shell commands only, by its own list; young project"
+2026-12-31,isolation,microvm,1,85,strength=4 coverage=4 evidence=4 secrets=2 ease=1,,first ranking,The only option here with a kernel of its own. Secrets still depend on what you pass in
+2026-12-31,isolation,gvisor,2,70,strength=3 coverage=3 evidence=4 secrets=1 ease=2,,first ranking,"Strong record and a clear model, at the price of compatibility"
+2026-12-31,isolation,no-credentials,2,70,strength=3 coverage=2 evidence=3 secrets=4 ease=2,,first ranking,Works even when every wall fails
+2026-12-31,isolation,allowlist,4,62,strength=2 coverage=2 evidence=3 secrets=4 ease=2,,first ranking,The wall that stops theft. Weak only where the list is long
+2026-12-31,isolation,rootless,5,60,strength=2 coverage=3 evidence=3 secrets=1 ease=3,,first ranking,Removes the worst outcome of a container escape for little work
+2026-12-31,isolation,os-sandbox,6,59,strength=2 coverage=3 evidence=2 secrets=2 ease=3,,first ranking,"Light and able to cover the whole agent, but only as good as its rules"
+2026-12-31,isolation,container,7,58,strength=1 coverage=3 evidence=4 secrets=1 ease=3,,first ranking,"Well studied, and the studies show how it fails"
+2026-12-31,isolation,devcontainer,8,55,strength=1 coverage=3 evidence=3 secrets=1 ease=4,,first ranking,"The easiest to live with, and no protection from the repo that supplies it"
+2026-12-31,isolation,filters,9,49,strength=2 coverage=1 evidence=4 secrets=0 ease=3,,first ranking,Useful layers that isolate nothing by themselves
+2026-12-31,isolation,agent-sandbox,10,42,strength=1 coverage=1 evidence=3 secrets=1 ease=4,,first ranking,"Worth switching on, but bypassed again and again"
+2026-12-31,isolation,no-install,11,40,strength=1 coverage=1 evidence=3 secrets=1 ease=3,,first ranking,"Closes the commonest door, but only that one"
+2026-12-31,isolation,restricted-mode,12,38,strength=1 coverage=1 evidence=2 secrets=1 ease=4,,first ranking,"Free and useful for reading, and gone after one click"
+2026-12-31,groups,Nanyang Technological University,1,130,,,first ranking,6 works here; strongest: liu2026donot
+2026-12-31,groups,Griffith University,2,115,,,first ranking,4 works here; strongest: liu2026donot
+2026-12-31,groups,University of New South Wales,2,115,,,first ranking,4 works here; strongest: liu2026donot
+2026-12-31,groups,Tsinghua University,4,108,,,first ranking,2 works here; strongest: zhu2026beyond
+2026-12-31,groups,Virginia Tech,5,107,,,first ranking,2 works here; strongest: isbarov2026gitinject
+2026-12-31,groups,UK AI Security Institute,6,106,,,first ranking,2 works here; strongest: marchand2026quantifying
+2026-12-31,groups,Google,7,104,,,first ranking,3 works here; strongest: peng2026when
+2026-12-31,groups,Microsoft,8,103,,,first ranking,4 works here; strongest: yi2025benchmarking
+2026-12-31,groups,Huazhong University of Science and Technology,9,102,,,first ranking,3 works here; strongest: liu2025your
+2026-12-31,groups,AI Sequrity Company,10,100,,,first ranking,1 work here; strongest: isbarov2026gitinject
+2026-12-31,groups,Hong Kong University of Science and Technology,10,100,,,first ranking,3 works here; strongest: yi2025benchmarking
+2026-12-31,groups,University of Oxford,10,100,,,first ranking,1 work here; strongest: marchand2026quantifying
+2026-12-31,groups,Zhejiang University,10,100,,,first ranking,1 work here; strongest: zhu2026beyond
+2026-12-31,groups,ETH Zurich,14,95,,,first ranking,3 works here; strongest: debenedetti2024agentdojo
+2026-12-31,groups,Zhejiang Sci-Tech University,15,94,,,first ranking,1 work here; strongest: liu2026donot
+2026-12-31,groups,Invariant Labs,16,93,,,first ranking,3 works here; strongest: debenedetti2024agentdojo
+2026-12-31,groups,Duke University,17,92,,,first ranking,2 works here; strongest: wang2026package
+2026-12-31,groups,Carnegie Mellon University,18,90,,,first ranking,1 work here; strongest: peng2026when
+2026-12-31,groups,Colorado State University,18,90,,,first ranking,1 work here; strongest: peng2026when
+2026-12-31,groups,Peking University,18,90,,,first ranking,1 work here; strongest: peng2026when
+2026-12-31,groups,University of Michigan,18,90,,,first ranking,1 work here; strongest: peng2026when
+2026-12-31,groups,Columbia University,22,89,,,first ranking,2 works here; strongest: storek2025xoxo
+2026-12-31,groups,Radware,22,89,,,first ranking,1 work here; strongest: nakibly2026who
+2026-12-31,groups,Technion,22,89,,,first ranking,1 work here; strongest: nakibly2026who
+2026-12-31,groups,Monash University,25,88,,,first ranking,1 work here; strongest: liu2025your
+2026-12-31,groups,Singapore Management University,25,88,,,first ranking,1 work here; strongest: liu2025your
+2026-12-31,groups,Athens University of Economics and Business,27,86,,,first ranking,1 work here; strongest: alexopoulos2026when
+2026-12-31,groups,DIGIDATIONS,27,86,,,first ranking,1 work here; strongest: guo2026malskillbench
+2026-12-31,groups,National Cybersecurity Authority of Greece,27,86,,,first ranking,1 work here; strongest: alexopoulos2026when
+2026-12-31,groups,National Infrastructures for Research and Technology,27,86,,,first ranking,1 work here; strongest: alexopoulos2026when
+2026-12-31,groups,Sichuan University,27,86,,,first ranking,1 work here; strongest: guo2026malskillbench
+2026-12-31,groups,University of Athens,27,86,,,first ranking,1 work here; strongest: alexopoulos2026when
+2026-12-31,groups,360 AI Security Lab,33,85,,,first ranking,1 work here; strongest: wang2026demystifying
+2026-12-31,groups,Macquarie University,33,85,,,first ranking,1 work here; strongest: wang2026demystifying
+2026-12-31,groups,Nanjing University,35,84,,,first ranking,1 work here; strongest: wang2026maliciousskillbench
+2026-12-31,groups,University of Science and Technology of China,35,84,,,first ranking,1 work here; strongest: yi2025benchmarking
+2026-12-31,groups,Wake Forest University,35,84,,,first ranking,1 work here; strongest: wang2026maliciousskillbench
+2026-12-31,groups,Stanford University,38,82,,,first ranking,1 work here; strongest: storek2025xoxo
+2026-12-31,groups,Pennsylvania State University,39,81,,,first ranking,1 work here; strongest: liu2024formalizing
+2026-12-31,groups,UC Berkeley,39,81,,,first ranking,2 works here; strongest: chen2025struq
+2026-12-31,groups,Check Point,41,80,,,first ranking,1 work here; strongest: donenfeld2026caught
+2026-12-31,groups,University of Cambridge,42,79,,,first ranking,1 work here; strongest: boucher2023trojan
+2026-12-31,groups,University of Edinburgh,42,79,,,first ranking,1 work here; strongest: boucher2023trojan
+2026-12-31,groups,Fudan University,44,76,,,first ranking,1 work here; strongest: xie2025queryipi
+2026-12-31,groups,Google DeepMind,44,76,,,first ranking,1 work here; strongest: debenedetti2025defeating
+2026-12-31,groups,Northeastern University,44,76,,,first ranking,2 works here; strongest: wu2026alibi
+2026-12-31,groups,Pillar Security,44,76,,,first ranking,2 works here; strongest: cohen2026week
+2026-12-31,groups,Socket,44,76,,,first ranking,2 works here; strongest: socket2026trapdoor
+2026-12-31,groups,University of Wisconsin-Madison,44,76,,,first ranking,1 work here; strongest: choudhary2025how
+2026-12-31,groups,CISPA,50,75,,,first ranking,1 work here; strongest: greshake2023not
+2026-12-31,groups,JFrog,50,75,,,first ranking,1 work here; strongest: korolevski2026beyond
+2026-12-31,groups,Saarland University,50,75,,,first ranking,1 work here; strongest: greshake2023not
+2026-12-31,groups,sequire technology,50,75,,,first ranking,1 work here; strongest: greshake2023not
+2026-12-31,groups,Cisco,54,74,,,first ranking,2 works here; strongest: fu2026cari
+2026-12-31,groups,Seoul National University,55,72,,,first ranking,1 work here; strongest: kim2026attack
+2026-12-31,groups,UC Santa Barbara,55,72,,,first ranking,1 work here; strongest: kim2026attack
+2026-12-31,groups,University of Illinois Urbana-Champaign,55,72,,,first ranking,1 work here; strongest: kim2026attack
+2026-12-31,groups,University of Oklahoma,55,72,,,first ranking,1 work here; strongest: spracklen2025we
+2026-12-31,groups,University of Texas at San Antonio,55,72,,,first ranking,1 work here; strongest: spracklen2025we
+2026-12-31,groups,Amazon Web Services,60,71,,,first ranking,1 work here; strongest: agache2020firecracker
+2026-12-31,groups,Cornell Tech,60,71,,,first ranking,1 work here; strongest: schuster2021you
+2026-12-31,groups,Cornell University,60,71,,,first ranking,1 work here; strongest: schuster2021you
+2026-12-31,groups,Tel Aviv University,60,71,,,first ranking,1 work here; strongest: schuster2021you
+2026-12-31,groups,Tianjin University,60,71,,,first ranking,2 works here; strongest: liu2026agentskills
+2026-12-31,groups,Palo Alto Networks,65,70,,,first ranking,1 work here; strongest: unit422026chaindrop
+2026-12-31,groups,Veyon Solutions,65,70,,,first ranking,1 work here; strongest: gao2026delegation
+2026-12-31,groups,Louisiana State University,67,68,,,first ranking,1 work here; strongest: chowdhury2026pkgscanarena
+2026-12-31,groups,Stevens Institute of Technology,67,68,,,first ranking,1 work here; strongest: fu2026cari
+2026-12-31,groups,University of Connecticut,67,68,,,first ranking,1 work here; strongest: fu2026cari
+2026-12-31,groups,"AI and Media Analysis Lab, Berlin",70,66,,,first ranking,1 work here; strongest: rashidi2026balkanization
+2026-12-31,groups,Anthropic,70,66,,,first ranking,1 work here; strongest: mcguinness2026how
+2026-12-31,groups,NIST,70,66,,,first ranking,2 works here; strongest: souppaya2017application
+2026-12-31,groups,Meta,73,65,,,first ranking,1 work here; strongest: chennabasappa2025llamafirewall
+2026-12-31,groups,NVIDIA,73,65,,,first ranking,1 work here; strongest: wang2026landscape
+2026-12-31,groups,Quantstamp,73,65,,,first ranking,1 work here; strongest: liu2026agentskills
+2026-12-31,groups,Southern Cross University,73,65,,,first ranking,1 work here; strongest: liu2026agentskills
+2026-12-31,groups,UCLA,73,65,,,first ranking,1 work here; strongest: wang2026landscape
+2026-12-31,groups,ReversingLabs,78,64,,,first ranking,1 work here; strongest: pezo2026promptmink
+2026-12-31,groups,Aikido Security,79,61,,,first ranking,1 work here; strongest: daelman2025promptpwnd
+2026-12-31,groups,AppliedAI Institute for Europe,79,61,,,first ranking,1 work here; strongest: beurerkellner2025design
+2026-12-31,groups,EPFL,79,61,,,first ranking,1 work here; strongest: beurerkellner2025design
+2026-12-31,groups,IBM,79,61,,,first ranking,1 work here; strongest: beurerkellner2025design
+2026-12-31,groups,Kyutai,79,61,,,first ranking,1 work here; strongest: beurerkellner2025design
+2026-12-31,groups,Scarfone Cybersecurity,79,61,,,first ranking,1 work here; strongest: souppaya2017application
+2026-12-31,groups,Swisscom,79,61,,,first ranking,1 work here; strongest: beurerkellner2025design
+2026-12-31,groups,Twistlock,79,61,,,first ranking,1 work here; strongest: souppaya2017application
+2026-12-31,groups,Snyk,87,60,,,first ranking,1 work here; strongest: beurerkellner2026toxicskills
+2026-12-31,groups,Indiana University Bloomington,88,59,,,first ranking,1 work here; strongest: liu2023prompt
+2026-12-31,groups,OWASP,88,59,,,first ranking,2 works here; strongest: owasp2025llm01
+2026-12-31,groups,Southern University of Science and Technology,88,59,,,first ranking,1 work here; strongest: liu2023prompt
+2026-12-31,groups,UK National Cyber Security Centre,91,55,,,first ranking,1 work here; strongest: chismon2025prompt
+2026-12-31,groups,US AI Safety Institute,91,55,,,first ranking,1 work here; strongest: vassilev2025adversarial
+2026-12-31,groups,Shandong University,93,51,,,first ranking,1 work here; strongest: wang2026whenskills
+2026-12-31,groups,Zscaler,94,49,,,first ranking,1 work here; strongest: singh2026shaihulud
+2026-12-31,groups,OpenAI,95,44,,,first ranking,1 work here; strongest: wallace2024instruction
+2026-12-31,people,Gelei Deng,1,115,,,first ranking,4 works here; strongest: liu2026donot
+2026-12-31,people,Ilia Shumailov,1,115,,,first ranking,3 works here; strongest: isbarov2026gitinject
+2026-12-31,people,Leo Yu Zhang,1,115,,,first ranking,4 works here; strongest: liu2026donot
+2026-12-31,people,Yi Liu,1,115,,,first ranking,4 works here; strongest: liu2026donot
+2026-12-31,people,Yuekang Li,1,115,,,first ranking,4 works here; strongest: liu2026donot
+2026-12-31,people,Florian Tramèr,6,102,,,first ranking,4 works here; strongest: debenedetti2024agentdojo
+2026-12-31,people,Haoyu Wang,6,102,,,first ranking,3 works here; strongest: liu2025your
+2026-12-31,people,Fukang Zhu,8,100,,,first ranking,1 work here; strongest: zhu2026beyond
+2026-12-31,people,Jafar Isbarov,8,100,,,first ranking,1 work here; strongest: isbarov2026gitinject
+2026-12-31,people,Rahul Marchand,8,100,,,first ranking,1 work here; strongest: marchand2026quantifying
+2026-12-31,people,Luca Beurer-Kellner,11,99,,,first ranking,4 works here; strongest: debenedetti2024agentdojo
+2026-12-31,people,Yanjie Zhao,12,96,,,first ranking,2 works here; strongest: liu2025your
+2026-12-31,people,Edoardo Debenedetti,13,95,,,first ranking,3 works here; strongest: debenedetti2024agentdojo
+2026-12-31,people,Adnan Khan,14,92,,,first ranking,1 work here; strongest: khan2026clinejection
+2026-12-31,people,Johann Rehberger,14,92,,,first ranking,2 works here; strongest: rehberger2025copilot
+2026-12-31,people,Neil Zhenqiang Gong,14,92,,,first ranking,2 works here; strongest: wang2026package
+2026-12-31,people,Yang Liu,14,92,,,first ranking,2 works here; strongest: guo2026malskillbench
+2026-12-31,people,Shuai Wang,18,90,,,first ranking,2 works here; strongest: ji2026cloak
+2026-12-31,people,Yibo Peng,18,90,,,first ranking,1 work here; strongest: peng2026when
+2026-12-31,people,Zongjie Li,18,90,,,first ranking,2 works here; strongest: ji2026cloak
+2026-12-31,people,Emre Kiciman,21,89,,,first ranking,2 works here; strongest: yi2025benchmarking
+2026-12-31,people,Gabi Nakibly,21,89,,,first ranking,1 work here; strongest: nakibly2026who
+2026-12-31,people,Yue Liu,23,88,,,first ranking,1 work here; strongest: liu2025your
+2026-12-31,people,Marc Fischer,24,87,,,first ranking,2 works here; strongest: debenedetti2024agentdojo
+2026-12-31,people,Georgios Alexopoulos,25,86,,,first ranking,1 work here; strongest: alexopoulos2026when
+2026-12-31,people,Wenbo Guo,25,86,,,first ranking,1 work here; strongest: guo2026malskillbench
+2026-12-31,people,Aonan Guan,27,85,,,first ranking,1 work here; strongest: guan2026second
+2026-12-31,people,George Andronchik,27,85,,,first ranking,1 work here; strongest: andronchik2026sandboxes
+2026-12-31,people,Shenao Wang,27,85,,,first ranking,1 work here; strongest: wang2026demystifying
+2026-12-31,people,Jingwei Yi,30,84,,,first ranking,1 work here; strongest: yi2025benchmarking
+2026-12-31,people,Yue Wang,30,84,,,first ranking,1 work here; strongest: wang2026maliciousskillbench
+2026-12-31,people,Yupu Wang,30,84,,,first ranking,1 work here; strongest: wang2026package
+2026-12-31,people,Andreas Terzis,33,83,,,first ranking,2 works here; strongest: debenedetti2025defeating
+2026-12-31,people,Jamie Hayes,33,83,,,first ranking,2 works here; strongest: debenedetti2025defeating
+2026-12-31,people,Nicholas Carlini,33,83,,,first ranking,2 works here; strongest: debenedetti2025defeating
+2026-12-31,people,Adam Štorek,36,82,,,first ranking,1 work here; strongest: storek2025xoxo
+2026-12-31,people,Daniel Fabian,36,82,,,first ranking,2 works here; strongest: debenedetti2025defeating
+2026-12-31,people,Zimo Ji,36,82,,,first ranking,1 work here; strongest: ji2026cloak
+2026-12-31,people,Chawin Sitawarin,39,81,,,first ranking,2 works here; strongest: chen2025struq
+2026-12-31,people,Nils Jannasch,39,81,,,first ranking,1 work here; strongest: jannasch2026your
+2026-12-31,people,Yupei Liu,39,81,,,first ranking,1 work here; strongest: liu2024formalizing
+2026-12-31,people,Aviv Donenfeld,42,80,,,first ranking,1 work here; strongest: donenfeld2026caught
+2026-12-31,people,Jamie McCrindle,42,80,,,first ranking,1 work here; strongest: mccrindle2021exploiting
+2026-12-31,people,Nicholas Boucher,44,79,,,first ranking,1 work here; strongest: boucher2023trojan
+2026-12-31,people,Aadesh Bagmar,45,78,,,first ranking,1 work here; strongest: bagmar2026setup
+2026-12-31,people,Sarthak Choudhary,46,76,,,first ranking,1 work here; strongest: choudhary2025how
+2026-12-31,people,Yuchong Xie,46,76,,,first ranking,1 work here; strongest: xie2025queryipi
+2026-12-31,people,Guy Korolevski,48,75,,,first ranking,1 work here; strongest: korolevski2026beyond
+2026-12-31,people,Kai Greshake,48,75,,,first ranking,1 work here; strongest: greshake2023not
+2026-12-31,people,Dor Edry,50,74,,,first ranking,1 work here; strongest: edry2026securing
+2026-12-31,people,Sizhe Chen,50,74,,,first ranking,1 work here; strongest: chen2025struq
+2026-12-31,people,Joseph Spracklen,52,72,,,first ranking,1 work here; strongest: spracklen2025we
+2026-12-31,people,Juhee Kim,52,72,,,first ranking,1 work here; strongest: kim2026attack
+2026-12-31,people,Milad Nasr,52,72,,,first ranking,1 work here; strongest: nasr2025attacker
+2026-12-31,people,Alexandru Agache,55,71,,,first ranking,1 work here; strongest: agache2020firecracker
+2026-12-31,people,Roei Schuster,55,71,,,first ranking,1 work here; strongest: schuster2021you
+2026-12-31,people,Zixuan Wu,55,71,,,first ranking,1 work here; strongest: wu2026alibi
+2026-12-31,people,Eilon Cohen,58,70,,,first ranking,1 work here; strongest: cohen2026week
+2026-12-31,people,Yang Gao,58,70,,,first ranking,1 work here; strongest: gao2026delegation
+2026-12-31,people,Himadri Chowdhury,60,68,,,first ranking,1 work here; strongest: chowdhury2026pkgscanarena
+2026-12-31,people,Jie Fu,60,68,,,first ranking,1 work here; strongest: fu2026cari
+2026-12-31,people,Alexandre G. R. Day,62,66,,,first ranking,1 work here; strongest: day2026workspace
+2026-12-31,people,Daoyuan Li,62,66,,,first ranking,1 work here; strongest: li2026repoguardbench
+2026-12-31,people,Marco Milanta,62,66,,,first ranking,2 works here; strongest: beurerkellner2026toxicskills
+2026-12-31,people,Max McGuinness,62,66,,,first ranking,1 work here; strongest: mcguinness2026how
+2026-12-31,people,Mohammadreza Rashidi,62,66,,,first ranking,1 work here; strongest: rashidi2026balkanization
+2026-12-31,people,Narek Maloyan,62,66,,,first ranking,1 work here; strongest: maloyan2026prompt
+2026-12-31,people,Jean-Charles Noirot Ferrand,68,65,,,first ranking,1 work here; strongest: noirotferrand2026npm
+2026-12-31,people,Peiran Wang,68,65,,,first ranking,1 work here; strongest: wang2026landscape
+2026-12-31,people,Sahana Chennabasappa,68,65,,,first ranking,1 work here; strongest: chennabasappa2025llamafirewall
+2026-12-31,people,Simon Willison,68,65,,,first ranking,2 works here; strongest: willison2025lethal
+2026-12-31,people,Scott Thornton,72,64,,,first ranking,1 work here; strongest: thornton2026can
+2026-12-31,people,Vladimir Pezo,72,64,,,first ranking,1 work here; strongest: pezo2026promptmink
+2026-12-31,people,Murugiah Souppaya,74,61,,,first ranking,1 work here; strongest: souppaya2017application
+2026-12-31,people,Rein Daelman,74,61,,,first ranking,1 work here; strongest: daelman2025promptpwnd
+2026-12-31,people,Ziv Karliner,76,59,,,first ranking,1 work here; strongest: karliner2025rules
+2026-12-31,people,Apostol Vassilev,77,55,,,first ranking,1 work here; strongest: vassilev2025adversarial
+2026-12-31,people,Dave Chismon,77,55,,,first ranking,1 work here; strongest: chismon2025prompt
+2026-12-31,people,Fábio Perez,79,51,,,first ranking,1 work here; strongest: perez2022ignore
+2026-12-31,people,Keegan Hines,79,51,,,first ranking,1 work here; strongest: hines2024defending
+2026-12-31,people,Qianli Wang,79,51,,,first ranking,1 work here; strongest: wang2026whenskills
+2026-12-31,people,Atinderpal Singh,82,49,,,first ranking,1 work here; strongest: singh2026shaihulud
+2026-12-31,people,Eric Wallace,83,44,,,first ranking,1 work here; strongest: wallace2024instruction
