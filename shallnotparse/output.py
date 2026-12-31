@@ -7,16 +7,28 @@ from .scoring import SEVERITIES, grade_for, score_findings
 from .util import clean
 
 
-def build_report(scanner):
+def worst_first(findings):
+    return sorted(findings, key=lambda f: (-SEVERITIES.index(f["severity"]), f["rule"], f["file"]))
+
+
+def build_report(scanner, statuses=(), leaks=()):
     score = score_findings(scanner.findings)
     grade, advice = grade_for(score)
-    findings = sorted(scanner.findings, key=lambda f: (-SEVERITIES.index(f["severity"]), f["rule"], f["file"]))
     return {"repo": scanner.root, "score": score, "grade": grade, "advice": advice,
-            "files_scanned": scanner.scanned, "findings": findings, "unscanned": scanner.unscanned}
+            "files_scanned": scanner.scanned, "findings": worst_first(scanner.findings),
+            "unscanned": scanner.unscanned, "scanners": list(statuses), "secrets": worst_first(leaks)}
 
 
 def print_json(report):
     print(json.dumps(report, indent=2))
+
+
+def print_findings(findings):
+    for f in findings:
+        where = f["file"] + (":%d" % f["line"] if f["line"] else "")
+        print("[%-8s] %s\n           %s (%s)" % (f["severity"].upper(), where, f["message"], f["rule"]))
+        if f["evidence"]:
+            print("           > %s" % f["evidence"])
 
 
 def print_text(report, show_all=False):
@@ -27,13 +39,19 @@ def print_text(report, show_all=False):
     counts = ["%d %s" % (sum(f["severity"] == s for f in findings), s) for s in reversed(SEVERITIES)]
     print("Found:  %s in %d files\n" % (", ".join(counts), report["files_scanned"]))
     shown = findings if show_all else [f for f in findings if f["severity"] != "info"][:40]
-    for f in shown:
-        where = f["file"] + (":%d" % f["line"] if f["line"] else "")
-        print("[%-8s] %s\n           %s (%s)" % (f["severity"].upper(), where, f["message"], f["rule"]))
-        if f["evidence"]:
-            print("           > %s" % f["evidence"])
+    print_findings(shown)
     if len(shown) < len(findings):
         print("\n%d more finding(s) not shown; use --all." % (len(findings) - len(shown)))
+    leaks = report["secrets"]
+    if leaks:
+        print("\nSecrets, not part of the grade (%d):\n" % len(leaks))
+        print_findings(leaks if show_all else leaks[:40])
+        if len(leaks) > 40 and not show_all:
+            print("\n%d more secret(s) not shown; use --all." % (len(leaks) - 40))
+    if report["scanners"]:
+        print("\nOther tools:")
+        for tool in report["scanners"]:
+            print("  %s (%s): %s%s" % (tool["name"], tool["looks_for"], tool["status"].upper(), tool["detail"] and ", " + tool["detail"]))
     if unscanned:
         print("\nNot fully scanned (%d):" % len(unscanned))
         for item in unscanned if show_all else unscanned[:10]:

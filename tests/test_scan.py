@@ -32,6 +32,7 @@ def write_deep(case, folders, name, content):
 
 class ScanCase(unittest.TestCase):
     script = SCRIPT
+    timeout = 60
 
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -46,7 +47,7 @@ class ScanCase(unittest.TestCase):
 
     def run_cli(self, *args):
         return subprocess.run([sys.executable, "-I", self.script, self.root, *args],
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=self.timeout)
 
     def scan(self, *args):
         result = self.run_cli("--json", *args)

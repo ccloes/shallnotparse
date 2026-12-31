@@ -3,12 +3,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """shallnotparse: static red-flag scan of a repo before opening it with an AI agent.
 
-Usage:  python3 -I shallnotparse.py /path/to/repo [--json] [--all] [--include-deps]
+Usage:  python3 -I shallnotparse.py /path/to/repo [--json] [--all] [--include-deps] [--secrets] [--malware] [--full]
 
 Read-only: runs nothing from the repo (not even git), follows no symlinks and
-makes no network calls. A high score means "no known red flags found", NOT "safe".
+makes no network calls. Only --secrets, --malware and --full start other programs, and
+--malware downloads lists of known bad packages. A high score means "no known red flags found", NOT "safe".
 
-Exit code: 0 = grade A/B, 1 = grade C/D, 2 = grade F, 3 = usage/scan error.
+Exit code: 0 = grade A/B, 1 = grade C/D, 2 = grade F, 3 = usage/scan error, or a
+chosen tool did not finish.
 
 This file only starts the scanner. The code is in shallnotparse/, one file per group
 of checks in shallnotparse/checks/. To add a check, see docs/adding-checks.md.

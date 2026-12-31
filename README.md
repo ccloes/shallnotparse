@@ -8,7 +8,7 @@
 
 Scan a repository for red flags **before** you open it with an AI coding agent such as Claude Code or Cursor. You get a score out of 100, a grade from A to F, and the evidence behind it.
 
-It is plain Python with no dependencies. It is read-only: it runs nothing from the target repo (not even `git`, because a hostile `.git/config` can execute commands), follows no symlinks, and makes no network calls.
+It is plain Python with no dependencies. It is read-only: it runs nothing from the target repo (not even `git`, because a hostile `.git/config` can execute commands), follows no symlinks, and makes no network calls. The optional [secrets and malware scans](#secrets-and-malware-optional) use other tools.
 
 > **A good grade is not proof that a repo is safe.** This finds known patterns only. For code from unknown authors, still use a VM or container with no credentials in it.
 
@@ -28,6 +28,8 @@ shallnotparse /path/to/repo
 ```
 
 This also installs `ai-review`, the [AI review](#ai-review-optional). Update both with `uv tool upgrade shallnotparse`.
+
+It doesn't install the three scanners behind `--secrets` and `--malware`. They are separate programs, and the normal scan doesn't need them. See [how to install them](#secrets-and-malware-optional).
 
 The commands import nothing from the current folder, so you can start them inside a repo that you don't trust.
 
@@ -49,13 +51,16 @@ python3 -I shallnotparse/shallnotparse.py /path/to/repo
 | `--all` | Show every finding, including informational ones |
 | `--json` | Machine-readable output |
 | `--include-deps` | Also scan `node_modules`, virtualenvs, and similar folders |
+| `--secrets` | Also look for leaked secrets, with Betterleaks |
+| `--malware` | Also look for malware and malicious packages, with ClamAV and OSV-Scanner |
+| `--full` | The same as `--secrets --malware` |
 
 | Exit code | Meaning |
 |---|---|
 | 0 | Grade A or B |
 | 1 | Grade C or D |
 | 2 | Grade F |
-| 3 | Usage or scan error |
+| 3 | Usage or scan error, or a tool that you asked for did not finish (a grade F still gives 2) |
 
 ## What it looks for
 
@@ -85,7 +90,52 @@ The weights are a judgment call, not an industry standard. Change them in `COST`
 
 - Reworded, non-English, or well-hidden attacks can get through.
 - A bad grade isn't proof of malice. Security tools, and repos with a lot of agent config, score low. Scanning this repo flags its own rules and tests.
-- Only the first 20 MB of each file is scanned. A larger text file is a finding, and it is listed under "Not fully scanned" with skipped dependency folders. Binary files are not inspected.
+- Only the first 20 MB of each file is scanned. A larger text file is a finding, and it is listed under "Not fully scanned" with skipped dependency folders. Binary files are not inspected, except by `--malware`.
+
+## Secrets and malware (optional)
+
+These scans use existing tools, which you install yourself. Their own instructions cover more systems: [Betterleaks](https://github.com/betterleaks/betterleaks#installation), [ClamAV](https://docs.clamav.net/manual/Installing.html), [OSV-Scanner](https://google.github.io/osv-scanner/installation/).
+
+On macOS, with [Homebrew](https://brew.sh):
+
+```bash
+brew install betterleaks clamav osv-scanner
+cp "$(brew --prefix)/etc/clamav/freshclam.conf.sample" "$(brew --prefix)/etc/clamav/freshclam.conf"
+sed -i '' '/^Example/d' "$(brew --prefix)/etc/clamav/freshclam.conf"
+freshclam   # downloads the malware signatures; run it again at least every two weeks
+```
+
+On Debian or Ubuntu, with uv and [Go](https://go.dev/doc/install) 1.26.2 or newer:
+
+```bash
+sudo apt update && sudo apt install clamav   # its service downloads the malware signatures and keeps them fresh
+uv tool install betterleaks-cli
+CGO_ENABLED=0 go install github.com/google/osv-scanner/v2/cmd/osv-scanner@latest
+export PATH="$PATH:$(go env GOPATH)/bin"     # where Go puts programs; add this line to your shell's settings too
+```
+
+Then, on either:
+
+```bash
+shallnotparse /path/to/repo --full
+```
+
+If ClamAV is `NOT RUN` because it has no signatures yet, give its service a few minutes after the install.
+
+| Tool | Finds | Effect on the grade |
+|---|---|---|
+| [Betterleaks](https://github.com/betterleaks/betterleaks) | Leaked keys, tokens and passwords, also in `.git/config` | None. They are listed separately: a leak harms its owner, not whoever opens the repo |
+| [ClamAV](https://www.clamav.net) | Files that match a known malware signature, also inside archives | F. A guess counts as high, and a harmless antivirus test file as medium |
+| [OSV-Scanner](https://github.com/google/osv-scanner) | Packages in lockfiles that are known to be malicious | F |
+
+- **Nothing about the repo is sent anywhere.** OSV-Scanner downloads the whole list for each package system that the repo uses (over 200 MB for npm, then kept) and compares on your machine. Secrets are never tested against the services they belong to, and never copied into the report.
+- **The repo can't switch the tools off.** Its ignore files, allow comments and settings for them don't count, and a program inside the repo is never started.
+- **A tool that is missing, fails or can't read a file is reported as `NOT RUN` or `INCOMPLETE`,** and the exit code is 3.
+- **They also read dependency folders, but not all of them,** with or without `--include-deps`. ClamAV reads every file. The other two leave these out by their own rules, and that is not reported:
+  - Betterleaks: `node_modules`, `bower_components`, the packages in a virtualenv, most of `vendor` for Go and Ruby, most lockfiles, images, fonts, and a few well-known files such as `gradlew` and jQuery. A secret in there is not found.
+  - OSV-Scanner: lockfiles inside `node_modules`. It reads the lockfile next to that folder.
+
+They don't look at Git history, where a deleted secret can remain, and they don't list ordinary vulnerabilities in packages. ClamAV knows existing malware, and rarely recognizes a new or purpose-made script.
 
 ## Adding a check
 
@@ -98,6 +148,8 @@ python3 -m unittest discover -s tests
 ```
 
 The hostile samples are written to a temporary folder while the tests run. Nothing in them is executed.
+
+`tests/test_real_tools.py` checks what Betterleaks, ClamAV and OSV-Scanner really read and skip. It skips the ones that you haven't installed; GitHub runs all three, on Linux and macOS. The OSV-Scanner tests download its list for npm.
 
 With uv, `uv sync` sets up a development environment from `uv.lock`, and `uv run ruff check` checks the code. GitHub runs both the check and the tests on every pull request.
 

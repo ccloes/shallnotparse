@@ -88,10 +88,10 @@ Run it with `--json` and read standard output, or import the package with this r
 ```python
 import shallnotparse
 
-report = shallnotparse.scan("/path/to/repo", include_deps=False)
+report = shallnotparse.scan("/path/to/repo", include_deps=False, secrets=False, malware=False)
 ```
 
-Both give the same report. `scan` raises `shallnotparse.ScanError` where the command exits with code 3.
+Both give the same report. `scan` raises `shallnotparse.ScanError` where the command exits with code 3, except when only one of the other tools did not finish: check `scanners` for that.
 
 | Key | Value |
 |---|---|
@@ -100,6 +100,8 @@ Both give the same report. `scan` raises `shallnotparse.ScanError` where the com
 | `files_scanned` | Number of files read |
 | `findings` | List, worst first |
 | `unscanned` | List of `path` and `reason`: what was skipped or cut off |
+| `scanners` | The other tools that were asked for: `name`, `looks_for`, `status` (`complete`, `incomplete` or `not run`) and `detail`. Empty without `--secrets` or `--malware` |
+| `secrets` | Findings of `--secrets`, which are not part of the grade. `evidence` is the name of the rule, never the secret |
 
 Each finding has these keys. Treat them as fixed, since other tools read them.
 
@@ -128,7 +130,7 @@ Use a new rule name for a new kind of finding. Repeats of one rule cost less eac
 
 The scanner reads repos that may be hostile.
 
-- **Run nothing and open nothing.** Use only what the check is given. No subprocesses, no network, no `open()`.
+- **Run nothing and open nothing.** Use only what the check is given. No subprocesses, no network, no `open()`. Other tools are started only in `shallnotparse/external.py`.
 - **Limit every repeat in a regex.** Write `\s{1,5}` and `[^\n]{0,200}`, not `\s+` and `.*`. Otherwise one crafted file can keep the scan busy for hours.
 - **Test with a cheap `in` before a slow regex on every file.** `hints` does this in `text_rule`.
 - **Expect any type in `config`.** `as_dict(value)` and `as_list(value)` return an empty one when the type is wrong.

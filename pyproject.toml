@@ -41,4 +41,5 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "aireview/transport.py" = ["S310"]  # it opens only the https addresses in providers/
+"shallnotparse/external.py" = ["S603"]  # it starts the tools that the user asked for, without a shell
 "tests/*" = ["S603"]                # the tests start the programs they test
