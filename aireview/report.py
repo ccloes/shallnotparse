@@ -3,8 +3,8 @@
 """Text output: what would be sent, and the results."""
 import math
 
-from . import clean
-from .combine import FLAG, rank_of
+from . import clean, final
+from .combine import FLAG, LIMIT as LIMITS, rank_of
 from .runner import likely_cost, worst_cost
 
 LABEL = {"flagged": "FLAGGED", "no flags": "NO FLAGS", "incomplete": "INCOMPLETE"}
@@ -24,7 +24,7 @@ def usage(row):
         dollars(row["cost_usd"]), format(row["tokens_in"], ","), format(row["tokens_out"], ","))
 
 
-def plan(repos, requests, reviewers, missing, limit, files):
+def plan(repos, requests, reviewers, missing, limit, files, last=None):
     """Lines that tell the user what leaves the computer, for whom, and at what cost."""
     out = ["This sends source code to other companies."]
     for repo, group in zip(repos, requests):
@@ -47,6 +47,7 @@ def plan(repos, requests, reviewers, missing, limit, files):
             out += ["  Sent:"] + ["    " + clean(path, 200) for path in paths]
     out.append("\nReviewers:")
     typical = highest = 0
+    kept = final.set_aside(last, len(repos), limit)
     every = [request for group in requests for request in group]
     for reviewer in reviewers:
         about = sum(likely_cost(reviewer, r) for r in every)
@@ -55,9 +56,17 @@ def plan(repos, requests, reviewers, missing, limit, files):
         out.append("  %-10s %s, %s: about %s, at most %s. Note: %s" % (
             reviewer.company, reviewer.name, clean(reviewer.model, 80), dollars(about), dollars(most), reviewer.note))
         dearest = max((worst_cost(reviewer, r) for r in every), default=0)
-        if dearest > limit:
-            out.append("             The spending limit is too low for this one: it needs %s" % dollars(dearest))
+        if dearest > limit - kept:
+            out.append("             The spending limit is too low for this one: it needs %s%s" % (
+                dollars(dearest), " besides the %s kept for the final review" % dollars(kept) if kept else ""))
     out += ["  Not set up: " + ", ".join(missing)] if missing else []
+    if last and every:
+        about, most = last.cost(*final.USUAL) * len(repos), final.worst_cost(last) * len(repos)
+        typical, highest = typical + about, highest + most
+        out.append("Final review, of the other reviews and the lines around each finding:")
+        out.append("  %-10s %s, %s: about %s, at most %s. Note: %s" % (
+            last.company, last.name, clean(last.model, 80), dollars(about), dollars(most), last.note))
+        out.append("             Up to %s of the spending limit is kept for it" % dollars(kept))
     out.append("\nCost: about %s, at most %s if nothing has to be sent again. It stops at $%.2f in any case (--max-usd)." % (
         dollars(min(typical, limit)), dollars(min(highest, limit)), limit))
     return "\n".join(out)
@@ -71,8 +80,9 @@ def results(ranked, everything=False):
             top = [f for f in result["findings"] if f["severity"] == result["worst"]]
             agree = max((len(f["reported_by"]) for f in top), default=0)
             detail = "%s, reported by %d of %d" % (result["worst"], agree, len(result["reviewers"])) if top else "nothing reported"
-            out.append("%3d. %-10s %s: %s, %d%% read" % (
-                number, LABEL[result["result"]], result["name"], detail, result["read_share"] * 100))
+            graded = result["final"] and result["final"]["grade"]
+            out.append("%3d. %-10s %s: %s, %d%% read%s" % (
+                number, LABEL[result["result"]], result["name"], detail, result["read_share"] * 100, ", grade %s" % graded if graded else ""))
     for result in ranked:
         out += one(result, everything)
     out.append("\nReviewers can miss things and can be steered. No flags does not mean a repo is safe.\n")
@@ -82,7 +92,9 @@ def results(ranked, everything=False):
 def one(result, everything):
     out = ["", "=" * 72, "Repo:   %s" % result["repo"], "Result: %s" % LABEL[result["result"]] + (
         "" if result["complete"] else " (not everything was reviewed)" if result["result"] == "flagged"
-        else ": do not read this as clean"), "", "Reviewers:"]
+        else ": do not read this as clean")]
+    out += verdict(result["final"], result)
+    out += ["", "Reviewers:"]
     for row in result["reviewers"]:
         said = "%s, worst: %s, %s" % (row["verdict"], row["worst"] or "none", plural(row["findings"], "finding")) if row["verdict"] else "no review"
         out.append("  %-9s %s: %s, read %d%%" % (row["status"].upper(), row["reviewer"], said, row["read_share"] * 100))
@@ -106,9 +118,11 @@ def one(result, everything):
             out.append("           DISAGREE, read it and did not report it: " + ", ".join(f["not_reported_by"]))
         if f["not_read_by"]:
             out.append("           Did not read it: " + ", ".join(f["not_read_by"]))
+        out += second_look(f)
     if len(shown) < len(result["findings"]):
         out.append("%s not shown; use --all." % plural(len(result["findings"]) - len(shown), "small finding"))
     out += dismissed(result["leads"], everything)
+    out += advice(result["final"])
     if result["not_sent"]:
         out.append("\nNot sent to any reviewer (%d):" % len(result["not_sent"]))
         out += ["  %s: %s" % (g["path"], g["reason"]) for g in result["not_sent"][:None if everything else 10]]
@@ -116,6 +130,48 @@ def one(result, everything):
         places = ["%s:%d" % (m["path"], m["line"]) for m in result["masked"][:None if everything else 10]]
         out.append("\nLooked like secrets, so masked and not reviewed (%d): %s" % (len(result["masked"]), ", ".join(places)))
     return out
+
+
+def verdict(last, result):
+    """The grade and summary of the final review, for the top of the report."""
+    if not last:
+        return []
+    if not last["grade"]:
+        return ["Grade:  none, the final review by %s is missing: %s" % (last["reviewer"], "; ".join(last["problems"]) or "no answer"),
+                "        The rest of this report doesn't need it."]
+    out = ["Grade:  %s, by %s" % (last["grade"], last["reviewer"])]
+    if last["grade"] != last["own_grade"]:
+        reason = "a %s finding" % result["worst"] if LIMITS.get(result["worst"]) == last["grade"] else "a repo that was not read in full"
+        out.append("        It said %s, but %s can't get better than %s." % (last["own_grade"], reason, last["grade"]))
+    return out + ["", "Summary by the final reviewer:", "  " + last["summary"]]
+
+
+def second_look(finding):
+    """The final reviewer's view of a finding, if it differs."""
+    view = finding["final"]
+    if not view:
+        return []
+    if view["raised_from"]:
+        return ["           Raised from %s by the final reviewer: %s" % (view["raised_from"], view["why"])]
+    if view["severity"] != finding["severity"]:
+        return ["           The final reviewer would call it %s, which changes nothing here: %s" % (view["severity"], view["why"])]
+    return ["           The final reviewer agrees: " + view["why"]]
+
+
+def advice(last):
+    """What the final reviewer says about the other reviews, and what to do next."""
+    if not last or not last["grade"]:
+        return []
+    out = ["", "The final reviewer on the other reviews:"] + ["  %s: %s" % pair for pair in last["critiques"].items()]
+    for about, title in (("reviews", "To make the reviews better:"), ("repo", "To make the repo better:")):
+        steps = [entry["what"] for entry in last["improvements"] if entry["about"] == about]
+        out += ["", title] + ["  - " + step for step in steps] if steps else []
+    if last["not_judged"]:
+        out.append("\nIt did not see %s, because there were too many." % plural(last["not_judged"], "finding"))
+    out.append("\nFinal review: %s" % usage(last))
+    name = last["reviewer"].partition(":")[2]
+    other = [m for m in last["answered_by"] if not m.startswith(name)]
+    return out + (["Answered by %s" % ", ".join(other)] if other else [])
 
 
 def dismissed(leads, everything):

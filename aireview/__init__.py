@@ -10,6 +10,7 @@ prompt.py     the one prompt and reply format that every reviewer gets
 transport.py  HTTPS requests
 runner.py     runs the reviewers, keeps to the spending limit
 combine.py    merges the reviews of a repo and ranks repos
+final.py      one more AI that judges the reviews and gives a grade
 report.py     text output
 providers/    one small adapter per provider; every .py file in there is loaded
 """

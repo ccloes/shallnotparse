@@ -126,6 +126,7 @@ def main(argv=None):
     share = {"before": args.max_usd / 3 / args.runs, "now": args.max_usd * 2 / 3 / args.runs}
     with tempfile.TemporaryDirectory() as folder:
         folder = os.path.realpath(folder)
+        os.environ["AI_REVIEW_FINAL"] = "off"  # only the reviewers are compared
         versions = [("before", export(args.against, folder)), ("now", HOME)]
         write(samples, os.path.join(folder, "samples"))
 

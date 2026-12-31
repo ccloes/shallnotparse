@@ -186,7 +186,7 @@ With uv, `uv sync` sets up a development environment from `uv.lock`, and `uv run
 
 ## AI review (optional)
 
-The scan above finds known patterns. `ai-review.py` finds reworded ones: it has any mix of Claude, OpenAI, Gemini and AWS Bedrock models read a repo, combines their findings, and ranks repos.
+The scan above finds known patterns. `ai-review.py` finds reworded ones: it has any mix of Claude, OpenAI, Gemini and AWS Bedrock models read a repo, combines their findings, and ranks repos. With `--final`, one more AI judges those reviews, says how to improve them, and gives a grade and a summary.
 
 **Unlike the scan, it sends source code to those companies and costs money.** It shows what would be sent, where and at what cost, and asks first. It needs your own API keys. See [AI review](docs/ai-review.md).
 
