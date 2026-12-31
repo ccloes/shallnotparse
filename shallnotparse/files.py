@@ -22,6 +22,40 @@ CODE_EXT = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".mts", ".cts", ".tsx", ".py",
             ".cpp", ".cs", ".swift")
 DATA_EXT = (".json", ".yml", ".yaml", ".toml")
 
+MAX_LINKS = 40  # links that lead to links. Linux follows this many, macOS 32
+NOT_FOLLOWED = "link not followed: it leads in a circle, or over more than %d links" % MAX_LINKS
+
+
+def link_target(full):
+    """Where a link in a folder without links in its own path leads, or None if it is NOT_FOLLOWED.
+    The target can be missing.
+
+    os.path.realpath is not used: before Python 3.13, it crashes on a chain of about 1,000 links."""
+    if os.name == "nt":  # there, Windows itself follows the links, up to 63
+        return os.path.realpath(full)
+    here, name = os.path.split(full)
+    left, names = MAX_LINKS, [name]  # the next name is last
+    while names:
+        name = names.pop()
+        if name in ("", "."):
+            continue
+        if name == "..":
+            here = os.path.dirname(here)
+            continue
+        path = os.path.join(here, name)
+        try:
+            target = os.readlink(path)
+        except OSError:  # not a link, missing or out of reach
+            here = path
+            continue
+        if not left:
+            return None
+        left -= 1
+        if os.path.isabs(target):
+            here = os.sep
+        names += reversed(target.split(os.sep))
+    return here
+
 
 class Item:
     """Anything in the repo that a check can report on. `path` is relative to the repo."""
@@ -98,9 +132,9 @@ class RepoFile(Item):
 class Symlink(Item):
     """A symlink, never followed. `target` is where it would lead."""
 
-    def __init__(self, path, full, root):
+    def __init__(self, path, full, target, root):
         super().__init__(path)
-        self.target = os.path.realpath(full)
+        self.target = target
         self.raw_target = os.readlink(full)
         self.leaves_repo = self.target != root and not self.target.startswith(root + os.sep)
 

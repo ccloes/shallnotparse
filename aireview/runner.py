@@ -1,6 +1,7 @@
 # Copyright 2026 Chad Cloes
 # SPDX-License-Identifier: Apache-2.0
 """Run every reviewer over every request, side by side, without passing the spending limit."""
+import signal
 import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
@@ -12,6 +13,7 @@ from .transport import CallError
 PER_REVIEWER = 3   # requests at the same time to one provider
 TRIES = 3
 QUIET = 15         # seconds without news before a sign of life
+GLANCE = 0.2       # seconds between looks for a Ctrl+C
 
 
 class Budget:
@@ -91,14 +93,32 @@ def likely_cost(reviewer, request):
     return reviewer.cost(request.tokens, 1_000 + request.tokens // 10 + 80 * len(request.leads))
 
 
+def catch_ctrl_c():
+    """Returns a list that gets an entry when Ctrl+C is pressed, and a function that ends this.
+
+    By default, Python raises KeyboardInterrupt in the middle of whatever runs. Inside its own
+    thread code, that can turn into another error, after which it waits for every answer."""
+    pressed = []
+    if (threading.current_thread() is not threading.main_thread()
+            or signal.getsignal(signal.SIGINT) is not signal.default_int_handler):  # such as ignored, with nohup
+        return pressed, lambda: None
+    signal.signal(signal.SIGINT, lambda *_: pressed.append(True))
+    return pressed, lambda: signal.signal(signal.SIGINT, signal.default_int_handler)
+
+
 def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, sleep=None, kind=Review):
     """repo_requests holds one list of requests per repo. Returns one list of Reviews per repo."""
     reviews = [[kind(reviewer, requests) for reviewer in reviewers] for requests in repo_requests]
     lock = threading.Lock()
     stopped = {}  # reviewer label: why none of its other requests can work
-    cancelled = threading.Event()  # Ctrl+C: send nothing more, and end a wait at once
+    pressed, let_go = catch_ctrl_c()
+    cancelled = threading.Event()  # ends the waits before another try
     sleep = sleep or cancelled.wait
     active = {}   # request under way: (reviewer, when it went out), for the sign of life
+
+    def over():
+        """Send nothing more."""
+        return bool(pressed) or cancelled.is_set()
 
     def one(review, request, name, resend=False):
         """Send a request, again if that can help. Returns the problem if it failed, and the
@@ -107,12 +127,15 @@ def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, 
         for attempt in range(1, TRIES + 1):
             if label in stopped:
                 return note(review, stopped[label]), []
-            if cancelled.is_set():
+            if over():
                 return note(review, "stopped by you"), []
             message, codes = request.build()
             held = worst_cost(review.reviewer, request)
             if not budget.reserve(held):
                 return note(review, "spending limit reached, so not everything was sent (--max-usd)"), []
+            if over():  # it may have waited for its share of the budget
+                budget.settle(held, 0.0)
+                return note(review, "stopped by you"), []
             cost, pause, again = held, 0, False  # if anything unforeseen happens, count the most
             with lock:
                 active[name] = label, time.monotonic()
@@ -162,7 +185,7 @@ def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, 
         return problem
 
     def work(review, request, number, index):
-        if cancelled.is_set():
+        if over():
             return
         label = review.reviewer.label
         name = label if len(jobs) == len(reviewers) else "%s, repo %d, request %d of %d" % (
@@ -178,7 +201,7 @@ def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, 
                 note(review, missed % (len(unread), len(request.parts)))
             elif still:
                 note(review, missed % (len(still), len(request.parts)) + ", also when sent again")
-        if not known and not cancelled.is_set():
+        if not known and not over():
             progress("%s: %s" % (name, "gave up: " + problem if problem else "answered"))
 
     def still_waiting():
@@ -200,16 +223,27 @@ def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, 
                 len(jobs), "" if len(jobs) == 1 else "s", ", ".join(r.label for r in reviewers)))
         pending = {pools[slot].submit(work, reviews[number][slot], request, number, index)
                    for index, number, slot, request in jobs}
+        heard = time.monotonic()
         while pending:
-            done, pending = wait(pending, timeout=QUIET, return_when=FIRST_COMPLETED)
+            # A short wait, because a Ctrl+C just before it starts, or one that the system hands
+            # to another thread, does not end it.
+            done, pending = wait(pending, timeout=min(GLANCE, QUIET), return_when=FIRST_COMPLETED)
+            if pressed:
+                raise KeyboardInterrupt
             for future in done:
                 future.result()
-            if not done:
+            if done:
+                heard = time.monotonic()
+            elif time.monotonic() - heard >= QUIET:
                 still_waiting()
+                heard = time.monotonic()
     except BaseException:
         cancelled.set()
         raise
     finally:
-        for pool in pools:
-            pool.shutdown(wait=False, cancel_futures=True)
+        while pools:  # gone before let_go(), because Python drops an error that comes up as they go
+            pools.pop().shutdown(wait=False, cancel_futures=True)
+        let_go()
+    if pressed:  # after the last look
+        raise KeyboardInterrupt
     return reviews

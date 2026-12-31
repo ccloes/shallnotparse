@@ -198,7 +198,10 @@ def main(argv=None):
 
 def start():
     """Run, then leave at once: after Ctrl+C, Python would wait for every answer under way."""
-    code = main()
-    sys.stdout.flush()
-    sys.stderr.flush()
+    try:
+        code = main()
+        sys.stdout.flush()
+        sys.stderr.flush()
+    except KeyboardInterrupt:  # pressed again while it was stopping
+        code = EXIT_ERROR
     os._exit(code)
