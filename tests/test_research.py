@@ -36,9 +36,13 @@ class ThisCollection(unittest.TestCase):
         titles = " ".join(research.plain(entry["fields"]["title"]) for entry in research.load_bib(FOLDER / "sources.bib"))
         self.assertEqual([f for f in findings if f["severity"] not in ("low", "info") or f["evidence"] not in titles], [])
 
+    def test_the_pages_show_no_latex(self):
+        for name in ("sources.md", "tools.md"):
+            self.assertNotRegex((FOLDER / name).read_text(encoding="utf-8"), r"\\[%&_#$]")
+
     def test_the_checks_it_names_exist(self):
         for entry in research.load_bib(FOLDER / "sources.bib"):
-            for name in re.findall(r"\w+\.py\b", entry["fields"]["used"]):
+            for name in re.findall(r"\w+\.py\b", research.plain(entry["fields"]["used"])):
                 with self.subTest(entry=entry["id"], check=name):
                     self.assertTrue((REPO / "shallnotparse" / "checks" / name).is_file())
 
@@ -153,7 +157,24 @@ class Chad(Copy):
         self.assertEqual(row["chads_rank"], "1")
         self.assertNotEqual(row["rank"], "1")  # ours is kept beside it
         page = (self.folder / "sources.md").read_text(encoding="utf-8")
-        self.assertIn("**Chad's rank: 1**. Chad: The one to read first", page)
+        self.assertRegex(page, r"\*\*Rank:\*\* \*\*1, set by Chad\.\*\* Ours: \d+ of \d+ \(score \d+\)\. Chad's note: The one to read first")
+
+    def test_chads_rank_leads_on_every_page(self):
+        for name, key, page in (("sources", "greshake2023not", "sources.md"), ("tools", "guarddog", "tools.md"), ("isolation", "gvisor", "isolation.md")):
+            with self.subTest(list=name):
+                self.add("chads-ranks.csv", "%s,%s,1,,2027-01-15\n" % (name, key))
+                self.works("build")
+                entry = (self.folder / page).read_text(encoding="utf-8").partition("### %s\n" % key)[2].partition("\n###")[0]
+                self.assertRegex(entry, r"Rank:(\*\*)? \*\*1, set by Chad\.\*\*")
+                table = (self.folder / "rankings.md").read_text(encoding="utf-8")
+                self.assertRegex(table, r"\| \*\*1\*\* \(Chad\) \| \d+ \| \[%s\]" % key)
+
+    def test_chad_can_rank_an_entry_before_we_do(self):
+        self.add_example()
+        self.add("chads-ranks.csv", "sources,lastname2027word,1,,2099-01-15\n")
+        self.works("build")
+        self.assertIn("**1, set by Chad.** Ours: not ranked yet", (self.folder / "sources.md").read_text(encoding="utf-8"))
+        self.assertRegex((self.folder / "rankings.md").read_text(encoding="utf-8"), r"\| \*\*1\*\* \(Chad\) \|  \| \[lastname2027word\]")
 
     def test_a_mistake_in_a_rank_is_found(self):
         self.add("chads-ranks.csv", "sources,no-such-source,1,,2027-01-15\nsources,greshake2023not,first,,2027-01-15\n")
@@ -178,11 +199,13 @@ class Entries(Copy):
             ("kind = {preprint}", "kind = {paper}", "kind must be one of"),
             ("kind = {preprint}", "kind = {vendor-report}", "say in interest"),
             ("kind = {preprint}", "kind = {peer-reviewed}", "needs booktitle or journal"),
-            ("status = {current}", "status = {retracted}", "say in note what happened"),
+            ("status = {current}", "status = {retracted}", "say in remark what happened"),
             ("version = {v1}", "version = {1}", "give the arXiv version"),
             ("limits = {", "limitations = {", "unknown field limitations"),
             ("limits = {", "limits = {Ask first" + "@" + "example.org. ", "holds an email address"),
             ("limits = {", "limits = {See [@nobody2027]. ", "cites nobody2027"),
+            ("limits = {", "limits = {Only 5% of cases. ", "limits: LaTeX can't print % as it stands"),
+            ("limits = {", "limits = {In a_file. ", "limits: LaTeX can't print _ as it stands"),
             ("Second Author: ", "Another Author: ", "is not an author"),
             ("Some Company}", "New Company}", "groups.csv: New Company is missing"),
             ("https://arxiv.org/abs/2701.01234", "https://arxiv.org/abs/2302.12173", "url and eprint differ"),
@@ -201,11 +224,15 @@ class Entries(Copy):
     def test_a_retracted_source_loses_its_evidence_mark(self):
         marks = self.add_example()
         self.add("marks.csv", marks + "\n")
-        self.edit("sources.bib", "added = {2099-01-06},\n  status = {current},", "added = {2099-01-06},\n  status = {retracted},\n  note = {Withdrawn},")
+        self.edit("sources.bib", "added = {2099-01-06},\n  status = {current},", "added = {2099-01-06},\n  status = {retracted},\n  remark = {Withdrawn},")
         self.fails("build", because="lastname2027word is retracted, so its evidence mark must be 0")
         self.edit("marks.csv", marks, marks.replace("evidence=3", "evidence=0"))
         self.works("build")
         self.assertIn("> **Status: retracted.** Withdrawn", (self.folder / "sources.md").read_text(encoding="utf-8"))
+
+    def test_a_comment_that_bibtex_would_read_is_found(self):
+        self.add("tools.bib", "\n% Uses " + "@" + "software for tools\n")
+        self.fails("check", because="a % comment without an at sign")
 
     def test_an_edited_page_is_found(self):
         self.add("sources.md", "An edit by hand\n")

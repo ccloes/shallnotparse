@@ -1,4 +1,4 @@
-% Tools and open source projects of the research collection, in BibTeX (biblatex's @software).
+% Tools and open source projects of the research collection, in BibTeX.
 % One field per line. README.md in this folder says what each field means and how to add an entry.
 % Check with:  python3 -I research/research.py check
 
@@ -34,7 +34,7 @@
   interest = {Cisco sells an AI security service that the tool can call.},
   what = {Scanner for agent skills, with rules, data flow and an optional AI judge},
   checks = {Injection text, theft of data and malicious code in skills. A lenient mode reads any Markdown in a repo},
-  misses = {Reworded attacks and CI workflows, in our test. Its README says that its rules alone block 7.7% of malicious skills},
+  misses = {Reworded attacks and CI workflows, in our test. Its README says that its rules alone block 7.7\% of malicious skills},
   license = {Apache-2.0},
   release = {2.3.4 (2026-12-21)},
   activity = {2026-12-21 (release)},
@@ -202,7 +202,7 @@
   activity = {2026-11-06 (newest commit in a copy of 2026-11-11)},
   sends = {Whatever your agent sends to its model},
   tested = {No. Read its page only},
-  relation = {Deeper than our ci_agents.py on workflows, but needs a model},
+  relation = {Deeper than our ci\_agents.py on workflows, but needs a model},
 }
 
 @software{sisakulint,
@@ -222,7 +222,7 @@
   activity = {Not shown on the page},
   sends = {Asks GitHub about the versions of actions},
   tested = {No. Read its page only},
-  relation = {Overlaps with ci_agents.py. Worth comparing on the same workflows},
+  relation = {Overlaps with ci\_agents.py. Worth comparing on the same workflows},
 }
 
 @software{gh-prompt-scan,
@@ -243,7 +243,7 @@
   sends = {Its page mentions no network use},
   tested = {No. Read its page only},
   relation = {Its rule on the model's answer reaching a shell is one that ours lacks},
-  note = {We read its page on PyPI.},
+  remark = {We read its page on PyPI.},
 }
 
 @software{llamafirewall,
@@ -264,7 +264,7 @@
   sends = {Downloads models. One guard sends the conversation to Together's service},
   tested = {No. Read its page only},
   relation = {A layer for later: it checks what reaches the agent},
-  note = {We read its page on PyPI and the paper.},
+  remark = {We read its page on PyPI and the paper.},
 }
 
 @software{claude-hooks,
@@ -305,7 +305,7 @@
   activity = {2026-04-09 (newest commit in a copy of 2026-10-15)},
   sends = {Not stated. The model runs on your machine},
   tested = {No. Read its page only},
-  relation = {Same first step as ours, plus hooks. Its maker reports 94.3% F1 for the model; we have not checked that},
+  relation = {Same first step as ours, plus hooks. Its maker reports 94.3\% F1 for the model; we have not checked that},
 }
 
 @software{agentshield,
@@ -325,7 +325,7 @@
   activity = {2026-09-10 (release)},
   sends = {Not by default. Options send settings to Anthropic, OrcaRouter or npm},
   tested = {No. Read its page only},
-  relation = {Overlaps with agent_settings.py},
+  relation = {Overlaps with agent\_settings.py},
 }
 
 @software{medusa,
@@ -347,7 +347,7 @@
   sends = {Its secrets scan says no. Not stated for the rest},
   tested = {No. Read its page only},
   relation = {Similar aim. A test on our samples would be useful},
-  note = {We read its page on PyPI.},
+  remark = {We read its page on PyPI.},
 }
 
 @software{parry-guard,
@@ -368,7 +368,7 @@
   sends = {Downloads models from Hugging Face. Its page describes no sending of content},
   tested = {No. Read its page only},
   relation = {Works while the agent runs; ours works before},
-  note = {We read its page on PyPI.},
+  remark = {We read its page on PyPI.},
 }
 
 @software{repo-inject-guard,
@@ -468,7 +468,7 @@
   sends = {No, by its page},
   tested = {No. Read its page only},
   relation = {Very close to ours for text. It also checks file names, which ours doesn't},
-  note = {We read its page on PyPI.},
+  remark = {We read its page on PyPI.},
 }
 
 @software{mirsad,
@@ -488,7 +488,7 @@
   sends = {No, by its page},
   tested = {No. Read its page only},
   relation = {Its joining of instruction, capability and effect is an idea for our agent file grading},
-  note = {We read its page on PyPI.},
+  remark = {We read its page on PyPI.},
 }
 
 @software{clawcare,
@@ -549,7 +549,7 @@
   activity = {Not shown on the page (26 commits)},
   sends = {Its page says no, but also names a server for its free quota},
   tested = {No. Read its page only},
-  relation = {Overlaps with hidden_text.py},
+  relation = {Overlaps with hidden\_text.py},
 }
 
 @software{ramparts,
@@ -571,5 +571,5 @@
   sends = {Contacts the servers it scans. Not stated which AI service it uses},
   tested = {No. Read its page only},
   relation = {Covers tool servers, which ours only sees as settings},
-  note = {We read its page on docs.rs.},
+  remark = {We read its page on docs.rs.},
 }

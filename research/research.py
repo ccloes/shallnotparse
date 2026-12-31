@@ -81,7 +81,7 @@ READ = {
 }
 STATUS = ("current", "corrected", "retracted", "gone")
 
-COMMON = {"title", "author", "year", "date", "url", "urldate", "copydate", "kind", "added", "status", "interest", "note",
+COMMON = {"title", "author", "year", "date", "url", "urldate", "copydate", "kind", "added", "status", "interest", "remark",
           "affiliation"}
 SOURCE_FIELDS = COMMON | {
     "booktitle", "journal", "howpublished", "publisher", "pages", "volume", "series", "number", "isbn", "doi",
@@ -95,6 +95,8 @@ HISTORY_HEADER = ["date", "list", "id", "rank", "score", "marks", "chads_rank", 
 GENERATED = "<!-- Made by research.py from the data files. Edit those, then run: python3 -I research/research.py build -->\n"
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 KEY = re.compile(r"[a-z][a-z0-9-]*")
+AS_THEY_ARE = {"url", "code", "doi"}  # LaTeX prints these without reading them
+SPECIAL = re.compile(r"(?<!\\)[%&_#$]|[~^]|\\(?![%&_#$])")  # what would break a bibliography made with LaTeX
 
 
 class Problem(Exception):
@@ -112,8 +114,8 @@ def load_bib(path):
             start = re.fullmatch(r"@(\w+)\{([^,\s]+),", line)
             if start:
                 entry = {"type": start[1], "id": start[2], "where": where, "fields": {}}
-            elif line.strip() and not line.startswith("%"):
-                raise Problem("%s: expected an entry, an empty line or a %% comment" % where)
+            elif line.strip() and (not line.startswith("%") or "@" in line):  # BibTeX looks for entries in comments too
+                raise Problem("%s: expected an entry, an empty line or a %% comment without an at sign" % where)
         elif line == "}":
             entries.append(entry)
             entry = None
@@ -133,7 +135,8 @@ def load_bib(path):
 
 
 def plain(value):
-    return value.replace("{", "").replace("}", "")
+    """A value without its BibTeX braces and backslashes."""
+    return re.sub(r"\\([%&_#$])", r"\1", value.replace("{", "").replace("}", ""))
 
 
 def authors(entry):
@@ -145,7 +148,7 @@ def affiliations(entry):
     found = {}
     for part in filter(None, entry["fields"].get("affiliation", "").split("; ")):
         name, _, places = part.partition(": ")
-        found[plain(name)] = places.split(" / ")
+        found[plain(name)] = plain(places).split(" / ")
     return found
 
 
@@ -347,6 +350,9 @@ def check_entry(entry, needs, allowed):
             yield "%s is empty: leave the field out instead" % name
         if re.search(r"[\w.+-]+@[\w-]+\.\w", value):
             yield "%s holds an email address" % name
+        special = SPECIAL.search(value)
+        if special and name not in AS_THEY_ARE:
+            yield "%s: LaTeX can't print %s as it stands. Write \\%% \\& \\_ \\# or \\$, or other words" % (name, special[0])
     for name in ("date", "urldate", "copydate", "added"):
         if name in fields and not real_date(fields[name]) and not (name == "date" and re.fullmatch(r"\d{4}-\d{2}", fields[name])):
             yield "%s must be a date like 2026-12-31" % name
@@ -358,8 +364,8 @@ def check_entry(entry, needs, allowed):
         yield "url must start with https://"
     if fields.get("status") not in STATUS:
         yield "status must be one of: %s" % ", ".join(STATUS)
-    elif fields["status"] != "current" and "note" not in fields:
-        yield "say in note what happened, because status is %s" % fields["status"]
+    elif fields["status"] != "current" and "remark" not in fields:
+        yield "say in remark what happened, because status is %s" % fields["status"]
     for name in affiliations(entry):
         if "author" in fields and name not in authors(entry):
             yield "%s has an affiliation but is not an author" % name
@@ -389,8 +395,8 @@ def check_source(entry):
             yield "url and eprint differ"
     if "doi" in fields and not re.fullmatch(r"10\.\d{4,}/\S+", fields["doi"]):
         yield "doi must look like 10.1145/3690624.3709179"
-    if "year" not in fields and "note" not in fields:
-        yield "no year: say in note why"
+    if "year" not in fields and "remark" not in fields:
+        yield "no year: say in remark why"
 
 
 def check(collection, pages=True):
@@ -536,25 +542,25 @@ def reference(entry):
 
 
 def ranked(collection, name):
-    """Rows of the newest ranking in the order to show: [id, shown rank, our row]. Chad's rank wins over ours."""
+    """The list in the order to show: [id, shown rank, our row or None]. Chad's rank wins over ours."""
     rows = collection.last()[1][name]
     chads = {row["id"]: int(row["rank"]) for row in collection.chads if row["list"] == name and row["rank"]}
     order = sorted((key for key in rows if key not in chads), key=lambda key: (int(rows[key]["rank"]), key.lower()))
     for key, place in sorted(chads.items(), key=lambda item: (item[1], item[0])):
-        if key in rows:
-            order.insert(place - 1, key)
-    return [(key, "**%d** (Chad)" % chads[key] if key in chads else rows[key]["rank"], rows[key]) for key in order]
+        order.insert(place - 1, key)
+    return [(key, "**%d** (Chad)" % chads[key] if key in chads else rows[key]["rank"], rows.get(key)) for key in order]
 
 
 def standing(collection, name, key):
+    """An entry's rank in a line. Chad's stands first, and ours after it."""
     rows = collection.last()[1][name]
-    if key not in rows:
-        return "not ranked yet: it joins at the next monthly ranking"
-    text = "%s of %d (score %s)" % (rows[key]["rank"], len(rows), rows[key]["score"])
-    for row in collection.chads:
-        if (row["list"], row["id"]) == (name, key):
-            text += "".join([". **Chad's rank: %s**" % row["rank"] if row["rank"] else "", ". Chad: " + row["note"] if row["note"] else ""])
-    return text
+    ours = "%s of %d (score %s)" % (rows[key]["rank"], len(rows), rows[key]["score"]) if key in rows else (
+        "not ranked yet: it joins at the next monthly ranking")
+    chads = next((row for row in collection.chads if (row["list"], row["id"]) == (name, key)), None)
+    if not chads:
+        return ours
+    first = "**%s, set by Chad.** Ours: %s" % (chads["rank"], ours) if chads["rank"] else ours
+    return first + (". Chad's note: " + chads["note"] if chads["note"] else "")
 
 
 def opened(fields):
@@ -577,7 +583,7 @@ def sources_page(collection):
             fields = entry["fields"]
             lines = ["### %s\n" % entry["id"], reference(entry) + "\n"]
             if fields["status"] != "current":
-                lines.append("> **Status: %s.** %s\n" % (fields["status"], prose(collection, fields["note"])))
+                lines.append("> **Status: %s.** %s\n" % (fields["status"], prose(collection, fields["remark"])))
             lines += ["- **Kind:** %s" % KINDS[fields["kind"]], "- **Rank:** %s" % standing(collection, "sources", entry["id"]),
                       "- **Shows:** %s" % prose(collection, fields["shows"]), "- **Limits:** %s" % prose(collection, fields["limits"])]
             if "interest" in fields:
@@ -586,8 +592,8 @@ def sources_page(collection):
             if "code" in fields:
                 lines.append("- **Code or data:** <%s>" % fields["code"])
             lines.append("- **Checked:** opened %s, %s" % (opened(fields), READ[fields["read"]]))
-            if "note" in fields and fields["status"] == "current":
-                lines.append("- **Note:** %s" % prose(collection, fields["note"]))
+            if "remark" in fields and fields["status"] == "current":
+                lines.append("- **Remark:** %s" % prose(collection, fields["remark"]))
             out.append("\n".join(lines) + "\n")
     return "\n".join(out)
 
@@ -617,8 +623,8 @@ def tools_page(collection):
         if "interest" in fields:
             lines.append("- **Interest:** %s" % prose(collection, fields["interest"]))
         lines.append("- **Checked:** opened %s" % opened(fields))
-        if "note" in fields:
-            lines.append("- **Note:** %s" % prose(collection, fields["note"]))
+        if "remark" in fields:
+            lines.append("- **Remark:** %s" % prose(collection, fields["remark"]))
         out.append("\n".join(lines) + "\n")
     return "\n".join(out)
 
@@ -650,9 +656,9 @@ def people_page(collection):
     works = group_works(collection)
     basis = {row["name"]: row["basis"] for row in collection.same}
     show = lambda keys: ", ".join(link(collection, key) for key in keys)  # noqa: E731
-    group_rows = [[rank, row["score"], key, collection.groups.get(key, ""), show(works.get(key, []))]
+    group_rows = [[rank, row["score"] if row else "", key, collection.groups.get(key, ""), show(works.get(key, []))]
                   for key, rank, row in ranked(collection, "groups")]
-    people_rows = [[rank, row["score"], key, ", ".join(records[key]["places"]) or "not stated", show(records[key]["works"])]
+    people_rows = [[rank, row["score"] if row else "", key, ", ".join(records[key]["places"]) or "not stated", show(records[key]["works"])]
                    for key, rank, row in ranked(collection, "people") if key in records]
     return "\n".join([
         GENERATED, "# People and groups\n",
@@ -683,7 +689,8 @@ def rankings_page(collection):
         out += ["## %s\n" % title,
                 table(["Criterion", "Weight", "What a 4 means"], [(key, "%d%%" % weight, text) for key, (weight, text) in CRITERIA[name].items()]),
                 table(["Rank", "Score", "Entry", *CRITERIA[name], "Why"],
-                      [[rank, row["score"], link(collection, key), *parse_marks(name, row["marks"]).values(), row["reason"]]
+                      [[rank, row["score"], link(collection, key), *parse_marks(name, row["marks"]).values(), row["reason"]] if row else
+                       [rank, "", link(collection, key), *[""] * len(CRITERIA[name]), "No marks from us yet"]
                        for key, rank, row in ranked(collection, name)])]
         waiting = [key for key in collection.ids(name) if key not in collection.last()[1][name]]
         if waiting:

@@ -84,7 +84,7 @@
 - **How we checked it:** No. Read its page only
 - **Next to shallnotparse:** Very close to ours for text. It also checks file names, which ours doesn't
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-12-28
-- **Note:** We read its page on PyPI.
+- **Remark:** We read its page on PyPI.
 
 ### ipi-scan
 
@@ -166,7 +166,7 @@
 - **How we checked it:** No. Read its page only
 - **Next to shallnotparse:** Its joining of instruction, capability and effect is an idea for our agent file grading
 - **Checked:** opened 2026-12-31
-- **Note:** We read its page on PyPI.
+- **Remark:** We read its page on PyPI.
 
 ### zizmor
 
@@ -263,7 +263,7 @@
 - **How we checked it:** No. Read its page only
 - **Next to shallnotparse:** Its rule on the model's answer reaching a shell is one that ours lacks
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-12-28
-- **Note:** We read its page on PyPI.
+- **Remark:** We read its page on PyPI.
 
 ### agentshield
 
@@ -328,7 +328,7 @@
 - **How we checked it:** No. Read its page only
 - **Next to shallnotparse:** A layer for later: it checks what reaches the agent
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-12-28
-- **Note:** We read its page on PyPI and the paper.
+- **Remark:** We read its page on PyPI and the paper.
 
 ### parry-guard
 
@@ -345,7 +345,7 @@
 - **How we checked it:** No. Read its page only
 - **Next to shallnotparse:** Works while the agent runs; ours works before
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-11-30
-- **Note:** We read its page on PyPI.
+- **Remark:** We read its page on PyPI.
 
 ### mcp-scanner
 
@@ -380,7 +380,7 @@
 - **Next to shallnotparse:** Similar aim. A test on our samples would be useful
 - **Interest:** The maker plans a paid version.
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-10-08
-- **Note:** We read its page on PyPI.
+- **Remark:** We read its page on PyPI.
 
 ### claude-hooks
 
@@ -431,7 +431,7 @@
 - **Next to shallnotparse:** Covers tool servers, which ours only sees as settings
 - **Interest:** Javelin sells AI security.
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-10-14
-- **Note:** We read its page on docs.rs.
+- **Remark:** We read its page on docs.rs.
 
 ### agent-scan
 

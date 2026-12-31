@@ -23,7 +23,8 @@ Published work on prompt injection in source code: papers, reports, advisories, 
 
 - **Keys never change.** They are the first author, the year and a word of the title.
 - **`urldate`** is the day the page was opened. For arXiv, `version` says which version was read, so cite that one.
-- **Extra fields** such as `shows` and `limits` are ours. BibTeX ignores them. They describe the source in our words, so don't quote them as the source's.
+- **Extra fields** such as `shows` and `limits` are ours. BibTeX ignores them. They describe the source in our words, so don't quote them as the source's. Our comments are in `remark`, because BibTeX prints a `note` in your bibliography.
+- **arXiv numbers** are in `eprint`, which biblatex and most journal styles print. BibTeX's oldest styles, such as `plain`, leave them out.
 - **Kinds matter.** A preprint is not peer reviewed, and a vendor report comes from someone who sells something. `kind` and `interest` say so.
 
 To cite the collection itself, name this repo and the commit you used.
@@ -54,7 +55,7 @@ GitHub runs the check with the tests on every pull request.
 
 ## Add a source
 
-1. Open the source at its own page: the publisher, arXiv, the vendor's own post, the advisory. Take every field from what you read there, never from memory or a search result. What you can't confirm, leave out and say so in `note`.
+1. Open the source at its own page: the publisher, arXiv, the vendor's own post, the advisory. Take every field from what you read there, never from memory or a search result. What you can't confirm, leave out and say so in `remark`.
 2. Add an entry to `sources.bib`, one field to a line:
 
    ```bibtex
@@ -76,7 +77,7 @@ GitHub runs the check with the tests on every pull request.
      affiliation = {First Last: Some University; Second Author: Some University / Some Company},
      shows = {What it found, in our own words, with the numbers that matter},
      limits = {What it didn't test, and what to doubt},
-     used = {Check: ci_agents.py},
+     used = {Check: ci\_agents.py},
    }
    ```
 
@@ -89,7 +90,7 @@ GitHub runs the check with the tests on every pull request.
 | `kind` | `peer-reviewed`, `workshop`, `preprint`, `guidance`, `advisory`, `vendor-report`, `independent-report`, `documentation`, `news` |
 | `topic` | `foundations`, `code`, `agents`, `ci`, `reviewers`, `skills`, `defences`, `surveys`, `guidance`, `incidents`, `advisories`, `isolation` |
 | `read` | `full`, `part` (the end was not reached), `abstract` (only the abstract or summary page) |
-| `status` | `current`, `corrected`, `retracted`, `gone`. All but `current` need a `note` |
+| `status` | `current`, `corrected`, `retracted`, `gone`. All but `current` need a `remark` |
 | `used` | The check or page in this repo that rests on it, `Background`, or `Lead` for something still to follow up. "Report of December 30, 2026" is this project's first report, which is not in the repo |
 
 Some fields apply only at times:
@@ -98,6 +99,7 @@ Some fields apply only at times:
 - **`doi`** when the source has one, and `code` for public code or data.
 - **`copydate`** when you read a saved copy: the day it was saved.
 - **`interest`** for a vendor report or news: what the publisher sells or gains.
+- **`\%`, `\&`, `\_`, `\#` and `\$`** need their backslash, because LaTeX reads the bare signs as commands. The pages leave it out. In `url`, `code` and `doi`, write addresses as they are.
 - **`[@key]`** in `shows`, `limits` or any other text of ours becomes a link to that entry.
 
 **A tool** goes into `tools.bib` as `@software`. It has `title`, `author`, `url`, `urldate`, `added`, `status` and `kind = {tool}`, and then `what`, `checks`, `misses`, `license`, `release`, `activity` (last activity, with its date), `sends` (does code leave your machine?), `tested` (did we run it, or only read about it?) and `relation` (to shallnotparse). **An isolation approach** goes into `isolation.json`. Copy an existing entry for either, and add marks with that list's criteria.
@@ -137,9 +139,9 @@ Once a month, on a branch, for one pull request:
    |---|---|
    | arXiv has a newer version | Read it, set `version`, and correct `shows`, `limits` and the marks |
    | A preprint was published | Change `kind`, add `booktitle` or `journal`, and `doi`. Keep the key and the `eprint` |
-   | It was corrected | Set `status` to `corrected`, and say in `note` what changed |
-   | It was retracted or withdrawn | Set `status` to `retracted` with a `note`, and the evidence mark to 0 |
-   | The page is gone | Look for it at the same publisher. If it moved, change `url`. If not, set `status` to `gone`, and name an archived copy in `note` |
+   | It was corrected | Set `status` to `corrected`, and say in `remark` what changed |
+   | It was retracted or withdrawn | Set `status` to `retracted` with a `remark`, and the evidence mark to 0 |
+   | The page is gone | Look for it at the same publisher. If it moved, change `url`. If not, set `status` to `gone`, and name an archived copy in `remark` |
    | Authors have moved | Leave old works as they are. A new work brings its own `affiliation` |
    | A tool has a new release, licence or maker | Change `release`, `license` or `author`, and `activity`. Check what `checks` and `misses` say |
 

@@ -40,7 +40,7 @@ Fábio Perez and Ian Ribeiro. ["Ignore Previous Prompt: Attack Techniques For La
 - **Used here:** Background: an early academic treatment
 - **Code or data:** <https://github.com/agencyenterprise/PromptInject>
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-11-05, **only the abstract or summary page was read**
-- **Note:** The venue comes from the comment on the arXiv page. The page prints no affiliations.
+- **Remark:** The venue comes from the comment on the arXiv page. The page prints no affiliations.
 
 ### greshake2023not
 
@@ -53,7 +53,7 @@ Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz 
 - **Used here:** Background: indirect injection, the class that this scanner looks for
 - **Code or data:** <https://github.com/greshake/llm-security>
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-11-07, read except for the last part, which was not reached
-- **Note:** Venue and date come from CISPA's publication page. The ACM page could not be opened, so its DOI and page numbers are left out.
+- **Remark:** Venue and date come from CISPA's publication page. The ACM page could not be opened, so its DOI and page numbers are left out.
 
 ### liu2023prompt
 
@@ -102,7 +102,7 @@ Roei Schuster, Congzheng Song, Eran Tromer and Vitaly Shmatikov. ["You Autocompl
 - **Limits:** Training-time poisoning, which no scan of a repo at opening time can undo. We read only the conference page.
 - **Used here:** Background: the forerunner of repo-borne attacks
 - **Checked:** opened 2026-12-31, **only the abstract or summary page was read**
-- **Note:** The page marks it as a Distinguished Paper Award winner.
+- **Remark:** The page marks it as a Distinguished Paper Award winner.
 
 ### boucher2023trojan
 
@@ -174,7 +174,7 @@ Aadesh Bagmar and Pushkar Saraf. ["Setup Complete, Now You Are Compromised: Weap
 - **Used here:** Report of December 30, 2026. Relates to installers.py
 - **Code or data:** <https://github.com/cardwizard/Sentinel>
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-10-07, read in full
-- **Note:** The paper prints no affiliation. Its contact address is at Microsoft.
+- **Remark:** The paper prints no affiliation. Its contact address is at Microsoft.
 
 ### zhu2026beyond
 
@@ -209,7 +209,7 @@ Daoyuan Li. ["RepoGuardBench: Repository-Borne Prompt Injection Attacks and Ligh
 - **Limits:** One family of local models. We read only the summary page, which prints no affiliation.
 - **Used here:** Supports reading code comments as well as agent files
 - **Checked:** opened 2026-12-31, **only the abstract or summary page was read**
-- **Note:** The page gives the year and no day.
+- **Remark:** The page gives the year and no day.
 
 ### day2026workspace
 
@@ -282,7 +282,7 @@ Jafar Isbarov, Umid Suleymanov, Ilia Shumailov and Murat Kantarcioglu. ["GitInje
 - **Used here:** Check: ci_agents.py
 - **Code or data:** <https://github.com/ceferisbarov/GitInject>
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-11-21, read except for the last part, which was not reached
-- **Note:** The venue comes from the NeurIPS 2026 poster page.
+- **Remark:** The venue comes from the NeurIPS 2026 poster page.
 
 ### wang2026demystifying
 
@@ -308,7 +308,7 @@ Scott Thornton. ["Can Adversarial Code Comments Fool AI Security Reviewers"](htt
 - **Interest:** The author's contact address is at perfecXion.ai, whose business we did not check.
 - **Used here:** Pull request 10: giving the AI reviewers this scanner's findings
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-11-28, read except for the last part, which was not reached
-- **Note:** The arXiv title has a longer subtitle. The paper itself carries another title: LLM Code Reviewers Are Harder to Fool Than You Think.
+- **Remark:** The arXiv title has a longer subtitle. The paper itself carries another title: LLM Code Reviewers Are Harder to Fool Than You Think.
 
 ### wu2026alibi
 
@@ -380,7 +380,7 @@ Yi Liu, Zhihao Chen, Yanjun Zhang, Gelei Deng, Yuekang Li, Jianting Ning and Leo
 - **Used here:** Check: injection_text.py, which reads prose as well as code
 - **Code or data:** <https://doi.org/10.5281/zenodo.20285751>
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-12-07, read in full
-- **Note:** The venue comes from the comment on the arXiv page. The proceedings page was not opened, so page numbers are left out.
+- **Remark:** The venue comes from the comment on the arXiv page. The proceedings page was not opened, so page numbers are left out.
 
 ### wang2026whenskills
 
@@ -510,7 +510,7 @@ Milad Nasr, Nicholas Carlini, Chawin Sitawarin, Sander V. Schulhoff, Jamie Hayes
 - **Limits:** Assumes a large budget. Failing to break a defence proves nothing about it.
 - **Used here:** Report of December 30, 2026. Pull request 10: reviewers answer each finding instead of trusting one verdict
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-11-11, read except for the last part, which was not reached
-- **Note:** The copy we read garbles which author belongs where, so affiliations are left out. Several authors work at companies that make AI models.
+- **Remark:** The copy we read garbles which author belongs where, so affiliations are left out. Several authors work at companies that make AI models.
 
 ### choudhary2025how
 
@@ -536,7 +536,7 @@ Sahana Chennabasappa, Cyrus Nikolaidis, Daniel Song, David Molnar, Stephanie Din
 - **Used here:** Tools: llamafirewall
 - **Code or data:** <https://github.com/meta-llama/PurpleLlama/tree/main/LlamaFirewall>
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-10-11, read except for the last part, which was not reached
-- **Note:** The paper prints Meta for all 19 authors. Only the first and the last are listed with it here.
+- **Remark:** The paper prints Meta for all 19 authors. Only the first and the last are listed with it here.
 
 ### willison2025lethal
 
@@ -572,7 +572,7 @@ Peiran Wang, Xinfeng Li, Chong Xiang, Jinghuai Zhang, Ying Li, Lixia Zhang, Xiao
 - **Limits:** One model. Papers were picked by hand.
 - **Used here:** Lead for reading
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-10-20, read except for the last part, which was not reached
-- **Note:** The paper abbreviates the organisation as NTU, which we read as Nanyang Technological University.
+- **Remark:** The paper abbreviates the organisation as NTU, which we read as Nanyang Technological University.
 
 ### kim2026attack
 
@@ -608,7 +608,7 @@ OWASP Gen AI Security Project. ["LLM01:2025 Prompt Injection"](https://genai.owa
 - **Limits:** Doesn't mention repos or coding assistants.
 - **Used here:** Terms, for publications
 - **Checked:** opened 2026-12-31, read in full
-- **Note:** The date is that of the last change to the page. It shows no first publication date.
+- **Remark:** The date is that of the last change to the page. It shows no first publication date.
 
 ### owasp2025agentic
 
@@ -645,7 +645,7 @@ Ziv Karliner and others. ["New Vulnerability in GitHub Copilot and Cursor: How H
 - **Interest:** Pillar Security sells AI security products.
 - **Used here:** Report of December 30, 2026. Checks: hidden_text.py, injection_text.py
 - **Checked:** opened 2026-12-31, read in full
-- **Note:** The page names a second author, which our copy didn't show legibly.
+- **Remark:** The page names a second author, which our copy didn't show legibly.
 
 ### github2025warning
 
@@ -668,7 +668,7 @@ Johann Rehberger. ["ASCII Smuggler Tool: Crafting Invisible Text and Decoding Hi
 - **Limits:** A blog post with demonstrations.
 - **Used here:** Check: hidden_text.py (Unicode tags)
 - **Checked:** opened 2026-12-31, read in full
-- **Note:** The page's own title carries hidden characters as a demonstration. The title here was typed by hand.
+- **Remark:** The page's own title carries hidden characters as a demonstration. The title here was typed by hand.
 
 ### rehberger2025copilot
 
@@ -715,7 +715,7 @@ Adnan Khan. ["Clinejection: Compromising Cline's Production Releases just by Pro
 - **Limits:** Proven on a copy of the repo. Who made the bad release, and how, is only partly known.
 - **Used here:** Report of December 30, 2026. Check: ci_agents.py
 - **Checked:** opened 2026-12-31, read in full
-- **Note:** Updated by the author on February 18, 2026.
+- **Remark:** Updated by the author on February 18, 2026.
 
 ### donenfeld2026caught
 
@@ -752,7 +752,7 @@ Vladimir Pezo. ["Claude adds PromptMink malicious dependency to crypto agent"](h
 - **Interest:** ReversingLabs sells a supply chain security platform.
 - **Used here:** Report of December 30, 2026: scan dependencies too
 - **Checked:** opened 2026-12-31, read in full
-- **Note:** The page shows no date, so date and year are left out. The key uses 2026, when others first reported it.
+- **Remark:** The page shows no date, so date and year are left out. The key uses 2026, when others first reported it.
 
 ### socket2026trapdoor
 
@@ -801,7 +801,7 @@ Unit 42. ["ChainDrop: Inside a Self-Propagating npm Worm"](https://unit42.paloal
 - **Interest:** Palo Alto Networks sells security products named in the text.
 - **Used here:** Report of December 30, 2026. Checks: agent_settings.py, editors.py
 - **Checked:** opened 2026-12-31, read in full
-- **Note:** Updated on September 10, 2026.
+- **Remark:** Updated on September 10, 2026.
 
 ### korolevski2026beyond
 
@@ -888,7 +888,7 @@ Anthropic. ["Trust Dialog Bypass via Git Worktree Spoofing Allows Arbitrary Code
 - **Interest:** The maker's own advisory about its product.
 - **Used here:** Lead: does git.py read the worktree's commondir file?
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-10-23, read in full
-- **Note:** NVD's page for this CVE could not be read, so this rests on the maker's advisory.
+- **Remark:** NVD's page for this CVE could not be read, so this rests on the maker's advisory.
 
 ## Sandboxing and isolation
 
@@ -961,7 +961,7 @@ Docker. ["Docker Engine security"](https://docs.docker.com/engine/security/). Do
 - **Interest:** Docker makes and sells the product.
 - **Used here:** Isolation: containers
 - **Checked:** opened 2026-12-31, read in full
-- **Note:** The page shows no date.
+- **Remark:** The page shows no date.
 
 ### docker2026seccomp
 
@@ -974,7 +974,7 @@ Docker. ["Seccomp security profiles for Docker"](https://docs.docker.com/engine/
 - **Interest:** Docker makes and sells the product.
 - **Used here:** Isolation: filters
 - **Checked:** opened 2026-12-31, read in full
-- **Note:** The page shows no date.
+- **Remark:** The page shows no date.
 
 ### docker2026rootless
 
@@ -987,7 +987,7 @@ Docker. ["Rootless mode"](https://docs.docker.com/engine/security/rootless/). Do
 - **Interest:** Docker makes and sells the product.
 - **Used here:** Isolation: rootless containers
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-12-30, read in full
-- **Note:** The page shows no date.
+- **Remark:** The page shows no date.
 
 ### docker2026sandboxes
 
@@ -1000,7 +1000,7 @@ Docker. ["Isolation layers"](https://docs.docker.com/ai/sandboxes/security/isola
 - **Interest:** Docker makes and sells the product.
 - **Used here:** Isolation: microVMs, credentials
 - **Checked:** opened 2026-12-31, read in full
-- **Note:** The page shows no date.
+- **Remark:** The page shows no date.
 
 ### gvisor2026security
 
@@ -1012,7 +1012,7 @@ gVisor. ["Security Model"](https://gvisor.dev/docs/architecture_guide/security/)
 - **Limits:** Doesn't cover side channels in hardware, and leaves network rules and resource limits to others. Costs speed and some compatibility.
 - **Used here:** Isolation: gVisor
 - **Checked:** opened 2026-12-31, read in full
-- **Note:** The page shows no date.
+- **Remark:** The page shows no date.
 
 ### sarai2025runc
 
@@ -1046,7 +1046,7 @@ bubblewrap. ["bubblewrap"](https://raw.githubusercontent.com/containers/bubblewr
 - **Limits:** Whatever is mounted into the sandbox, such as a system socket, can be a way out.
 - **Used here:** Isolation: sandboxes of the operating system
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-12-12, read in full
-- **Note:** We read the README's raw file. It shows no date.
+- **Remark:** We read the README's raw file. It shows no date.
 
 ### apple2017sandboxexec
 
@@ -1069,7 +1069,7 @@ Development Containers. ["Dev Container metadata reference"](https://containers.
 - **Limits:** A reference, so it gives no security advice.
 - **Used here:** Check: editors.py. Isolation: dev containers
 - **Checked:** opened 2026-12-31, read in full
-- **Note:** The page shows no date.
+- **Remark:** The page shows no date.
 
 ### mccrindle2021exploiting
 
@@ -1105,7 +1105,7 @@ Anthropic. ["Bash sandboxing overview"](https://code.claude.com/docs/en/sandboxi
 - **Interest:** Anthropic makes and sells the product.
 - **Used here:** Report of December 30, 2026. Isolation: agent sandboxes
 - **Checked:** opened 2026-12-31, read in full
-- **Note:** The page shows no date.
+- **Remark:** The page shows no date.
 
 ### anthropic2026environments
 
@@ -1118,7 +1118,7 @@ Anthropic. ["Choose a sandbox environment"](https://code.claude.com/docs/en/sand
 - **Interest:** Anthropic makes and sells the product.
 - **Used here:** Isolation: choosing
 - **Checked:** opened 2026-12-31, read in full
-- **Note:** The page shows no date.
+- **Remark:** The page shows no date.
 
 ### anthropic2026devcontainer
 
@@ -1132,7 +1132,7 @@ Anthropic. ["Development containers"](https://code.claude.com/docs/en/devcontain
 - **Used here:** Isolation: dev containers
 - **Code or data:** <https://github.com/anthropics/claude-code/tree/main/.devcontainer>
 - **Checked:** opened 2026-12-31, read in full
-- **Note:** The page shows no date.
+- **Remark:** The page shows no date.
 
 ### openai2026sandbox
 
@@ -1145,7 +1145,7 @@ OpenAI. ["Sandbox"](https://learn.chatgpt.com/docs/sandboxing). ChatGPT Learn, d
 - **Interest:** OpenAI makes and sells the product.
 - **Used here:** Isolation: agent sandboxes
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-12-30, read in full
-- **Note:** The page shows no date. Its older address at developers.openai.com leads there.
+- **Remark:** The page shows no date. Its older address at developers.openai.com leads there.
 
 ### cohen2026week
 
@@ -1193,4 +1193,4 @@ GitHub. ["Upcoming breaking changes for npm v12"](https://blog.github.com/change
 - **Interest:** GitHub runs npm.
 - **Used here:** Report of December 30, 2026. Isolation: installs
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-12-02, read in full
-- **Note:** The page's address says June 24 and its text June 9, 2026.
+- **Remark:** The page's address says June 24 and its text June 9, 2026.

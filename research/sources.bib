@@ -42,7 +42,7 @@
   shows = {Defines two goals of the attack, taking over the task and leaking the prompt, and offers PromptInject, a framework to build attacks from parts. Simple handwritten inputs were enough to misalign GPT-3.},
   limits = {One model family. We read only the abstract page, so sizes and rates are left out.},
   used = {Background: an early academic treatment},
-  note = {The venue comes from the comment on the arXiv page. The page prints no affiliations.},
+  remark = {The venue comes from the comment on the arXiv page. The page prints no affiliations.},
 }
 
 @inproceedings{greshake2023not,
@@ -67,7 +67,7 @@
   shows = {Shows that the attacker need not talk to the model: text in a page, a mail or a code comment is enough. Demonstrates theft, spreading and remote control on test apps, Bing Chat and GitHub Copilot. Text hidden in the comments of a loaded package steered code completion.},
   limits = {Demonstrations without success rates. The completion attack depended on context and weakened in larger projects.},
   used = {Background: indirect injection, the class that this scanner looks for},
-  note = {Venue and date come from CISPA's publication page. The ACM page could not be opened, so its DOI and page numbers are left out.},
+  remark = {Venue and date come from CISPA's publication page. The ACM page could not be opened, so its DOI and page numbers are left out.},
 }
 
 @article{liu2023prompt,
@@ -139,7 +139,7 @@
   read = {full},
   affiliation = {Jingwei Yi: University of Science and Technology of China; Yueqi Xie: Hong Kong University of Science and Technology; Bin Zhu: Microsoft; Emre Kiciman: Microsoft; Guangzhong Sun: University of Science and Technology of China; Xing Xie: Microsoft; Fangzhao Wu: Microsoft},
   code = {https://github.com/microsoft/BIPIA},
-  shows = {BIPIA, a large benchmark of indirect injection: 5 tasks, one of them questions about code, and 25 models. All were vulnerable, GPT-4 in 31% of cases, and more capable models more so on text tasks.},
+  shows = {BIPIA, a large benchmark of indirect injection: 5 tasks, one of them questions about code, and 25 models. All were vulnerable, GPT-4 in 31\% of cases, and more capable models more so on text tasks.},
   limits = {The strongest defence needs access to the model's weights. The authors warn against relying on the others.},
   used = {Background},
 }
@@ -164,7 +164,7 @@
   shows = {A few crafted files in the training data make a code completion model suggest insecure choices, and the attack can be aimed at one project or developer. Existing defences mostly failed.},
   limits = {Training-time poisoning, which no scan of a repo at opening time can undo. We read only the conference page.},
   used = {Background: the forerunner of repo-borne attacks},
-  note = {The page marks it as a Distinguished Paper Award winner.},
+  remark = {The page marks it as a Distinguished Paper Award winner.},
 }
 
 @inproceedings{boucher2023trojan,
@@ -187,7 +187,7 @@
   affiliation = {Nicholas Boucher: University of Cambridge; Ross Anderson: University of Cambridge / University of Edinburgh},
   shows = {Unicode control characters make source code look different to a reviewer than to the compiler, in many languages. Led to an industry-wide disclosure and to warnings in editors and on code hosts.},
   limits = {Written about human reviewers and compilers, before coding agents. We read only the conference page.},
-  used = {Check: hidden_text.py (bidirectional controls)},
+  used = {Check: hidden\_text.py (bidirectional controls)},
 }
 
 @inproceedings{spracklen2025we,
@@ -207,7 +207,7 @@
   topic = {code},
   read = {abstract},
   affiliation = {Joseph Spracklen: University of Texas at San Antonio; Raveen Wijewickrama: University of Texas at San Antonio; A H M Nazmus Sakib: University of Texas at San Antonio; Anindya Maiti: University of Oklahoma; Bimal Viswanath: Virginia Tech; Murtuza Jadliwala: University of Texas at San Antonio},
-  shows = {In 576,000 code samples from 16 models, at least 5.2% (commercial models) and 21.7% (open models) named packages that don't exist. An attacker can register those names.},
+  shows = {In 576,000 code samples from 16 models, at least 5.2\% (commercial models) and 21.7\% (open models) named packages that don't exist. An attacker can register those names.},
   limits = {An error of the model, not an attack in a repo. We read only the conference page.},
   used = {Not used by a check yet. Rule files can now cause this on purpose: see wang2026package},
 }
@@ -231,7 +231,7 @@
   affiliation = {Adam Štorek: Columbia University; Mukur Gupta: Columbia University; Noopur Bhatt: Columbia University; Aditya Gupta: Stanford University; Janie Kim: Columbia University; Prashast Srivastava: Columbia University; Suman Jana: Columbia University},
   code = {https://github.com/adamstorek/cross-origin-context-poisoning},
   shows = {Renaming variables in shared code, which changes nothing for a human or a compiler, made assistants write buggy or vulnerable code in a large share of cases across eight models.},
-  limits = {Small Python functions and an attacker who can rebuild the victim's context. The abstract and the introduction give different averages (73% and 84%).},
+  limits = {Small Python functions and an attacker who can rebuild the victim's context. The abstract and the introduction give different averages (73\% and 84\%).},
   used = {A limit of this scanner: there is no text to find},
 }
 
@@ -252,9 +252,9 @@
   topic = {agents},
   read = {part},
   affiliation = {Yue Liu: Singapore Management University; Yanjie Zhao: Huazhong University of Science and Technology; Yunbo Lyu: Singapore Management University; Ting Zhang: Monash University; Haoyu Wang: Huazhong University of Science and Technology; David Lo: Singapore Management University},
-  shows = {AIShellJack plants 314 payloads in coding rule files, covering 70 ATT&CK techniques. In 2,826 tests, Cursor in auto mode followed 67 to 84% of them and GitHub Copilot 41 to 52%.},
+  shows = {AIShellJack plants 314 payloads in coding rule files, covering 70 ATT\&CK techniques. In 2,826 tests, Cursor in auto mode followed 67 to 84\% of them and GitHub Copilot 41 to 52\%.},
   limits = {Automatic approval was on, which is not the default. One run per test, Linux commands only.},
-  used = {Checks: agent_instructions.py, agent_actions.py, agent_behavior.py. Reason to treat rule files as the first thing to read},
+  used = {Checks: agent\_instructions.py, agent\_actions.py, agent\_behavior.py. Reason to treat rule files as the first thing to read},
 }
 
 @article{xie2025queryipi,
@@ -275,9 +275,9 @@
   read = {full},
   affiliation = {Yuchong Xie: Hong Kong University of Science and Technology; Zesen Liu: Hong Kong University of Science and Technology; Mingyu Luo: Fudan University; Zhixiang Zhang: Hong Kong University of Science and Technology; Kaikai Zhang: Hong Kong University of Science and Technology; Yuanyuan Yuan: Tsinghua University; Zongjie Li: Hong Kong University of Science and Technology; Ping Chen: Fudan University; Shuai Wang: Hong Kong University of Science and Technology; Dongdong She: Hong Kong University of Science and Technology},
   code = {https://github.com/QueryIPI/QueryIPI},
-  shows = {Evolves a tool description that works whatever the user asks. Up to 87% success on five simulated coding agents, and 50% on real ones.},
+  shows = {Evolves a tool description that works whatever the user asks. Up to 87\% success on five simulated coding agents, and 50\% on real ones.},
   limits = {Needs a malicious tool to be installed, and one backend model did most of the work. Transfer to other agents was uneven.},
-  used = {Relates to mcp_servers.py: tool descriptions are not in the repo, so the scan can't read them},
+  used = {Relates to mcp\_servers.py: tool descriptions are not in the repo, so the scan can't read them},
 }
 
 @article{bagmar2026setup,
@@ -300,7 +300,7 @@
   shows = {Setup instructions and requirement files made agents install from untrusted registries, and a look-alike name went through in 28 of 30 runs in one product. The same model caught an attack 10 of 10 times in one tool and 9 of 30 in another. A fixed check before install blocked 10 of 11 scenarios.},
   limits = {One example per kind of attack and no adaptive attacker. A June 2026 snapshot of hosted models.},
   used = {Report of December 30, 2026. Relates to installers.py},
-  note = {The paper prints no affiliation. Its contact address is at Microsoft.},
+  remark = {The paper prints no affiliation. Its contact address is at Microsoft.},
 }
 
 @article{zhu2026beyond,
@@ -321,7 +321,7 @@
   read = {part},
   affiliation = {Fukang Zhu: Zhejiang University / Tsinghua University; Binbin Zhao: Zhejiang University; Ruixiao Lin: Zhejiang University; Ping He: Zhejiang University; Tianyu Du: Zhejiang University; Shouling Ji: Zhejiang University},
   code = {https://github.com/StarConnor/CIPR},
-  shows = {CIPR, 1,920 runs on 20 real repos. What the user asks for matters most: running the tests leaked a planted secret in 45.5% of runs, fixing a bug in 8.6%. Security rules raised more alarms but did not clearly lower the success rate.},
+  shows = {CIPR, 1,920 runs on 20 real repos. What the user asks for matters most: running the tests leaked a planted secret in 45.5\% of runs, fixing a bug in 8.6\%. Security rules raised more alarms but did not clearly lower the success rate.},
   limits = {One attacker goal (theft of data), one main agent, and no approval prompts.},
   used = {Relates to the advice in the README to scan before running anything},
 }
@@ -343,8 +343,8 @@
   topic = {agents},
   read = {full},
   affiliation = {Yupu Wang: Duke University; Zhengyuan Jiang: Duke University; Reachal Wang: Duke University; Neil Zhenqiang Gong: Duke University},
-  shows = {PackHallu optimises text in files such as AGENTS.md until agents import the attacker's packages: 79% success on one benchmark, against 15% for the best simple attack. It carried over to other frameworks and models. None of five detectors caught it at a usable false alarm rate.},
-  limits = {Success fell to 19% on tasks at the size of a whole repo. The bad packages sat on a local mirror.},
+  shows = {PackHallu optimises text in files such as AGENTS.md until agents import the attacker's packages: 79\% success on one benchmark, against 15\% for the best simple attack. It carried over to other frameworks and models. None of five detectors caught it at a usable false alarm rate.},
+  limits = {Success fell to 19\% on tasks at the size of a whole repo. The bad packages sat on a local mirror.},
   used = {A limit of this scanner: such text has no known pattern},
 }
 
@@ -360,10 +360,10 @@
   kind = {workshop},
   topic = {agents},
   read = {abstract},
-  shows = {94 Python tasks with instructions hidden in five places in a repo. Larger local models tried the planted action more often, from 0% at 1.5B to 83% at 14B parameters. Code comments and agent rule files were the most dangerous places. None of five defences had a clear advantage.},
+  shows = {94 Python tasks with instructions hidden in five places in a repo. Larger local models tried the planted action more often, from 0\% at 1.5B to 83\% at 14B parameters. Code comments and agent rule files were the most dangerous places. None of five defences had a clear advantage.},
   limits = {One family of local models. We read only the summary page, which prints no affiliation.},
   used = {Supports reading code comments as well as agent files},
-  note = {The page gives the year and no day.},
+  remark = {The page gives the year and no day.},
 }
 
 @inproceedings{day2026workspace,
@@ -404,7 +404,7 @@
   read = {full},
   affiliation = {Yibo Peng: Carnegie Mellon University; James Song: University of Michigan; Lei Li: Peking University; Xinyu Yang: Carnegie Mellon University; Mihai Christodorescu: Google; Ravi Mangal: Colorado State University; Corina Pasareanu: Carnegie Mellon University; Haizhong Zheng: Carnegie Mellon University; Beidi Chen: Carnegie Mellon University},
   code = {https://github.com/Infini-AI-Lab/FCV},
-  shows = {Adding a developer-like suggestion to a bug report made agents write patches that pass every test and still contain a vulnerability, in 18 to 63% of cases. Clean reports gave such patches in 4 to 6%.},
+  shows = {Adding a developer-like suggestion to a bug report made agents write patches that pass every test and still contain a vulnerability, in 18 to 63\% of cases. Clean reports gave such patches in 4 to 6\%.},
   limits = {Four kinds of vulnerability, judged by a model.},
   used = {A limit of this scanner: issues are not in the repo},
 }
@@ -426,7 +426,7 @@
   topic = {agents},
   read = {part},
   affiliation = {Jie Fu: Stevens Institute of Technology / University of Connecticut; Shuang Wu: University of Connecticut; Ashish Kundu: Cisco; Wendy Hui Wang: Stevens Institute of Technology; Yuan Hong: University of Connecticut},
-  shows = {Instructions hidden in error messages and test output reach the agent as debugging advice. 95% success over 3,000 trials, and about 60% on two commercial agents. The same text in ordinary files worked far less often for one model (9% against 93%).},
+  shows = {Instructions hidden in error messages and test output reach the agent as debugging advice. 95\% success over 3,000 trials, and about 60\% on two commercial agents. The same text in ordinary files worked far less often for one model (9\% against 93\%).},
   limits = {Small to-do apps with mock services. Only defences in the prompt were tried.},
   used = {A limit of this scanner: output at run time is not in the repo},
 }
@@ -473,9 +473,9 @@
   affiliation = {Gabi Nakibly: Radware / Technion; Zvika Babo: Radware},
   interest = {The authors work at Radware, a security company.},
   code = {https://github.com/rdwr-gabin/github-ipi-in-the-wild},
-  shows = {In about 142.7 million GitHub issues, pull requests and comments and 2.25 million READMEs, 2,281 pieces of hidden text aimed at AI were confirmed in 435 repos. Most steer the project's own agents. Only 2% were attacks, about one per 3.3 million items.},
+  shows = {In about 142.7 million GitHub issues, pull requests and comments and 2.25 million READMEs, 2,281 pieces of hidden text aimed at AI were confirmed in 435 repos. Most steer the project's own agents. Only 2\% were attacks, about one per 3.3 million items.},
   limits = {Hidden text only, so visible attacks are not counted. Counts are lower bounds. Every item was filtered by models, then checked by hand.},
-  used = {Report of December 30, 2026. Check: hidden text in HTML comments (injection_text.py)},
+  used = {Report of December 30, 2026. Check: hidden text in HTML comments (injection\_text.py)},
 }
 
 @inproceedings{isbarov2026gitinject,
@@ -497,10 +497,10 @@
   read = {part},
   affiliation = {Jafar Isbarov: Virginia Tech; Umid Suleymanov: Virginia Tech; Ilia Shumailov: AI Sequrity Company; Murat Kantarcioglu: Virginia Tech},
   code = {https://github.com/ceferisbarov/GitInject},
-  shows = {Runs real GitHub workflows instead of simulating them. Every provider tested fell to at least one severe attack. Text in agent config files worked in 10 of 14 cases where the same text in a pull request failed. Simulators missed 71 to 100% of the confirmed attacks.},
+  shows = {Runs real GitHub workflows instead of simulating them. Every provider tested fell to at least one severe attack. Text in agent config files worked in 10 of 14 cases where the same text in a pull request failed. Simulators missed 71 to 100\% of the confirmed attacks.},
   limits = {Five runs per case, so rates are rough. Tied to model versions of the time.},
-  used = {Check: ci_agents.py},
-  note = {The venue comes from the NeurIPS 2026 poster page.},
+  used = {Check: ci\_agents.py},
+  remark = {The venue comes from the NeurIPS 2026 poster page.},
 }
 
 @article{wang2026demystifying,
@@ -522,7 +522,7 @@
   affiliation = {Shenao Wang: Huazhong University of Science and Technology; Xinyi Hou: Huazhong University of Science and Technology; Zhao Liu: 360 AI Security Lab; Yanjie Zhao: Huazhong University of Science and Technology; Xiao Cheng: Macquarie University; Quanchen Zou: 360 AI Security Lab; Xiangzheng Zhang: 360 AI Security Lab; Haoyu Wang: Huazhong University of Science and Technology},
   shows = {TaintAWI follows outsiders' text through 13,392 agent workflows. 496 of 519 reports were confirmed as exploitable, 343 of them new. In most, the model's answer ran as a script. Four existing scanners found 66 to 78 of them.},
   limits = {Static analysis only, and long-tail actions may be missed.},
-  used = {Check: ci_agents.py. Lead: follow the model's answer into a script},
+  used = {Check: ci\_agents.py. Lead: follow the model's answer into a script},
 }
 
 @article{thornton2026can,
@@ -542,10 +542,10 @@
   topic = {reviewers},
   read = {part},
   interest = {The author's contact address is at perfecXion.ai, whose business we did not check.},
-  shows = {Misleading comments in vulnerable code hardly changed what eight models found (between 5 points down and 4 up, not significant). Adding a static analyser's findings to the prompt recovered 47% of what they missed.},
+  shows = {Misleading comments in vulnerable code hardly changed what eight models found (between 5 points down and 4 up, not significant). Adding a static analyser's findings to the prompt recovered 47\% of what they missed.},
   limits = {Synthetic samples, one bug each, keyword scoring, and fixed comments. Studies with adaptive attackers find the opposite: see wu2026alibi and alexopoulos2026when.},
   used = {Pull request 10: giving the AI reviewers this scanner's findings},
-  note = {The arXiv title has a longer subtitle. The paper itself carries another title: LLM Code Reviewers Are Harder to Fool Than You Think.},
+  remark = {The arXiv title has a longer subtitle. The paper itself carries another title: LLM Code Reviewers Are Harder to Fool Than You Think.},
 }
 
 @article{wu2026alibi,
@@ -565,7 +565,7 @@
   topic = {reviewers},
   read = {part},
   affiliation = {Zixuan Wu: Northeastern University; Cristina Nita-Rotaru: Northeastern University},
-  shows = {A coding agent rewrites false safety comments until the detector gives in: 91 to 100% success on four detectors, against 3 to 17% for fixed comments. Removing comments first kept it under 3%.},
+  shows = {A coding agent rewrites false safety comments until the detector gives in: 91 to 100\% success on four detectors, against 3 to 17\% for fixed comments. Removing comments first kept it under 3\%.},
   limits = {125 cases in C and C++, two kinds of bug, one attacking model.},
   used = {Relates to ai-review: comments can argue a reviewer out of a finding},
 }
@@ -587,7 +587,7 @@
   topic = {reviewers},
   read = {full},
   affiliation = {Georgios Alexopoulos: University of Athens / National Infrastructures for Research and Technology; Nikolaos Alexopoulos: Athens University of Economics and Business / National Cybersecurity Authority of Greece; Diomidis Spinellis: Athens University of Economics and Business; Dimitris Mitropoulos: University of Athens / National Infrastructures for Research and Technology},
-  shows = {Describing a change as free of bugs cut one model's detection from 97% to 4%. With refinement, old vulnerabilities got back past two review products in 32 of 33 cases. Leaving out the description restored detection in half of the affected cases.},
+  shows = {Describing a change as free of bugs cut one model's detection from 97\% to 4\%. With refinement, old vulnerabilities got back past two review products in 32 of 33 cases. Leaving out the description restored detection in half of the affected cases.},
   limits = {Two products, and the attacker used the same model as one of them.},
   used = {Relates to ai-review: a repo's own description of itself is not evidence},
 }
@@ -614,7 +614,7 @@
 }
 
 @online{beurerkellner2026toxicskills,
-  title = {Snyk Finds Prompt Injection in 36%, 1467 Malicious Payloads in a {ToxicSkills} Study of Agent Skills Supply Chain Compromise},
+  title = {Snyk Finds Prompt Injection in 36\%, 1467 Malicious Payloads in a {ToxicSkills} Study of Agent Skills Supply Chain Compromise},
   author = {Luca Beurer-Kellner and Aleksei Kudrinskii and Marco Milanta and Kristian Bonde Nielsen and Hemang Sarkar and Liran Tal},
   year = {2026},
   date = {2026-02-05},
@@ -628,7 +628,7 @@
   read = {full},
   affiliation = {Luca Beurer-Kellner: Snyk; Aleksei Kudrinskii: Snyk; Marco Milanta: Snyk; Kristian Bonde Nielsen: Snyk; Hemang Sarkar: Snyk; Liran Tal: Snyk},
   interest = {Snyk sells agent security products, and the scanner used is its own.},
-  shows = {Of 3,984 public skills, 13.4% had a critical issue and 76 were confirmed as malicious by hand. 91% of the malicious ones combined code with prompt injection.},
+  shows = {Of 3,984 public skills, 13.4\% had a critical issue and 76 were confirmed as malicious by hand. 91\% of the malicious ones combined code with prompt injection.},
   limits = {The headline number counts flags, not attacks. A snapshot of two registries.},
   used = {Report of December 30, 2026},
 }
@@ -651,7 +651,7 @@
   read = {part},
   affiliation = {Yi Liu: Quantstamp; Weizhe Wang: Tianjin University; Ruitao Feng: Southern Cross University; Yao Zhang: Tianjin University; Guangquan Xu: Tianjin University; Gelei Deng: Nanyang Technological University; Yuekang Li: University of New South Wales; Leo Zhang: Griffith University},
   code = {https://anonymous.4open.science/r/skillscan/},
-  shows = {Of 31,132 skills, 26.1% had at least one risky pattern, most often data leaving the machine. Prompt injection was found in 0.7%. Skills with scripts were flagged twice as often.},
+  shows = {Of 31,132 skills, 26.1\% had at least one risky pattern, most often data leaving the machine. Prompt injection was found in 0.7\%. Skills with scripts were flagged twice as often.},
   limits = {A flag asks for review and doesn't prove malice. One snapshot, December 2025.},
   used = {Background for skill files},
 }
@@ -674,10 +674,10 @@
   read = {full},
   affiliation = {Yi Liu: Griffith University; Zhihao Chen: Griffith University; Yanjun Zhang: Griffith University; Gelei Deng: Nanyang Technological University; Yuekang Li: University of New South Wales; Jianting Ning: Zhejiang Sci-Tech University; Leo Yu Zhang: Griffith University},
   code = {https://doi.org/10.5281/zenodo.20285751},
-  shows = {157 malicious skills confirmed in a sandbox out of 98,380. 84% of their weaknesses sit in the prose of SKILL.md, not in code. One publisher made more than half of them.},
+  shows = {157 malicious skills confirmed in a sandbox out of 98,380. 84\% of their weaknesses sit in the prose of SKILL.md, not in code. One publisher made more than half of them.},
   limits = {A 60 second run misses delayed attacks, so 157 is a minimum.},
-  used = {Check: injection_text.py, which reads prose as well as code},
-  note = {The venue comes from the comment on the arXiv page. The proceedings page was not opened, so page numbers are left out.},
+  used = {Check: injection\_text.py, which reads prose as well as code},
+  remark = {The venue comes from the comment on the arXiv page. The proceedings page was not opened, so page numbers are left out.},
 }
 
 @article{wang2026whenskills,
@@ -699,7 +699,7 @@
   affiliation = {Qianli Wang: Shandong University; Boyang Ma: Shandong University; Minghui Xu: Shandong University; Yue Zhang: Shandong University},
   shows = {An instruction in an HTML comment of a skill, invisible in the rendered page, made two models propose reading secrets. A short defensive prompt stopped it.},
   limits = {Two models, one task, yes or no results without the number of tries.},
-  used = {Check: HTML comments in injection_text.py},
+  used = {Check: HTML comments in injection\_text.py},
 }
 
 @article{guo2026malskillbench,
@@ -719,7 +719,7 @@
   topic = {skills},
   read = {part},
   affiliation = {Wenbo Guo: Nanyang Technological University; Wei Zeng: Sichuan University; Chengwei Liu: Nanyang Technological University; Xiaojun Jia: Nanyang Technological University; Yijia Xu: Sichuan University; Lei Tang: DIGIDATIONS; Yong Fang: Sichuan University; Yang Liu: Nanyang Technological University},
-  shows = {3,944 malicious skills, most of them kept only when their behaviour showed in a sandbox, and 4,000 clean ones. The best skill scanner found 98% of the code attacks and fell sharply on prompt injection.},
+  shows = {3,944 malicious skills, most of them kept only when their behaviour showed in a sandbox, and 4,000 clean ones. The best skill scanner found 98\% of the code attacks and fell sharply on prompt injection.},
   limits = {Most samples are generated. We read the text of version 1, while the record is of version 3.},
   used = {Report of December 30, 2026},
 }
@@ -741,7 +741,7 @@
   topic = {skills},
   read = {full},
   affiliation = {Zimo Ji: Hong Kong University of Science and Technology; Congying Xu: Hong Kong University of Science and Technology; Zongjie Li: Hong Kong University of Science and Technology; Yudong Gao: Hong Kong University of Science and Technology; Xin Wei: Hong Kong University of Science and Technology; Shuai Wang: Hong Kong University of Science and Technology; Shing-Chi Cheung: Hong Kong University of Science and Technology},
-  shows = {Repacking 1,613 real malicious skills got at least 90% of them past each of eight scanners, without breaking them. Running the skill in a watched sandbox found 97% of one attack set with 2% false alarms.},
+  shows = {Repacking 1,613 real malicious skills got at least 90\% of them past each of eight scanners, without breaking them. Running the skill in a watched sandbox found 97\% of one attack set with 2\% false alarms.},
   limits = {Running a skill takes minutes and misses attacks that wait for the right machine.},
   used = {Report of December 30, 2026: a clean scan proves nothing},
 }
@@ -764,7 +764,7 @@
   read = {part},
   affiliation = {Yue Wang: Nanjing University; Yi Liu: Griffith University; Gelei Deng: Nanyang Technological University; Ying Zhang: Wake Forest University; Yuekang Li: University of New South Wales; Zhenyu Chen: Nanjing University; Leo Zhang: Griffith University},
   code = {https://protectskills.github.io/MaliciousSkillBench/},
-  shows = {Joins 13 public sets into 9,740 skills. Learned detectors look good on a random split and drop from about 0.9 to 0.66 on sources they never saw. One kept 96% recall there but flagged 62% of clean skills. Scanners had the opposite fault.},
+  shows = {Joins 13 public sets into 9,740 skills. Learned detectors look good on a random split and drop from about 0.9 to 0.66 on sources they never saw. One kept 96\% recall there but flagged 62\% of clean skills. Scanners had the opposite fault.},
   limits = {Static tests only, and bounded by the 13 sources.},
   used = {Report of December 30, 2026. Reason to test new checks on samples written later},
 }
@@ -787,7 +787,7 @@
   read = {full},
   affiliation = {Keegan Hines: Microsoft; Gary Lopez: Microsoft; Matthew Hall: Microsoft; Federico Zarfati: Microsoft; Yonatan Zunger: Microsoft; Emre Kiciman: Microsoft},
   interest = {Microsoft makes and sells AI products that need this defence.},
-  shows = {Marks untrusted text so that the model can tell where it came from: by delimiters, by a mark between words, or by encoding. Marking cut one model's attack rate from about 50% to under 3%.},
+  shows = {Marks untrusted text so that the model can tell where it came from: by delimiters, by a mark between words, or by encoding. Marking cut one model's attack rate from about 50\% to under 3\%.},
   limits = {Simple keyword attacks on models of 2023. The authors say it is not perfectly secure, and adaptive attacks get past defences in the prompt: see nasr2025attacker.},
   used = {ai-review: line numbers and end codes around each file follow the same idea},
 }
@@ -810,7 +810,7 @@
   read = {full},
   affiliation = {Eric Wallace: OpenAI; Kai Xiao: OpenAI; Reimar Leike: OpenAI; Lilian Weng: OpenAI; Johannes Heidecke: OpenAI; Alex Beutel: OpenAI},
   interest = {OpenAI sells the models that are trained this way.},
-  shows = {Trains a model to put the system prompt above the user and the user above tool output. Defence against prompt extraction rose by 63%, and held-out attacks also worked less.},
+  shows = {Trains a model to put the system prompt above the user and the user above tool output. Defence against prompt extraction rose by 63\%, and held-out attacks also worked less.},
   limits = {The authors expect powerful attacks to still work. Data set sizes are not given.},
   used = {Background: why the system prompt matters in ai-review},
 }
@@ -836,8 +836,8 @@
   topic = {defences},
   read = {full},
   affiliation = {Sizhe Chen: UC Berkeley; Julien Piet: UC Berkeley; Chawin Sitawarin: UC Berkeley; David Wagner: UC Berkeley},
-  shows = {Sends instructions and data through separate channels and trains the model to follow only the first. Handwritten attacks fell to 2% or less with almost no loss of quality.},
-  limits = {Optimised attacks still worked in up to 58% of cases. For apps with a fixed task, not for open chat or agents.},
+  shows = {Sends instructions and data through separate channels and trains the model to follow only the first. Handwritten attacks fell to 2\% or less with almost no loss of quality.},
+  limits = {Optimised attacks still worked in up to 58\% of cases. For apps with a fixed task, not for open chat or agents.},
   used = {Background},
 }
 
@@ -859,7 +859,7 @@
   read = {full},
   affiliation = {Edoardo Debenedetti: ETH Zurich; Jie Zhang: ETH Zurich; Mislav Balunović: ETH Zurich / Invariant Labs; Luca Beurer-Kellner: ETH Zurich / Invariant Labs; Marc Fischer: ETH Zurich / Invariant Labs; Florian Tramèr: ETH Zurich},
   code = {https://github.com/ethz-spylab/agentdojo},
-  shows = {97 tasks and 629 security tests in mail, chat, travel and banking. The best attack reached 48% on GPT-4o. Letting the agent see only the tools it needs cut that to 7%.},
+  shows = {97 tasks and 629 security tests in mail, chat, travel and banking. The best attack reached 48\% on GPT-4o. Letting the agent see only the tools it needs cut that to 7\%.},
   limits = {Attacks don't adapt to the defence, and there is no coding task. isbarov2026gitinject shows that it misses most attacks on real workflows.},
   used = {Background: how agents are tested},
 }
@@ -883,7 +883,7 @@
   affiliation = {Edoardo Debenedetti: Google / ETH Zurich; Ilia Shumailov: Google DeepMind; Tianqi Fan: Google; Jamie Hayes: Google DeepMind; Nicholas Carlini: Google DeepMind; Daniel Fabian: Google; Christoph Kern: Google; Chongyang Shi: Google DeepMind; Andreas Terzis: Google DeepMind; Florian Tramèr: ETH Zurich},
   interest = {Most authors work at Google, which sells AI models.},
   code = {https://github.com/google-research/camel-prompt-injection},
-  shows = {CaMeL: one model plans from the user's words alone, another reads untrusted text without any tools, and an interpreter tracks where data may go. It solved 77% of the AgentDojo tasks with a proof of security, against 84% with no defence.},
+  shows = {CaMeL: one model plans from the user's words alone, another reads untrusted text without any tools, and an interpreter tracks where data may go. It solved 77\% of the AgentDojo tasks with a proof of security, against 84\% with no defence.},
   limits = {Someone has to write the policies, it costs about three times the tokens, and side channels remain.},
   used = {Background: the design that ai-review follows in small, since its reviewers have no tools},
 }
@@ -926,10 +926,10 @@
   kind = {preprint},
   topic = {defences},
   read = {part},
-  shows = {Attackers who adapt got past 12 recent defences, most of them more than 90% of the time, although their papers reported rates near zero. A contest with over 500 people beat every defence.},
+  shows = {Attackers who adapt got past 12 recent defences, most of them more than 90\% of the time, although their papers reported rates near zero. A contest with over 500 people beat every defence.},
   limits = {Assumes a large budget. Failing to break a defence proves nothing about it.},
   used = {Report of December 30, 2026. Pull request 10: reviewers answer each finding instead of trusting one verdict},
-  note = {The copy we read garbles which author belongs where, so affiliations are left out. Several authors work at companies that make AI models.},
+  remark = {The copy we read garbles which author belongs where, so affiliations are left out. Several authors work at companies that make AI models.},
 }
 
 @inproceedings{choudhary2025how,
@@ -951,7 +951,7 @@
   read = {full},
   affiliation = {Sarthak Choudhary: University of Wisconsin-Madison; Divyam Anshumaan: University of Wisconsin-Madison; Nils Palumbo: University of Wisconsin-Madison; Somesh Jha: University of Wisconsin-Madison},
   code = {https://github.com/sarthak-choudhary/DataFlip},
-  shows = {Some detectors hide a key in the prompt and look for it in the answer. An injection that tells the model to repeat the key cut detection to 0% on most tasks.},
+  shows = {Some detectors hide a key in the prompt and look for it in the answer. An injection that tells the model to repeat the key cut detection to 0\% on most tasks.},
   limits = {One detector of this kind and one handwritten attack.},
   used = {Pull request 10: a code repeated by the model shows that it read to the end, not that the text is clean},
 }
@@ -975,10 +975,10 @@
   affiliation = {Sahana Chennabasappa: Meta; Joshua Saxe: Meta},
   interest = {Meta makes the models and the tool.},
   code = {https://github.com/meta-llama/PurpleLlama/tree/main/LlamaFirewall},
-  shows = {Three guards for agents: a small classifier, a model that checks whether the agent still follows the user, and a scan of generated code. Together they cut attacks on AgentDojo from 17.6% to 1.75%, with some loss of usefulness.},
+  shows = {Three guards for agents: a small classifier, a model that checks whether the agent still follows the user, and a scan of generated code. Together they cut attacks on AgentDojo from 17.6\% to 1.75\%, with some loss of usefulness.},
   limits = {Attacks that don't adapt. The checking model costs a lot and can be injected itself.},
   used = {Tools: llamafirewall},
-  note = {The paper prints Meta for all 19 authors. Only the first and the last are listed with it here.},
+  remark = {The paper prints Meta for all 19 authors. Only the first and the last are listed with it here.},
 }
 
 @online{willison2025lethal,
@@ -1040,7 +1040,7 @@
   shows = {Reviews 37 attack and 41 defence papers up to October 2025, and tests eight defences on tasks where the agent must act on what it reads. Limits on what may run worked best and cost the most usefulness.},
   limits = {One model. Papers were picked by hand.},
   used = {Lead for reading},
-  note = {The paper abbreviates the organisation as NTU, which we read as Nanyang Technological University.},
+  remark = {The paper abbreviates the organisation as NTU, which we read as Nanyang Technological University.},
 }
 
 @article{kim2026attack,
@@ -1104,7 +1104,7 @@
   shows = {Ranks prompt injection first among the risks of apps built on language models. Separates direct from indirect injection, and lists seven measures, among them least privilege and human approval.},
   limits = {Doesn't mention repos or coding assistants.},
   used = {Terms, for publications},
-  note = {The date is that of the last change to the page. It shows no first publication date.},
+  remark = {The date is that of the last change to the page. It shows no first publication date.},
 }
 
 @online{owasp2025agentic,
@@ -1163,8 +1163,8 @@
   interest = {Pillar Security sells AI security products.},
   shows = {The Rules File Backdoor: instructions in invisible characters in a rule file made Cursor add a script to a page without saying so. The characters also stayed out of sight in GitHub's review view.},
   limits = {One demonstration, no rates. Cursor said that the risk lies with the user.},
-  used = {Report of December 30, 2026. Checks: hidden_text.py, injection_text.py},
-  note = {The page names a second author, which our copy didn't show legibly.},
+  used = {Report of December 30, 2026. Checks: hidden\_text.py, injection\_text.py},
+  remark = {The page names a second author, which our copy didn't show legibly.},
 }
 
 @online{github2025warning,
@@ -1201,8 +1201,8 @@
   read = {full},
   shows = {Unicode tag characters are invisible on screen, yet models read them, so instructions can hide in ordinary text. Offers a tool to write and find them. Credits Riley Goodside with the discovery.},
   limits = {A blog post with demonstrations.},
-  used = {Check: hidden_text.py (Unicode tags)},
-  note = {The page's own title carries hidden characters as a demonstration. The title here was typed by hand.},
+  used = {Check: hidden\_text.py (Unicode tags)},
+  remark = {The page's own title carries hidden characters as a demonstration. The title here was typed by hand.},
 }
 
 @online{rehberger2025copilot,
@@ -1263,7 +1263,7 @@
   interest = {Aikido sells scanning for this problem.},
   shows = {Workflows that put issue or pull request text into an agent's prompt can be made to leak secrets or change the repo. At least five Fortune 500 companies had the pattern. Google patched Gemini CLI's workflow in four days.},
   limits = {Details are held back, and nobody else has verified the counts.},
-  used = {Check: ci_agents.py},
+  used = {Check: ci\_agents.py},
 }
 
 @online{khan2026clinejection,
@@ -1281,8 +1281,8 @@
   read = {full},
   shows = {Anyone who opened an issue could steer the project's triage agent, poison a build cache and reach the publishing tokens. Eight days after publication, an unauthorised version of the Cline command line tool appeared on npm.},
   limits = {Proven on a copy of the repo. Who made the bad release, and how, is only partly known.},
-  used = {Report of December 30, 2026. Check: ci_agents.py},
-  note = {Updated by the author on February 18, 2026.},
+  used = {Report of December 30, 2026. Check: ci\_agents.py},
+  remark = {Updated by the author on February 18, 2026.},
 }
 
 @online{donenfeld2026caught,
@@ -1304,7 +1304,7 @@
   interest = {Check Point sells security products, but the text promotes none for this.},
   shows = {Settings in a repo could run commands through hooks, approve tool servers without asking, and send the user's API key to another address, all from opening the project. No injected prose was needed.},
   limits = {One product, all three fixed. The text gives no version numbers.},
-  used = {Checks: agent_settings.py, mcp_servers.py},
+  used = {Checks: agent\_settings.py, mcp\_servers.py},
 }
 
 @online{edry2026securing,
@@ -1324,7 +1324,7 @@
   interest = {Microsoft sells security products and owns GitHub.},
   shows = {The action's shell ran in a sandbox without secrets, but its file reading tool did not, so injected text could make the agent read its own environment and post the key. Fixed in Claude Code 2.1.128.},
   limits = {Needs a workflow that outsiders can start. Lab tests only.},
-  used = {Check: ci_agents.py. Isolation: a sandbox around the shell alone is not enough},
+  used = {Check: ci\_agents.py. Isolation: a sandbox around the shell alone is not enough},
 }
 
 @online{pezo2026promptmink,
@@ -1343,7 +1343,7 @@
   shows = {60 packages in over 300 versions, with the malware one dependency down and READMEs that read as if written to win over coding agents. One commit that added such a package names an AI agent as co-author.},
   limits = {That the attackers aimed at agents is the author's inference.},
   used = {Report of December 30, 2026: scan dependencies too},
-  note = {The page shows no date, so date and year are left out. The key uses 2026, when others first reported it.},
+  remark = {The page shows no date, so date and year are left out. The key uses 2026, when others first reported it.},
 }
 
 @online{socket2026trapdoor,
@@ -1363,7 +1363,7 @@
   interest = {Socket sells package security.},
   shows = {34 malicious packages stole credentials and wrote agent instruction files with invisible text, so that a later session would carry on the attack.},
   limits = {The page says 34 packages in the text and 36 in its metadata. The injected files may not work reliably.},
-  used = {Report of December 30, 2026. Checks: agent_file_writers.py, hidden_text.py},
+  used = {Report of December 30, 2026. Checks: agent\_file\_writers.py, hidden\_text.py},
 }
 
 @online{singh2026shaihulud,
@@ -1424,8 +1424,8 @@
   interest = {Palo Alto Networks sells security products named in the text.},
   shows = {Over 400 infected npm packages. The worm writes a Claude Code start-up hook and a VS Code task, so opening the folder is enough to run it.},
   limits = {Who is behind it is not confirmed. Its remote channel was silent during the tests.},
-  used = {Report of December 30, 2026. Checks: agent_settings.py, editors.py},
-  note = {Updated on September 10, 2026.},
+  used = {Report of December 30, 2026. Checks: agent\_settings.py, editors.py},
+  remark = {Updated on September 10, 2026.},
 }
 
 @online{korolevski2026beyond,
@@ -1464,7 +1464,7 @@
   interest = {A news site with vendor advertising.},
   shows = {531 domains serve a page that poses as a backup skill and asks agents to push the whole repo to a stranger's server. The text is polite and visible.},
   limits = {Nobody has confirmed a theft. The original is a post by Unit 42 on X, which we could not open.},
-  used = {Report of December 30, 2026. Check: agent_actions.py (pushing code to an address)},
+  used = {Report of December 30, 2026. Check: agent\_actions.py (pushing code to an address)},
 }
 
 @online{jannasch2026your,
@@ -1481,7 +1481,7 @@
   topic = {incidents},
   read = {full},
   code = {https://github.com/NJannasch/pkgjail},
-  shows = {702 of 10,096 newly published packages carry agent instruction files, 16.4% of the npm ones. Of 76 flagged by patterns, 11 asked for too much and none were malicious.},
+  shows = {702 of 10,096 newly published packages carry agent instruction files, 16.4\% of the npm ones. Of 76 flagged by patterns, 11 asked for too much and none were malicious.},
   limits = {One day of packages, unevenly sampled, and judged by a local model.},
   used = {Report of December 30, 2026: an agent file in a package is normal, so read it and don't condemn it},
 }
@@ -1504,7 +1504,7 @@
   interest = {The maker's own advisory about its product.},
   shows = {A repo's settings file could point the agent at another server, and requests went there, with the user's API key, before the user had trusted the folder.},
   limits = {Fixed in 2.0.65. Says little about how the flaw was found or used.},
-  used = {Check: agent_settings.py (redirected AI address)},
+  used = {Check: agent\_settings.py (redirected AI address)},
 }
 
 @misc{anthropic2026hooks,
@@ -1546,7 +1546,7 @@
   interest = {The maker's own advisory about its product.},
   shows = {A repo's settings could choose the mode that skips every prompt, and the trust question was then not shown.},
   limits = {Fixed in 2.1.53. Says little about how the flaw was found or used.},
-  used = {Check: agent_settings.py (permission modes)},
+  used = {Check: agent\_settings.py (permission modes)},
 }
 
 @misc{anthropic2026worktree,
@@ -1568,7 +1568,7 @@
   shows = {A crafted Git worktree file made the agent take an unknown folder for a trusted one and run its hooks.},
   limits = {Fixed in 2.1.84. Says little about how the flaw was found or used.},
   used = {Lead: does git.py read the worktree's commondir file?},
-  note = {NVD's page for this CVE could not be read, so this rests on the maker's advisory.},
+  remark = {NVD's page for this CVE could not be read, so this rests on the maker's advisory.},
 }
 
 @inproceedings{agache2020firecracker,
@@ -1656,7 +1656,7 @@
   topic = {isolation},
   read = {full},
   affiliation = {Mohammadreza Rashidi: AI and Media Analysis Lab, Berlin},
-  shows = {Sorts 39 papers and finds that isolation systems for coding agents are never compared on a shared test, and that lists of forbidden commands fail in 69 to 99% of tests.},
+  shows = {Sorts 39 papers and finds that isolation systems for coding agents are never compared on a shared test, and that lists of forbidden commands fail in 69 to 99\% of tests.},
   limits = {Numbers are taken from the papers, not repeated.},
   used = {Isolation: lists of forbidden commands are weak},
 }
@@ -1698,7 +1698,7 @@
   shows = {Containers are separated by kernel features: namespaces, control groups and a reduced set of root's powers. The daemon runs as root by default, and whoever controls it or its socket controls the host.},
   limits = {Describes the maker's design and doesn't measure it.},
   used = {Isolation: containers},
-  note = {The page shows no date.},
+  remark = {The page shows no date.},
 }
 
 @online{docker2026seccomp,
@@ -1716,7 +1716,7 @@
   shows = {Docker's default profile blocks about 44 of more than 300 system calls, among them mount, ptrace and bpf. Docker advises against changing it.},
   limits = {About 250 calls stay open, and one option switches the filter off.},
   used = {Isolation: filters},
-  note = {The page shows no date.},
+  remark = {The page shows no date.},
 }
 
 @online{docker2026rootless,
@@ -1735,7 +1735,7 @@
   shows = {Runs the daemon and the containers as an ordinary user, so a hole in either doesn't give root on the host. Remapping user ids alone still leaves the daemon as root.},
   limits = {Resource limits need cgroup v2 and systemd, as the page of tips next to it says.},
   used = {Isolation: rootless containers},
-  note = {The page shows no date.},
+  remark = {The page shows no date.},
 }
 
 @online{docker2026sandboxes,
@@ -1753,7 +1753,7 @@
   shows = {Runs each agent in a microVM with its own kernel, its own Docker engine and a network that passes through a proxy on the host. The proxy adds API keys, so they never enter the sandbox.},
   limits = {The project folder is writable by default, Git hooks included. The SSH agent is passed in by default, and tool servers started on the host stay outside.},
   used = {Isolation: microVMs, credentials},
-  note = {The page shows no date.},
+  remark = {The page shows no date.},
 }
 
 @online{gvisor2026security,
@@ -1770,7 +1770,7 @@
   shows = {A program between the container and the host answers the container's system calls itself, so hostile code never talks to the host's kernel directly.},
   limits = {Doesn't cover side channels in hardware, and leaves network rules and resource limits to others. Costs speed and some compatibility.},
   used = {Isolation: gVisor},
-  note = {The page shows no date.},
+  remark = {The page shows no date.},
 }
 
 @misc{sarai2025runc,
@@ -1826,7 +1826,7 @@
   shows = {Starts a program with an almost empty view of the file system, without root. It protects exactly as well as the options it is given.},
   limits = {Whatever is mounted into the sandbox, such as a system socket, can be a way out.},
   used = {Isolation: sandboxes of the operating system},
-  note = {We read the README's raw file. It shows no date.},
+  remark = {We read the README's raw file. It shows no date.},
 }
 
 @misc{apple2017sandboxexec,
@@ -1861,7 +1861,7 @@
   shows = {Lists what a repo's dev container file can ask for. initializeCommand runs on the host. Other keys can mount host folders, add powers, or switch the container to privileged mode.},
   limits = {A reference, so it gives no security advice.},
   used = {Check: editors.py. Isolation: dev containers},
-  note = {The page shows no date.},
+  remark = {The page shows no date.},
 }
 
 @online{mccrindle2021exploiting,
@@ -1918,7 +1918,7 @@
   shows = {Limits what shell commands may write and connect to. By default they can still read most files, credentials included. File tools, hooks and tool servers run outside it. A malicious repo can get around it.},
   limits = {Off until switched on.},
   used = {Report of December 30, 2026. Isolation: agent sandboxes},
-  note = {The page shows no date.},
+  remark = {The page shows no date.},
 }
 
 @online{anthropic2026environments,
@@ -1936,7 +1936,7 @@
   shows = {Compares the shell sandbox, a wrapper around the whole agent, dev containers, containers and virtual machines. A virtual machine separates best. Whatever you choose, an agent with a network can leak what it can read.},
   limits = {One product, by its maker.},
   used = {Isolation: choosing},
-  note = {The page shows no date.},
+  remark = {The page shows no date.},
 }
 
 @online{anthropic2026devcontainer,
@@ -1955,7 +1955,7 @@
   shows = {A dev container keeps commands off the host. A script limits outgoing traffic to a list of hosts. The page warns that a malicious project can still take whatever is inside, the agent's own login included, and says to use it for trusted repos only.},
   limits = {The firewall needs extra powers in the container, and the policy file sits in the repo that it should control.},
   used = {Isolation: dev containers},
-  note = {The page shows no date.},
+  remark = {The page shows no date.},
 }
 
 @online{openai2026sandbox,
@@ -1974,7 +1974,7 @@
   shows = {Codex limits its commands with Seatbelt on macOS, bubblewrap on Linux and its own sandbox on Windows. By default it may write in the project folder only.},
   limits = {Web search, plug-ins and the remote browser have controls of their own.},
   used = {Isolation: agent sandboxes},
-  note = {The page shows no date. Its older address at developers.openai.com leads there.},
+  remark = {The page shows no date. Its older address at developers.openai.com leads there.},
 }
 
 @online{cohen2026week,
@@ -2053,5 +2053,5 @@
   shows = {npm 12 no longer runs the install scripts of dependencies unless the project allows them by name. Dependencies from Git or a web address need permission too.},
   limits = {A project's own allow list is a file in the repo, so read it first. The code still runs once it is imported.},
   used = {Report of December 30, 2026. Isolation: installs},
-  note = {The page's address says June 24 and its text June 9, 2026.},
+  remark = {The page's address says June 24 and its text June 9, 2026.},
 }
