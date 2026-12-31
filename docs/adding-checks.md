@@ -103,7 +103,7 @@ Both give the same report. `scan` raises `shallnotparse.ScanError` where the com
 | `scanners` | The other tools that were asked for: `name`, `looks_for`, `status` (`complete`, `incomplete` or `not run`) and `detail`. Empty without `--secrets` or `--malware` |
 | `secrets` | Findings of `--secrets`, which are not part of the grade. `evidence` is the name of the rule, never the secret |
 
-Each finding has these keys. Treat them as fixed, since other tools read them.
+Each finding has these keys. Other tools read them, so don't rename or remove one. New keys may be added, so a program that reads a finding should ignore keys that it doesn't know.
 
 | Key | Value |
 |---|---|
