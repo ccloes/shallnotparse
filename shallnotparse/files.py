@@ -109,21 +109,23 @@ class GitFolder(Item):
     def names(self, folder):
         """Sorted names in a subfolder; empty if it is missing or a symlink."""
         full = os.path.join(self.full, folder)
-        if not os.path.isdir(full) or os.path.islink(full):
+        if os.path.islink(full):
             return []
         try:
             return sorted(os.listdir(full))
-        except OSError:
+        except (FileNotFoundError, NotADirectoryError):
+            return []
+        except OSError:  # also a path that is too long, which isdir() would call missing
             self.scanner.skip(self.path + "/" + folder, "unreadable directory")
             return []
 
     def read(self, name):
         """Text of a file; empty if it is missing. What can't be read is reported."""
         full, rel = os.path.join(self.full, name), self.path + "/" + name
-        if not os.path.lexists(full):
-            return ""
         try:
             data = self.scanner.read(full, rel)
+        except (FileNotFoundError, NotADirectoryError):
+            return ""
         except OSError:
             self.scanner.skip(rel, "unreadable")
             return ""

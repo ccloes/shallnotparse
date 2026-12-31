@@ -34,7 +34,9 @@ class Scanner:
         def on_error(err):
             self.skip(os.path.relpath(err.filename or self.root, self.root), "unreadable directory")
 
-        for base, dirs, files in os.walk(self.root, followlinks=False, onerror=on_error):
+        folders = [self.root]
+        while folders:  # one folder at a time: before Python 3.12, os.walk crashes on about 1,000 levels
+            base, dirs, files = next(os.walk(folders.pop(), onerror=on_error), ("", [], []))
             keep = []
             for name in sorted(dirs):
                 full = os.path.join(base, name)
@@ -46,8 +48,8 @@ class Scanner:
                 elif name in DEP_DIRS and not self.include_deps:
                     self.skip(rel + "/", "dependency directory (use --include-deps)")
                 else:
-                    keep.append(name)
-            dirs[:] = keep
+                    keep.append(full)
+            folders += reversed(keep)  # the last one is next
             for name in sorted(files):
                 full = os.path.join(base, name)
                 rel = os.path.relpath(full, self.root)

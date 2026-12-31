@@ -25,6 +25,7 @@ sys.dont_write_bytecode = True
 from aireview import SetupError, cli, config, prompt, providers, report, runner, transport  # noqa: E402
 from aireview.collect import collect  # noqa: E402
 from aireview.combine import combine, ranking  # noqa: E402
+from test_scan import DEEP, TOO_LONG, write_deep  # noqa: E402
 
 FAKE_KEY = "sk-ant-test-0000000000000000"
 MARKER = re.compile(r"^=== BEGIN (F\d+) path=(\".*?\") lines (\d+)-(\d+) ===$", re.M)
@@ -179,6 +180,18 @@ class Collecting(Case):
         self.assertEqual([p.path for p in repo.parts], ["AGENTS.md"])
         self.assertEqual({g["path"] for g in repo.gaps}, {"CLAUDE.md", "dir", "GEMINI.md", "gone"})
         self.assertEqual([s["path"] for s in repo.skipped], [".git", "fine.md"])
+
+    def test_very_deep_folders(self):
+        write_deep(self, DEEP, "AGENTS.md", "x\n")
+        repo = self.collect()
+        if os.path.exists(os.path.join(self.root, *DEEP)):
+            self.assertEqual(([p.path for p in repo.parts], repo.gaps), (["/".join([*DEEP, "AGENTS.md"])], []))
+        else:  # macOS can't open a path this long
+            self.assertEqual([g["reason"] for g in repo.gaps], ["unreadable folder"])
+
+    def test_a_path_too_long_to_open_is_a_gap(self):
+        write_deep(self, TOO_LONG, "AGENTS.md", "x\n")
+        self.assertEqual([g["reason"] for g in self.collect().gaps], ["unreadable folder"])
 
     def test_only_a_real_picture_is_skipped_without_a_gap(self):
         self.write("logo.png", b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR")

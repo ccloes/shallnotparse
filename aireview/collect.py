@@ -126,7 +126,9 @@ def list_files(repo, include_deps):
     def on_error(err):
         repo.gap(os.path.relpath(err.filename or repo.root, repo.root), "unreadable folder")
 
-    for base, dirs, files in os.walk(repo.root, followlinks=False, onerror=on_error):
+    folders = [repo.root]
+    while folders:  # one folder at a time: before Python 3.12, os.walk crashes on about 1,000 levels
+        base, dirs, files = next(os.walk(folders.pop(), onerror=on_error), ("", [], []))
         keep = []
         for name in sorted(dirs):
             full = os.path.join(base, name)
@@ -138,8 +140,8 @@ def list_files(repo, include_deps):
             elif name in DEP_DIRS and not include_deps:
                 repo.gap(rel + "/", "dependency folder (use --include-deps)")
             else:
-                keep.append(name)
-        dirs[:] = keep
+                keep.append(full)
+        folders += reversed(keep)  # the last one is next
         for name in files:
             full = os.path.join(base, name)
             rel = os.path.relpath(full, repo.root)
