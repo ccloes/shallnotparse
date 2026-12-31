@@ -4,7 +4,7 @@
 
 This is the only part of the scan that starts other programs. They are never taken from the
 scanned repo, start in an empty folder, and don't read the repo's own settings for them.
-A tool that is missing or fails is reported as such, never as "nothing found".
+A tool that is missing, fails or leaves a file unread is reported as such, never as "nothing found".
 """
 import json
 import os
@@ -18,9 +18,17 @@ from .util import as_dict, as_list, clean
 
 TIMEOUT = 1800  # seconds, per tool
 MAX_SIGNATURE_AGE = 14  # days
+MAX_DEPTH = 4096  # folders in folders. No system opens a path with more: Linux stops at 4096 bytes
 COMPLETE, INCOMPLETE, NOT_RUN = "complete", "incomplete", "not run"
 ANSI = re.compile(r"\x1b\[[0-9;]{0,20}[A-Za-z]")
 FOUND = re.compile(r"(.*): (\S+) FOUND")
+READ = re.compile(r"(.*): (?:OK|Empty file)")  # what ClamAV prints for the other files that it has read
+NOT_READ = re.compile(r" WRN ((?:skipping|could not|error reading) .*)")  # Betterleaks goes on, and calls the scan complete
+# Betterleaks and OSV-Scanner pass over these folders. They go by the whole path, so also when the repo itself is in one.
+BETTERLEAKS_SKIPS = re.compile(
+    r"/(?:node_modules|bower_components|(?:v?env|virtualenv)/lib(?:64)?|lib(?:64)?/python[23][.\d]*|python/[23][.\d]*/lib(?:64)?"
+    r"|vendor/(?:github\.com|golang\.org/x|google\.golang\.org|gopkg\.in|istio\.io|k8s\.io|sigs\.k8s\.io|bundle|ruby))/", re.I)
+OSV_SCANNER_SKIPS = re.compile("/node_modules/")
 EMBEDDED_MALICIOUS_CODE = "CWE-506"
 
 
@@ -31,12 +39,42 @@ class ToolError(Exception):
 def run_tools(scanner, secrets=False, malware=False):
     """Run the chosen tools. Returns (status of each tool, secrets found)."""
     statuses, leaks = [], []
+    if not (secrets or malware):
+        return statuses, leaks
+    scanner.files, closed = list_files(scanner.root)
     if secrets:
         statuses.append(run_tool("betterleaks", "secrets", betterleaks, scanner, leaks))
     if malware:
         statuses.append(run_tool("clamscan", "malware", clamscan, scanner, scanner.findings))
         statuses.append(run_tool("osv-scanner", "malicious dependencies", osv_scanner, scanner, scanner.findings))
+    for tool in statuses:
+        if closed and tool["status"] == COMPLETE:  # the tools can't open these either, and not all of them say so
+            tool.update(status=INCOMPLETE, detail="%d file(s) or folder(s) can't be opened" % len(closed))
+    listed = {item["path"] for item in scanner.unscanned}
+    for path in closed:
+        path = relative(path, scanner.root)
+        if clean(path, 300) not in listed:
+            scanner.skip(path, "can't be opened")
     return statuses, leaks
+
+
+def list_files(root):
+    """All regular files, also in dependency folders and .git, and the files and folders that can't be opened."""
+    files, closed, folders = set(), [], [root]
+    while folders:  # no recursion: a repo can have more levels than Python allows
+        folder = folders.pop()
+        try:
+            with os.scandir(folder) as entries:
+                for entry in entries:
+                    if entry.is_dir(follow_symlinks=False):
+                        folders.append(entry.path)
+                    elif entry.is_file(follow_symlinks=False):
+                        files.add(entry.path)
+                        if not os.access(entry.path, os.R_OK):
+                            closed.append(entry.path)
+        except OSError:
+            closed.append(folder)
+    return files, sorted(closed)
 
 
 def run_tool(name, looks_for, function, scanner, findings):
@@ -88,7 +126,8 @@ def start(command, cwd):
         raise ToolError("stopped after %d minutes" % (TIMEOUT // 60)) from None
     except OSError as err:
         raise ToolError("could not start: " + type(err).__name__) from None
-    return done.returncode, done.stdout.decode("utf-8", "replace"), done.stderr.decode("utf-8", "replace")
+    # Bytes that aren't UTF-8 come out as in Python's own file names, so that paths can be compared.
+    return done.returncode, done.stdout.decode("utf-8", "surrogateescape"), done.stderr.decode("utf-8", "surrogateescape")
 
 
 def reason(code, output):
@@ -125,18 +164,31 @@ def betterleaks(program, scanner, temp, found):
                                clean(leak["description"], 200), leak["rule_id"], leak["location"]["start_line"]))
     if code != 0 or as_dict(report.get("scan")).get("state") != "complete":
         return reason(code, errors)
+    if BETTERLEAKS_SKIPS.search(scanner.root + "/"):
+        return "it skips dependency folders, and the repo is in one: scan a copy somewhere else"
+    unread = NOT_READ.findall(ANSI.sub("", errors))
+    if unread:
+        return "%d file(s), folder(s) or archive(s) not read, such as: %s" % (len(unread), clean(unread[0], 200))
     return None
 
 
 def clamscan(program, scanner, temp, found):
     """Files that match a known malware signature, also inside archives."""
     code, output, errors = start([
-        program, "--recursive", "--infected", "--no-summary", "--stdout", "--allmatch=yes",
+        program, "--recursive", "--no-summary", "--stdout", "--allmatch=yes",
+        "--max-dir-recursion=%d" % MAX_DEPTH,
         "--follow-dir-symlinks=0", "--follow-file-symlinks=0",
         "--alert-exceeds-max=yes",  # otherwise a file that is too big counts as clean
         "--fail-if-cvd-older-than=%d" % MAX_SIGNATURE_AGE, scanner.root], temp)
-    hits, too_big = 0, set()
-    for match in filter(None, map(FOUND.fullmatch, output.split("\n"))):
+    hits, too_big, unread, messages = 0, set(), set(scanner.files), [errors]
+    for line in output.split("\n"):
+        match = FOUND.fullmatch(line) or READ.fullmatch(line)
+        if not match:
+            messages.append(line)
+            continue
+        unread.discard(match.group(1))
+        if match.re is READ:
+            continue
         path, signature = relative(match.group(1), scanner.root), match.group(2)
         hits += 1
         if signature.startswith("Heuristics.Limits.Exceeded"):
@@ -149,14 +201,20 @@ def clamscan(program, scanner, temp, found):
                                              "Looks like malware to ClamAV" if guess else "Known malware, says ClamAV", signature))
     for path in sorted(too_big):
         scanner.skip(path, "over a ClamAV limit, so not fully checked for malware")
-    if "No supported database" in output + errors:
+    messages = "\n".join(line for line in messages if not line.startswith(scanner.root + os.sep)).strip()  # not on one file
+    if "No supported database" in messages:
         raise ToolError("no signatures yet: run freshclam")
-    if "Virus database is older" in output + errors:
+    if "Virus database is older" in messages:
         raise ToolError("signatures are missing or over %d days old: run freshclam" % MAX_SIGNATURE_AGE)
+    # ClamAV can pass over a file without a word, so go by the files that it names, not by its exit code.
+    for path in sorted(unread):
+        scanner.skip(relative(path, scanner.root), "not read by ClamAV, so not checked for malware")
     if too_big:
         return "%d file(s) over a ClamAV limit" % len(too_big)
     if code not in (0, 1) or (code == 1 and not hits):
-        return reason(code, errors + output)
+        return reason(code, messages or "%d file(s) not read" % len(unread))
+    if unread:
+        return "%d file(s) not read" % len(unread)
     return None
 
 
@@ -181,8 +239,11 @@ def osv_scanner(program, scanner, temp, found):
                 found.append(file.flag("critical", "malicious-dependency", "Depends on a package known to be malicious",
                                        "%s %s (%s): %s" % (package["name"], package.get("version") or "any version",
                                                            package["ecosystem"], ", ".join(ids[:3]))))
-    if code not in (0, 1):
+    # After a lockfile that it can't read, it still ends with 1 if another one has a vulnerable package.
+    if code not in (0, 1) or re.search(r"^Error running ", errors + "\n" + output, re.M):
         return reason(code, errors + output)
+    if OSV_SCANNER_SKIPS.search(scanner.root + "/"):
+        return "it skips node_modules, and the repo is in one: scan a copy somewhere else"
     return None
 
 
