@@ -78,6 +78,8 @@ devcontainer up --workspace-folder .
 devcontainer exec --workspace-folder . bash
 ```
 
+If the first one stops at `additional privileges requested`, [update Docker](https://github.com/docker/compose/issues/14285).
+
 > **VS Code, Cursor and similar editors bring your sign-ins along.** When they open a container, they [forward your SSH agent, reuse your Git sign-in and copy your `.gitconfig`](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials) by themselves. This repo can't switch that off. Don't open the container that way when an agent or code that you don't trust runs in it.
 
 If you do open it in VS Code:

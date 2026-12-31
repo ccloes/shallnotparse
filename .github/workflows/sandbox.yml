@@ -32,6 +32,8 @@ jobs:
           SHALLNOTPARSE_SANDBOX: "1"
         run: python3 -m unittest discover -s tests -p test_sandbox.py -v
       - name: The same limits in the dev container
+        env:
+          BUILDX_BAKE_ENTITLEMENTS_FS: "0" # the runner's Compose has docker/compose issue 14285
         run: |
           devcontainer() { npx --yes @devcontainers/cli@0.93.0 "$@" --workspace-folder .; }
           devcontainer up
