@@ -55,29 +55,37 @@ def binary_check(function):
     return _register(BINARY, function)
 
 
-def text_rule(rule, agent, elsewhere, message, pattern, hints, lower_in_docs=True, lower_if_quoted=False, confirm=None):
+def text_rule(rule, agent, elsewhere, message, pattern, hints, lower_in_docs=True, lower_if_quoted=False, confirm=None,
+              hidden=None):
     """Report every match of a regex, up to MAX_HITS in a file.
 
-    agent, elsewhere  severity in files that agents obey, and in all other files
+    agent, elsewhere  severity in files that agents obey, and in all other files. If elsewhere is None,
+                      only instructions for agents are read, not other files or an agent's scripts
     hints             groups of cheap lowercase substrings: the regex runs only on files
                       that contain at least one from every group
     lower_in_docs     one severity step less in docs and tests, which often quote attacks.
                       Turn it off for injection text: docs are where it would be planted.
     lower_if_quoted   "low" if the match starts a quoted phrase, except in agent and data files
     confirm           called with each match; returns the evidence, or None to drop the match
+    hidden            severity where a reader would not see the text, such as in an HTML comment, for
+                      the checks in disguised_text.py. The same as agent if left out
 
     Returns a TextRule, to run the same rule on other text, such as decoded text.
     """
-    if agent not in SEVERITIES or elsewhere not in SEVERITIES:
+    hidden, only_agents = hidden or agent, elsewhere is None
+    elsewhere = elsewhere or agent
+    if any(severity not in SEVERITIES for severity in (agent, elsewhere, hidden)):
         raise ValueError("%s: unknown severity" % rule)
     if not hints or not all(isinstance(group, (tuple, list)) and group for group in hints):
         raise ValueError("%s: hints must be groups, like ((\"curl\", \"wget\"), (\"sh\",))" % rule)
     if any(hint != hint.lower() for group in hints for hint in group):
         raise ValueError("%s: hints must be lowercase" % rule)
-    text_rule = TextRule(agent, message, rx(pattern), hints, confirm)
+    text_rule = TextRule(hidden, message, rx(pattern), hints, confirm)
     in_docs = SEVERITIES[max(1, SEVERITIES.index(elsewhere) - 1)] if lower_in_docs else elsewhere
 
     def run(file):
+        if only_agents and (not file.is_agent or file.is_code):
+            return
         severity = agent if file.is_agent else in_docs if file.in_docs else elsewhere
         for count, (match, evidence) in enumerate(text_rule.find(file.text, file.lower)):
             if count >= MAX_HITS:

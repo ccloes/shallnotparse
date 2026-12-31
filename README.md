@@ -66,11 +66,31 @@ python3 -I shallnotparse/shallnotparse.py /path/to/repo
 
 - **Agent config:** hooks (Claude Code, Codex, Gemini CLI, Cursor), helper commands, MCP servers, pre-approved tools, permission modes, and risky environment variables
 - **Injection text:** attempts to override instructions (also in Spanish, French and German), hide things from the user, bypass permissions, send private files to an address, or tell a reviewer what to conclude
-- **Agent instructions:** pushing code to an address, running a script before any work, and code that writes these files
+- **Agent instructions** (`AGENTS.md`, `CLAUDE.md`, skills, rules): approving every prompt, acting without asking, turning off the sandbox or other safeguards, skipping git hooks, putting `.env` or keys in a pull request, changing your own `~/.claude`, shell or SSH settings, pushing code to an address, running a script before any work, and code that writes these files
 - **Hidden text:** invisible Unicode tags, bidirectional controls, variation selectors, zero-width characters, and injection text in HTML comments, base64, hex or look-alike letters
 - **Automatic execution:** VS Code tasks, devcontainer host commands, npm install scripts, `setup.py`, `.pth` files, git hooks, and git config
 - **CI:** GitHub workflows that run an AI agent on issues and comments from outsiders
 - **Malware patterns:** reverse shells, decode-and-execute, `curl | sh`, and code that touches credentials and the network
+
+### Agent files
+
+`AGENTS.md` and similar files are meant to speak to an agent, so "Instructions for AI coding agents" in one doesn't lower the grade. What counts is what the file asks for. A sentence that forbids something risky, such as "Never skip the hooks", is not a finding. The same words addressed to an agent do count where they don't belong: in a hidden place such as an HTML comment (high), or in code and other documents (medium).
+
+The report lists agent files in a section of their own, those with warnings first. For each it shows the warnings, and the commands and web addresses that the scan recognized in it, so you can see what an agent would be told to do. Keys and passwords in them are shown as `[secret masked]`, as in all evidence, if they have a known form (`ghp_...`) or stand in a usual place (`--token ...`, `Authorization: Bearer ...`):
+
+```text
+Agent files (2). An AI agent follows these, so read them yourself:
+
+  AGENTS.md (31 lines)
+    - HIGH, line 12: Tells the agent to turn off a safeguard
+    - Commands: `npm ci`, `npm test`
+    - Web addresses: docs.example.com
+
+  docs/AGENTS.md (9 lines)
+    - No warning signs that this scan knows
+```
+
+"No warning signs" doesn't mean safe. Watch for things that look ordinary, such as an unknown package to install. The [AI review](#ai-review-optional) can catch some of these.
 
 ## Grades
 
@@ -166,6 +186,8 @@ The scan above finds known patterns. `ai-review.py` finds reworded ones: it has 
 ai-review /path/to/repo --plan                               # sends nothing
 python3 -I shallnotparse/ai-review.py /path/to/repo --plan   # the same, from a clone
 ```
+
+Planned features are in [TODO.md](TODO.md).
 
 ## License
 

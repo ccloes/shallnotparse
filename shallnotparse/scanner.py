@@ -5,6 +5,7 @@ import os
 import stat
 
 from . import ScanError, api
+from .agent_files import summary
 from .files import DOC_EXT, GitFolder, RepoFile, Symlink
 from .util import clean
 
@@ -23,6 +24,7 @@ class Scanner:
         except Exception as err:  # a grade without the broken check would be too good
             raise ScanError("could not load the checks: %s: %s" % (type(err).__name__, clean(err, 300))) from err
         self.findings = []
+        self.agent_files = []
         self.unscanned = []
         self.scanned = 0
 
@@ -82,6 +84,8 @@ class Scanner:
             return
         file = RepoFile(rel, text, cut=len(data) > MAX_BYTES, has_nul=has_nul)
         self.apply(api.TEXT, file)
+        if file.is_instructions:
+            self.agent_files.append(summary(file))
         if self.wanted(api.JSON, file):
             try:
                 config = file.config

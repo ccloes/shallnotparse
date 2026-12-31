@@ -5,6 +5,7 @@
 cli.py        options, the "send this?" question, exit codes
 config.py     settings and keys, from the environment and .env
 collect.py    picks files, masks secrets, makes hidden characters visible
+leads.py      findings of the static scan, for every reviewer to answer
 prompt.py     the one prompt and reply format that every reviewer gets
 transport.py  HTTPS requests
 runner.py     runs the reviewers, keeps to the spending limit

@@ -5,6 +5,7 @@ import base64
 import re
 
 from shallnotparse.api import SEVERITIES, line_at, rx, text_check
+from shallnotparse.checks.agent_behavior import BEHAVIOR_RULES
 from shallnotparse.checks.injection_text import INJECTION_RULES
 
 COMMENT_FILES = (".md", ".mdx", ".mdc", ".markdown", ".html", ".htm")
@@ -17,11 +18,13 @@ LOOKS_LATIN = "\u0430\u0435\u043e\u0440\u0441\u0443\u0445\u0456\u0458\u0455\u050
 LOOKALIKE = str.maketrans(LOOKS_LATIN, "aeopcyxijsdABEKMHOPCTXIoaIOAE")
 MIXED_WORD = re.compile("[A-Za-z][%s]|[%s][A-Za-z]" % (LOOKS_LATIN, LOOKS_LATIN))
 
+RULES = INJECTION_RULES + BEHAVIOR_RULES
+
 
 def worst_rule(text):
-    """The most severe injection rule found in text: (rule, match, evidence), or None."""
+    """The most severe rule found in text: (rule, match, evidence), or None."""
     lower = text.lower()
-    found = [(rule, *hit) for rule in INJECTION_RULES for hit in [next(rule.find(text, lower), None)] if hit]
+    found = [(rule, *hit) for rule in RULES for hit in [next(rule.find(text, lower), None)] if hit]
     return max(found, key=lambda item: SEVERITIES.index(item[0].severity), default=None)
 
 
@@ -85,7 +88,7 @@ def split_or_lookalike(file):
     if plain == file.text:
         return
     lower = plain.lower()
-    for rule in INJECTION_RULES:
+    for rule in RULES:
         found = next(rule.find(plain, lower), None)
         if found and not next(rule.find(file.text, file.lower), None):
             match, evidence = found

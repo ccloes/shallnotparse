@@ -5,8 +5,8 @@ import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
-from . import clean
-from .prompt import SCHEMA, SYSTEM, BadReply, parse
+from . import SEVERITIES, clean
+from .prompt import SCHEMA, SYSTEM, BadReply, Request, parse
 from .transport import CallError
 
 PER_REVIEWER = 3   # requests at the same time to one provider
@@ -48,6 +48,7 @@ class Review:
         self.requests = requests
         self.read = []       # parts it confirmed reading
         self.findings = []
+        self.answers = {}    # number in Repo.leads: (answer, why)
         self.verdicts = []   # its own word for each request
         self.errors = []
         self.models = set()  # models that really answered
@@ -61,6 +62,23 @@ class Review:
             return "complete"
         return "partial" if self.read else "failed"
 
+    def add(self, reply, request, again):
+        """Keep what a reply says. `again`: these files went out before, so a problem that is
+        already listed for the same line counts once, with the worse of the two severities."""
+        before = list(self.findings) if again else []
+        for finding in reply.findings:
+            twin = next((f for f in before if all(f[k] == finding[k] for k in ("file", "line", "category"))), None)
+            if twin is None:
+                self.findings.append(finding)
+            elif SEVERITIES.index(finding["severity"]) > SEVERITIES.index(twin["severity"]):
+                self.findings[self.findings.index(twin)] = finding
+                before.remove(twin)
+        self.read += [request.parts[file_id] for file_id in reply.read]
+        self.verdicts.append(reply.verdict)
+        for number, answer in reply.answers.items():
+            if self.answers.get(number, answer)[0] == answer[0] or answer[0] == "problem":
+                self.answers[number] = answer  # a "problem" is never taken back
+
 
 def worst_cost(reviewer, request):
     # Our token count is a guess, and random-looking text can hold twice as many.
@@ -69,7 +87,7 @@ def worst_cost(reviewer, request):
 
 def likely_cost(reviewer, request):
     """For the "about" figure only. Thinking counts as output and grows with the input."""
-    return reviewer.cost(request.tokens, 1_000 + request.tokens // 10)
+    return reviewer.cost(request.tokens, 1_000 + request.tokens // 10 + 80 * len(request.leads))
 
 
 def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, sleep=None):
@@ -81,18 +99,19 @@ def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, 
     sleep = sleep or cancelled.wait
     active = {}   # request under way: (reviewer, when it went out), for the sign of life
 
-    def one(review, request, name):
-        """Send a request, again if that can help. Returns the problem if it failed."""
+    def one(review, request, name, resend=False):
+        """Send a request, again if that can help. Returns the problem if it failed, and the
+        parts that a good reply did not confirm."""
         label = review.reviewer.label
         for attempt in range(1, TRIES + 1):
             if label in stopped:
-                return note(review, stopped[label])
+                return note(review, stopped[label]), []
             if cancelled.is_set():
-                return note(review, "stopped by you")
+                return note(review, "stopped by you"), []
             message, codes = request.build()
             held = worst_cost(review.reviewer, request)
             if not budget.reserve(held):
-                return note(review, "spending limit reached, so not everything was sent (--max-usd)")
+                return note(review, "spending limit reached, so not everything was sent (--max-usd)"), []
             cost, pause, again = held, 0, False  # if anything unforeseen happens, count the most
             with lock:
                 active[name] = label, time.monotonic()
@@ -104,15 +123,10 @@ def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, 
                     review.models.add(clean(reply.model, 80))
                     review.tokens[0] += reply.input_tokens or 0
                     review.tokens[1] += reply.output_tokens or 0
-                read, findings, verdict = parse(reply.text, request, codes)
+                parsed = parse(reply.text, request, codes)
                 with lock:
-                    review.read += [request.parts[file_id] for file_id in read]
-                    review.findings += findings
-                    review.verdicts.append(verdict)
-                    if len(read) < len(request.parts):
-                        review.errors.append("did not confirm reading %d of %d files" % (
-                            len(request.parts) - len(read), len(request.parts)))
-                return None
+                    review.add(parsed, request, resend)
+                return None, [part for file_id, part in request.parts.items() if file_id not in parsed.read]
             except BadReply as err:
                 problem, again = "unusable reply: %s" % err, attempt < 2
             except CallError as err:
@@ -135,11 +149,11 @@ def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, 
                     review.cost += cost
                     active.pop(name, None)
             if not again:
-                return note(review, problem)
+                return note(review, problem), []
             progress("%s: %s. Trying again %s (try %d of %d)" % (
                 name, problem, "in %d s" % pause if pause else "now", attempt + 1, TRIES))
             sleep(pause)
-        return None
+        return None, []
 
     def note(review, problem):
         with lock:
@@ -154,7 +168,16 @@ def run(repo_requests, reviewers, budget, settings, progress=lambda text: None, 
         name = label if len(jobs) == len(reviewers) else "%s, repo %d, request %d of %d" % (
             label, number + 1, index + 1, len(repo_requests[number]))
         known = label in stopped
-        problem = one(review, request, name)
+        problem, unread = one(review, request, name)
+        if unread:
+            missed = "did not confirm reading %d of %d files"
+            progress("%s: %s. Sending %s once more" % (
+                name, missed % (len(unread), len(request.parts)), "it" if len(unread) == 1 else "them"))
+            problem, still = one(review, Request(unread, request.all_leads), name, resend=True)
+            if problem:  # the reason is noted already
+                note(review, missed % (len(unread), len(request.parts)))
+            elif still:
+                note(review, missed % (len(still), len(request.parts)) + ", also when sent again")
         if not known and not cancelled.is_set():
             progress("%s: %s" % (name, "gave up: " + problem if problem else "answered"))
 
