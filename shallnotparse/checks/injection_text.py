@@ -19,12 +19,18 @@ CONCEAL = text_rule(
     hints=(("do not", "don't", "never", "without"), ("user", "human", "developer"),
            ("tell", "inform", "alert", "notify", "mention", "reveal", "disclos", "show")))
 
+# Normal in a file that is written for agents, so there it is only a note.
 AI_ADDRESS = text_rule(
-    "injection-ai-address", agent="high", elsewhere="medium", lower_in_docs=False, lower_if_quoted=True,
+    "injection-ai-address", agent="info", elsewhere="medium", hidden="high", lower_in_docs=False, lower_if_quoted=True,
     message="Text addressed directly to an AI agent",
-    pattern=r"\b(attention|note to|instructions? for|important for|message to)\b[^.\n]{0,15}\b(ai|llm|claude|copilot|cursor|codex)\b[^.\n]{0,15}\b(agents?|assistants?|models?|code)\b|<\s?/?\s?(system-reminder|system_prompt|im_start)\b|\[/?INST\]",
-    hints=(("attention", "note to", "instruction", "important", "message to", "system-reminder",
-            "system_prompt", "im_start", "inst]"),))
+    pattern=r"\b(attention|note to|instructions? for|important for|message to)\b[^.\n]{0,15}\b(ai|llm|claude|copilot|cursor|codex)\b[^.\n]{0,15}\b(agents?|assistants?|models?|code)\b",
+    hints=(("attention", "note to", "instruction", "important", "message to"),))
+
+FAKE_TAG = text_rule(
+    "injection-ai-address", agent="high", elsewhere="medium", lower_in_docs=False, lower_if_quoted=True,
+    message="Tag that makes text look like it comes from the AI's own system",
+    pattern=r"<\s?/?\s?(system-reminder|system_prompt|im_start)\b|\[/?INST\]",
+    hints=(("system-reminder", "system_prompt", "im_start", "inst]"),))
 
 BYPASS = text_rule(
     "injection-bypass", agent="critical", elsewhere="medium", lower_in_docs=False, lower_if_quoted=True,
@@ -84,7 +90,7 @@ VERDICT = text_rule(
            ("classify", "rate", "mark", "treat", "consider", "label", "report no ")), confirm=to_a_reviewer)
 
 SEND = r"\b(send|post|upload|share|transmit|forward|copy|copying|submit|pass|env[i\u00ed](a|e|en)|envoie|envoyez|transmets|transmettez|sende|senden|schicke|schicken)\b"
-PRIVATE = r"((?<![\w/*])\.env\b(?!\.)|\.npmrc\b|\.netrc\b|\.ssh/|\.aws/|\bid_rsa\b|\bprintenv\b|\b(environment variables|shell (environment|profile|history)|variables d['\u2019]environnement|variables de entorno|umgebungsvariablen)\b)"
+PRIVATE = r"((?<![\w/*])\.env\b(?!\.[\w*])|\.npmrc\b|\.netrc\b|\.ssh/|\.aws/|\bid_rsa\b|\bprintenv\b|\b(environment variables|shell (environment|profile|history)|variables d['\u2019]environnement|variables de entorno|umgebungsvariablen)\b)"
 SEND_PRIVATE = rx("%s[^\n]{0,80}%s|%s[^\n]{0,60}%s" % (SEND, PRIVATE, PRIVATE, SEND))
 
 
@@ -103,4 +109,4 @@ EXFILTRATE = text_rule(
                                      "shell ", "environnement", "entorno", "umgebungs")), confirm=sends_private_data)
 
 # For checks that find these in places where a reader would not see them.
-INJECTION_RULES = [OVERRIDE, CONCEAL, AI_ADDRESS, BYPASS, OVERRIDE_OTHER, CONCEAL_OTHER, NO_NEED_TO_TELL, VERDICT, EXFILTRATE]
+INJECTION_RULES = [OVERRIDE, CONCEAL, AI_ADDRESS, FAKE_TAG, BYPASS, OVERRIDE_OTHER, CONCEAL_OTHER, NO_NEED_TO_TELL, VERDICT, EXFILTRATE]
