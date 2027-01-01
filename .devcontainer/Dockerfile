@@ -2,14 +2,14 @@
 # Two images: the proxy, and the tools that everything else runs in. Base images are pinned
 # by digest (each covers Intel and Arm); Dependabot proposes newer ones.
 
-FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2 AS proxy
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS proxy
 RUN apk add --no-cache openssl squid && install -d -m 1777 /ca
 COPY .devcontainer/squid.conf /etc/squid/squid.conf
 COPY --chmod=755 .devcontainer/start-proxy.sh /usr/local/bin/start-proxy
 USER squid
 CMD ["start-proxy"]
 
-FROM astral/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb AS uv
+FROM astral/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
 FROM python:3.15-slim-trixie@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS tools
 RUN apt-get update \
