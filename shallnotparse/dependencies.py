@@ -25,14 +25,14 @@ def run_dependencies(scanner, progress=lambda done, total: None):
     """Returns (status of the download and of GuardDog, one result per package)."""
     packages, notes = collect(scanner.root, list_files(scanner.root)[0])
     program = find_program("guarddog", scanner.root)
-    results, unfetched, unchecked = [], 0, []
+    results, unfetched, partly, unchecked = [], 0, 0, []
     for lockfile, note in notes:
         scanner.skip(lockfile, note)
     with tempfile.TemporaryDirectory() as temp, ThreadPoolExecutor(WORKERS) as pool:
         for start in range(0, len(packages), BATCH):
             batch = packages[start:start + BATCH]
             folders = [os.path.join(temp, str(start + n)) for n in range(len(batch))]
-            for package, folder, (unpacked, findings, problem) in zip(batch, folders, pool.map(
+            for package, folder, (unpacked, gaps, findings, problem) in zip(batch, folders, pool.map(
                     lambda job: fetch_and_guard(program, *job), list(zip(batch, folders)))):
                 label = "%s %s (%s)" % (package.name, package.version, package.ecosystem)
                 if unpacked is None:
@@ -41,7 +41,12 @@ def run_dependencies(scanner, progress=lambda done, total: None):
                 else:
                     if problem:
                         unchecked.append("%s: %s" % (label, problem))
-                    results.append(grade_package(scanner, package, unpacked, findings))
+                    result = grade_package(package, unpacked, gaps, findings)
+                    if gaps:
+                        partly += 1
+                        scanner.skip(package.lockfile, "%s was not fully scanned, %d gap(s), such as %s" % (
+                            label, len(gaps), clean("%s: %s" % gaps[0], 300)))
+                    results.append(result)
                 shutil.rmtree(folder, ignore_errors=True)
             progress(min(start + BATCH, len(packages)), len(packages))
     for result in results:
@@ -50,10 +55,10 @@ def run_dependencies(scanner, progress=lambda done, total: None):
             scanner.findings.append(RepoFile(result["lockfile"]).flag(
                 "critical", "bad-dependency", "A dependency has a critical finding",
                 "%s %s (%s): %s" % (result["name"], result["version"], result["ecosystem"], worst["message"])))
-    left_out = unfetched + len(notes)
+    left_out = unfetched + len(notes) + partly
     download = {"name": "registries", "looks_for": "source of %d of %d locked dependencies" % (len(results), len(packages)),
                 "status": INCOMPLETE if left_out else COMPLETE,
-                "detail": "%d left out, see the list of what was not scanned" % left_out if left_out else ""}
+                "detail": "%d left out or not fully scanned, see the list of what was not scanned" % left_out if left_out else ""}
     status, detail = COMPLETE, ""
     if not program:
         status, detail = NOT_RUN, "not installed, see the README"
@@ -65,34 +70,35 @@ def run_dependencies(scanner, progress=lambda done, total: None):
 
 
 def fetch_and_guard(program, package, folder):
-    """Returns (folders or None, GuardDog's findings, problem)."""
+    """Returns (folders or None, what was left out of them, GuardDog's findings, problem)."""
     findings, problem = [], ""
     try:
-        unpacked = fetch(package, folder)
+        unpacked, gaps = fetch(package, folder)
     except FetchError as err:
-        return None, [], clean(err, 200)
+        return None, [], [], clean(err, 200)
     if program:
         for path in unpacked:
             try:
                 findings += guarddog(program, package.ecosystem, path)
             except ToolError as err:
                 problem = str(err)
-    return unpacked, findings, problem
+    return unpacked, gaps, findings, problem
 
 
-def grade_package(scanner, package, unpacked, findings):
-    findings, unscanned = list(findings), 0
+def grade_package(package, unpacked, gaps, findings):
+    """Adds to gaps, a list of (path, reason), what this scan could not read."""
+    findings = list(findings)
     for path in unpacked:
         inner = Scanner(path, include_deps=True)
         try:
             inner.run()
         except ScanError as err:
-            scanner.skip(package.lockfile, "%s %s: %s" % (package.name, package.version, err))
+            gaps.append((os.path.basename(path), str(err)))
         findings += inner.findings
-        unscanned += len(inner.unscanned)
+        gaps += [(item["path"], item["reason"]) for item in inner.unscanned]
     score = score_findings(findings)
     worth_showing = [f for f in findings if f["severity"] not in ("info", "low")]
     worth_showing.sort(key=lambda f: (-SEVERITIES.index(f["severity"]), f["rule"], f["file"]))
     return {"ecosystem": package.ecosystem, "name": clean(package.name, 200), "version": clean(package.version, 100),
             "lockfile": clean(package.lockfile, 300), "hash_checked": bool(package.hashes), "score": score,
-            "grade": grade_for(score)[0], "not_fully_scanned": unscanned, "findings": worth_showing}
+            "grade": grade_for(score)[0], "not_fully_scanned": len(gaps), "findings": worth_showing}

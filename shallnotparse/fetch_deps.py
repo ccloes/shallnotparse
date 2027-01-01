@@ -200,19 +200,20 @@ def download(url, path, limit=MAX_ARCHIVE):
 
 
 def fetch(package, folder):
-    """Download and unpack one package. Returns the folders with its files: for PyPI the source and one wheel."""
+    """Download and unpack one package. Returns the folders with its files, for PyPI the source and one wheel,
+    and what was left out, as (path, reason)."""
     try:
         os.makedirs(folder)
-        archive, unpacked = os.path.join(folder, "archive"), []
+        archive, unpacked, left_out = os.path.join(folder, "archive"), [], []
         for name, url, is_zip, hashes in archives(package, archive):
             download(url, archive)
             check_hash(package.ecosystem, archive, hashes)
             target = os.path.join(folder, name)
             os.mkdir(target)
-            unpack(archive, target, is_zip)
+            left_out += unpack(archive, target, is_zip)
             os.remove(archive)
             unpacked.append(target)
-        return unpacked
+        return unpacked, left_out
     except FetchError:
         raise
     except (OSError, ValueError, KeyError, TypeError, EOFError, RuntimeError, NotImplementedError,
@@ -286,12 +287,19 @@ def go_hash(path):
 
 # ---- unpack ----------------------------------------------------------------
 def unpack(path, folder, is_zip):
-    """Write the plain files of an archive: no links, no devices, nothing outside the folder."""
+    """Write the plain files of an archive: no links, no devices, nothing outside the folder.
+
+    Returns what was left out, as (path, reason).
+    """
     size = count = 0
+    left_out = []
     for name, length, opened in members(path, is_zip):
         size, count = size + length, count + 1
         if size > MAX_UNPACKED or count > MAX_FILES:
             raise FetchError("unpacks to too much")
+        if not opened:
+            left_out.append((name, "link or special file, not unpacked"))
+            continue
         parts = name.replace("\\", "/").split("/")
         if name.startswith("/") or ".." in parts or "\0" in name:
             raise FetchError("an archive path leaves its folder")
@@ -304,20 +312,22 @@ def unpack(path, folder, is_zip):
             target += "~"
         with opened() as source, open(target, "xb") as handle:
             shutil.copyfileobj(source, handle, 1 << 20)
+    return left_out
 
 
 def members(path, is_zip):
-    """(name, size, function that opens it) of each plain file.
+    """(name, size, function that opens it) of each file. The function is None for a link or a special file.
 
     The kind comes from the name, as for the package manager: one file can be both a zip and a tar.
     """
     if is_zip:
         with zipfile.ZipFile(path) as archive:
             for entry in archive.infolist():
-                if not entry.is_dir() and not stat.S_ISLNK(entry.external_attr >> 16):
-                    yield entry.filename, entry.file_size, lambda entry=entry: archive.open(entry)
+                if not entry.is_dir():
+                    link = stat.S_ISLNK(entry.external_attr >> 16)
+                    yield entry.filename, entry.file_size, None if link else lambda entry=entry: archive.open(entry)
     else:
         with tarfile.open(path) as archive:
             for entry in archive:
-                if entry.isreg():
-                    yield entry.name, entry.size, lambda entry=entry: archive.extractfile(entry)
+                if not entry.isdir():
+                    yield entry.name, entry.size, (lambda entry=entry: archive.extractfile(entry)) if entry.isreg() else None

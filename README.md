@@ -181,7 +181,7 @@ Each package gets its own grade, and the report lists those with a C or worse. O
 | `Cargo.lock` (needs Python 3.11), `go.sum` | `Gemfile.lock`, `composer.lock` |
 | Packages from npm, PyPI, crates.io and Go's proxy | Packages from Git, another registry or any other address |
 
-- **Anything left out makes the scan `INCOMPLETE`,** and the exit code is 3.
+- **Anything left out makes the scan `INCOMPLETE`,** and the exit code is 3. That includes a link inside a package, which is never unpacked, and a file over 20 MB, of which only the start is scanned.
 - **The registries see which packages you ask for.** Nothing else about the repo is sent.
 - **For PyPI it reads the source and one wheel.** Wheels for other systems can differ and are not read.
 - **GuardDog doesn't read text files** such as Markdown and JSON, and runs in its own sandbox. If a system doesn't offer that sandbox, GuardDog is not used without it.

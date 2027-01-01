@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import os
+import stat
 import sys
 import tarfile
 import tempfile
@@ -15,7 +16,7 @@ from unittest import mock
 from test_external import ExternalCase
 
 import shallnotparse
-from shallnotparse import fetch_deps
+from shallnotparse import cli, fetch_deps
 
 CLEAN = {"errors": {}, "risks": [], "risk_score": {"label": "no_risks_detected"}}
 RISKY = {"errors": {}, "risk_score": {"label": "high_risk"}, "risks": [
@@ -165,6 +166,24 @@ class DependencyTest(DependencyCase):
                 self.write("README.md", "x")
                 self.assertEqual(self.scan_deps()["status"]["registries"], "incomplete")
 
+    def test_gaps_inside_a_package_are_reported(self):
+        plain = ("package/index.js", b"x\n")
+        for files, reason in (([plain, ("package/big.js", b"x" * 10_001)], "big.js: only first"),
+                              ([plain, ("package/link", None)], "link: link or special file"),
+                              ([], "no readable files")):
+            with self.subTest(reason), mock.patch.object(shallnotparse.scanner, "MAX_BYTES", 10_000):
+                self.lock(self.npm("a"), self.npm("b", files))
+                report = self.scan_deps()
+                self.assertEqual(report["status"], {"registries": "incomplete", "guarddog": "complete"})
+                self.assertIn("b 1.0.0 (npm) was not fully scanned", self.notes(report))
+                self.assertEqual([bool(p["not_fully_scanned"]) for p in sorted(report["dependencies"], key=lambda p: p["name"])], [False, True])
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    shallnotparse.output.print_text(report)
+                self.assertIn(reason, out.getvalue())
+                with contextlib.redirect_stdout(io.StringIO()), mock.patch.object(sys, "argv", ["shallnotparse", self.root, "--deps"]):
+                    self.assertEqual(cli.main(), 3)
+
     def test_installed_copies_and_links_are_not_lockfiles(self):
         self.write("node_modules/a/yarn.lock", "")
         os.symlink("/etc/passwd", os.path.join(self.root, "go.sum"))
@@ -223,7 +242,7 @@ class UnpackTest(unittest.TestCase):
         os.mkdir(self.folder)
         with open(archive, "wb") as handle:
             handle.write(data)
-        fetch_deps.unpack(archive, self.folder, is_zip)
+        self.left_out = [path for path, _ in fetch_deps.unpack(archive, self.folder, is_zip)]
         return sorted(os.listdir(self.folder))
 
     def test_paths_that_leave_the_folder(self):
@@ -234,6 +253,10 @@ class UnpackTest(unittest.TestCase):
 
     def test_links_are_left_out_and_doubles_are_kept(self):
         self.assertEqual(self.unpack(tar([("link", None), ("a", b"1"), ("a", b"2")])), ["a", "a~"])
+        self.assertEqual(self.left_out, ["link"])
+        link = zipfile.ZipInfo("link")
+        link.external_attr = (stat.S_IFLNK | 0o777) << 16
+        self.assertEqual((self.unpack(zipped([(link, "/etc/passwd"), ("d/", ""), ("a", "1")]), True), self.left_out), (["a"], ["link"]))
 
     def test_the_kind_comes_from_the_name(self):
         both = tar([("seen-by-tar", b"1")]) + zipped([("seen-by-zip", "1")])
