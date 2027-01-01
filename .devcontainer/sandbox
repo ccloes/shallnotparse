@@ -1,0 +1,127 @@
+#!/bin/sh
+# Work on this repo, or scan another one, without giving the code in it your computer.
+# You start this yourself; nothing starts it for you. See docs/sandbox.md.
+set -eu
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
+root=$(dirname -- "$here")
+
+usage() {
+    cat <<'END'
+usage: .devcontainer/sandbox COMMAND
+
+  test                      Ruff and the tests, on your files as they are now
+  scan REPO [options]       shallnotparse on REPO, read-only
+  shell [command]           work in a clone of this repo, without a network
+  claude [options]          Claude Code in that same clone. It reaches Anthropic, nothing else
+  fetch                     get the clone's commits as the branch sandbox/latest, to review
+  ai-review REPO [options]  ai-review on REPO, read-only. It reaches the four AI providers, nothing else
+  check                     try to break out of each sandbox, and show what is blocked
+  reset                     delete the clone and the Claude Code sign-in
+
+Commit first: "shell" and "claude" start from your last commit, not from unsaved work.
+ai-review reads your keys from ~/.config/shallnotparse/.env, or from the file named in SANDBOX_KEYS.
+END
+}
+
+fail() {
+    echo "sandbox: $*" >&2
+    exit 3
+}
+
+compose() {
+    docker compose --file "$here/compose.yaml" "$@"
+}
+
+# Rebuilds first if the Dockerfile or uv.lock changed; otherwise that takes a second.
+run() {
+    compose --progress quiet run --rm --build --quiet-build "$@"
+}
+
+# A proxy would go on running after the last sandbox that needs it.
+stop_proxy() {
+    [ -n "$(docker ps --quiet --filter "label=com.docker.compose.project=${COMPOSE_PROJECT_NAME:-shallnotparse}" \
+        --filter "label=com.docker.compose.service=$1")" ] ||
+        compose --progress quiet rm --stop --force "$1-proxy" >/dev/null 2>&1 || true
+}
+
+# Read the repo as you, so that files only you can open are scanned too. Never as root.
+as_you() {
+    if [ "$(id -u)" = 0 ]; then echo 1000:1000; else echo "$(id -u):$(id -g)"; fi
+}
+
+choose_repo() {
+    [ $# -gt 0 ] && [ -d "$1" ] || fail "name the folder of the repo to read"
+    SANDBOX_REPO=$(CDPATH='' cd -- "$1" && pwd -P)
+    home=$(CDPATH='' cd -- "$HOME" && pwd -P)
+    case "$home/" in
+        "${SANDBOX_REPO%/}/"*) fail "that folder holds your home folder. Name one repo" ;;
+    esac
+    export SANDBOX_REPO
+}
+
+[ $# -gt 0 ] || { usage >&2; exit 3; }
+command=$1
+shift
+case "$command" in
+    help | -h | --help) usage; exit ;;
+    test | scan | shell | claude | fetch | ai-review | check | reset) ;;
+    *) usage >&2; exit 3 ;;
+esac
+docker compose version >/dev/null 2>&1 || fail "this needs Docker with Compose, and Docker has to be running"
+
+case "$command" in
+    test)
+        run --user "$(as_you)" test
+        ;;
+    scan)
+        choose_repo "$@"
+        shift
+        run --user "$(as_you)" scan "$@"
+        ;;
+    shell)
+        [ $# -gt 0 ] || set -- bash
+        run dev "$@"
+        ;;
+    claude)
+        trap 'stop_proxy claude' EXIT
+        run claude "$@"
+        ;;
+    ai-review)
+        choose_repo "$@"
+        shift
+        SANDBOX_KEYS=${SANDBOX_KEYS:-$HOME/.config/shallnotparse/.env}
+        [ -f "$SANDBOX_KEYS" ] || fail "no file with keys at $SANDBOX_KEYS. See docs/ai-review.md"
+        SANDBOX_KEYS=$(CDPATH='' cd -- "$(dirname -- "$SANDBOX_KEYS")" && pwd -P)/$(basename -- "$SANDBOX_KEYS")
+        export SANDBOX_KEYS
+        trap 'stop_proxy ai-review' EXIT
+        run --user "$(as_you)" ai-review /repo "$@"
+        ;;
+    fetch)
+        bundle=$(mktemp)
+        trap 'rm -f -- "$bundle"' EXIT
+        # A bundle holds commits only: no hooks and no settings, which Git could run on your computer.
+        run --no-TTY dev sh -c 'test -z "$(git status --porcelain)" || echo "sandbox: changes without a commit stay behind" >&2
+            git bundle create --quiet - HEAD' >"$bundle"
+        git -C "$root" -c fetch.fsckObjects=true fetch --quiet --no-tags --no-recurse-submodules \
+            "$bundle" '+HEAD:refs/remotes/sandbox/latest'
+        echo "Read this before you check it out. Nothing in it has run on your computer yet:"
+        echo "  git log --stat HEAD..sandbox/latest"
+        echo "  git diff HEAD...sandbox/latest"
+        ;;
+    check)
+        trap 'stop_proxy claude; stop_proxy ai-review' EXIT
+        result=0
+        for sandbox in dev test scan claude ai-review; do
+            echo "== $sandbox"
+            SANDBOX_REPO=$here run --entrypoint sandbox-check "$sandbox" || result=1
+            echo
+        done
+        exit "$result"
+        ;;
+    reset)
+        printf 'This deletes the clone, with any work that you have not fetched, and the Claude Code sign-in. Type yes: '
+        read -r answer
+        [ "$answer" = yes ] || { echo "Nothing was deleted."; exit; }
+        compose down --volumes
+        ;;
+esac

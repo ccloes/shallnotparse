@@ -1,0 +1,9 @@
+# The build sees these files and nothing else, so no .env and no .git
+*
+!pyproject.toml
+!uv.lock
+!.devcontainer/squid.conf
+!.devcontainer/gitconfig
+!.devcontainer/start.sh
+!.devcontainer/start-proxy.sh
+!.devcontainer/check.py

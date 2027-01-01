@@ -1,0 +1,13 @@
+{
+  // A sandbox without a network, in a clone of this repo. Read docs/sandbox.md first: an editor
+  // that opens it can hand your Git sign-in to whatever runs inside. The Dev Containers CLI and
+  // .devcontainer/sandbox don't.
+  "name": "shallnotparse (no network)",
+  "dockerComposeFile": "compose.yaml",
+  "service": "dev",
+  "runServices": ["dev"],
+  "workspaceFolder": "/workspace",
+  "remoteUser": "dev",
+  "updateRemoteUserUID": false,
+  "postAttachCommand": "sandbox-check"
+}

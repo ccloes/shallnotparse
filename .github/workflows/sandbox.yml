@@ -1,0 +1,41 @@
+name: Sandbox
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 9 * * 1" # Docker, the base images' packages and the AI providers change without a commit here
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sandbox:
+    name: sandbox (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm] # Intel, and Arm as in Docker on a Mac with Apple silicon
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker version && docker compose version && docker buildx version
+      - name: Ruff and the tests, in the sandbox
+        run: .devcontainer/sandbox test
+      - name: Try to break out
+        env:
+          SHALLNOTPARSE_SANDBOX: "1"
+        run: python3 -m unittest discover -s tests -p test_sandbox.py -v
+      - name: The same limits in the dev container
+        env:
+          BUILDX_BAKE_ENTITLEMENTS_FS: "0" # the runner's Compose has docker/compose issue 14285
+        run: |
+          npx --yes @devcontainers/cli@0.93.0 up --workspace-folder .
+          npx --yes @devcontainers/cli@0.93.0 exec --workspace-folder . sandbox-check
+      - if: failure()
+        run: docker compose --file .devcontainer/compose.yaml logs --no-color
