@@ -17,6 +17,10 @@ class Parser(argparse.ArgumentParser):
         self.exit(EXIT_ERROR, "error: %s\n" % message)
 
 
+def show_progress(done, total):
+    print("%d of %d dependencies scanned" % (done, total), file=sys.stderr)
+
+
 def main():
     parser = Parser(description="Score a repo for prompt-injection and auto-run red flags.")
     parser.add_argument("repo")
@@ -27,9 +31,12 @@ def main():
     parser.add_argument("--malware", action="store_true",
                         help="also look for malware, with ClamAV and OSV-Scanner (downloads lists of bad packages)")
     parser.add_argument("--full", action="store_true", help="the same as --secrets --malware")
+    parser.add_argument("--deps", action="store_true",
+                        help="also scan the source of every locked dependency, with GuardDog too (downloads it, and runs none of it)")
     args = parser.parse_args()
     try:
-        report = scan(args.repo, args.include_deps, args.secrets or args.full, args.malware or args.full)
+        report = scan(args.repo, args.include_deps, args.secrets or args.full, args.malware or args.full, args.deps,
+                      show_progress if args.deps and sys.stderr.isatty() else None)
     except ScanError as err:
         print("error: %s" % err, file=sys.stderr)
         return EXIT_ERROR

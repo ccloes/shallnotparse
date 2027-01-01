@@ -8,7 +8,7 @@
 
 Scan a repository for red flags **before** you open it with an AI coding agent such as Claude Code or Cursor. You get a score out of 100, a grade from A to F, and the evidence behind it.
 
-It is plain Python with no dependencies. It is read-only: it runs nothing from the target repo (not even `git`, because a hostile `.git/config` can execute commands), follows no symlinks, and makes no network calls. The optional [secrets and malware scans](#secrets-and-malware-optional) use other tools.
+It is plain Python with no dependencies. It is read-only: it runs nothing from the target repo (not even `git`, because a hostile `.git/config` can execute commands), follows no symlinks, and makes no network calls. The optional [secrets and malware scans](#secrets-and-malware-optional) and the [scan of dependencies](#dependencies-optional) use other tools.
 
 > **A good grade is not proof that a repo is safe.** This finds known patterns only. For code from unknown authors, still use a VM or container with no credentials in it. This repo [has one](docs/sandbox.md).
 
@@ -29,7 +29,7 @@ shallnotparse /path/to/repo
 
 This also installs `ai-review`, the [AI review](#ai-review-optional). Update both with `uv tool upgrade shallnotparse`.
 
-It doesn't install the three scanners behind `--secrets` and `--malware`. They are separate programs, and the normal scan doesn't need them. See [how to install them](#secrets-and-malware-optional).
+It doesn't install the scanners behind `--secrets`, `--malware` and `--deps`. They are separate programs, and the normal scan doesn't need them. See how to install them for [secrets and malware](#secrets-and-malware-optional) and for [dependencies](#dependencies-optional).
 
 The commands import nothing from the current folder, so you can start them inside a repo that you don't trust.
 
@@ -54,6 +54,7 @@ python3 -I shallnotparse/shallnotparse.py /path/to/repo
 | `--secrets` | Also look for leaked secrets, with Betterleaks |
 | `--malware` | Also look for malware and malicious packages, with ClamAV and OSV-Scanner |
 | `--full` | The same as `--secrets --malware` |
+| `--deps` | Also download the source of every locked dependency and scan it, with GuardDog too. Runs none of it |
 
 | Exit code | Meaning |
 |---|---|
@@ -158,6 +159,34 @@ If ClamAV is `NOT RUN` because it has no signatures yet, give its service a few 
 
 They don't look at Git history, where a deleted secret can remain, and they don't list ordinary vulnerabilities in packages. ClamAV knows existing malware, and rarely recognizes a new or purpose-made script.
 
+## Dependencies (optional)
+
+`--deps` scans the source of every dependency in the lockfiles, direct or not, before you install anything:
+
+```bash
+uv tool install guarddog
+shallnotparse /path/to/repo --deps
+```
+
+1. **It reads the lockfiles itself and downloads each package from its registry.** It never starts npm, pip, cargo or go, because an install can run a package's own code, and so can `pip download`.
+2. **It checks each download against the hash in the lockfile** and unpacks plain files only, into a temporary folder that it deletes afterwards.
+3. **It runs this scan on each package, and [GuardDog](https://github.com/DataDog/guarddog)**, which looks for code that acts like malware. ClamAV and OSV-Scanner know only malware that somebody has already reported.
+
+Each package gets its own grade, and the report lists those with a C or worse. Only a critical finding in one changes the grade of the repo, to an F. GuardDog alone never does that, because it also suspects normal packages, such as the Anthropic SDK and botocore. Read its findings before you decide.
+
+| Read | Not read, but reported |
+|---|---|
+| `package-lock.json`, `npm-shrinkwrap.json` | `yarn.lock`, `pnpm-lock.yaml`, `bun.lock` |
+| `uv.lock`, `poetry.lock` (needs Python 3.11), `requirements*.txt` with `==` | `Pipfile.lock`, `pdm.lock`, versions without `==` |
+| `Cargo.lock` (needs Python 3.11), `go.sum` | `Gemfile.lock`, `composer.lock` |
+| Packages from npm, PyPI, crates.io and Go's proxy | Packages from Git, another registry or any other address |
+
+- **Anything left out makes the scan `INCOMPLETE`,** and the exit code is 3.
+- **The registries see which packages you ask for.** Nothing else about the repo is sent.
+- **For PyPI it reads the source and one wheel.** Wheels for other systems can differ and are not read.
+- **GuardDog doesn't read text files** such as Markdown and JSON, and runs in its own sandbox. If a system doesn't offer that sandbox, GuardDog is not used without it.
+- **It takes a while:** about 50 seconds for 78 npm packages.
+
 ## Adding a check
 
 Each file in `shallnotparse/checks/` holds one group of checks, and a new file there is picked up by itself. [Adding a check](docs/adding-checks.md) has an example to copy.
@@ -180,7 +209,7 @@ python3 -m unittest discover -s tests
 
 The hostile samples are written to a temporary folder while the tests run. Nothing in them is executed.
 
-`tests/test_real_tools.py` checks what Betterleaks, ClamAV and OSV-Scanner really read and skip. It skips the ones that you haven't installed; GitHub runs all three, on Linux and macOS. The OSV-Scanner tests download its list for npm.
+`tests/test_real_tools.py` checks what Betterleaks, ClamAV, OSV-Scanner and GuardDog really read and skip. It skips the ones that you haven't installed; GitHub runs all four, on Linux and macOS. The OSV-Scanner tests download its list for npm.
 
 `.devcontainer/sandbox test` runs Ruff and the tests in a container that has no network and can't change your files. See [Sandbox](docs/sandbox.md).
 

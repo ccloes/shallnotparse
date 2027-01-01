@@ -7,7 +7,9 @@ scanner.py  walks the repo, reads files safely, hands them to the checks
 files.py    what a check is given: a file, a symlink or a .git folder
 api.py      what a check imports: the decorators and small helpers
 scoring.py  severities, costs, grades
-external.py optional scans by other tools: secrets and malware
+external.py optional scans by other tools
+dependencies.py  the optional scan of dependencies
+fetch_deps.py    downloads their source, without running any of it
 agent_files.py  the commands and addresses in agent instructions
 masking.py  keeps keys and passwords out of the report
 output.py   text and JSON reports
@@ -21,10 +23,11 @@ class ScanError(Exception):
     """No grade can be given. The message is safe to print."""
 
 
-def scan(root, include_deps=False, secrets=False, malware=False):
+def scan(root, include_deps=False, secrets=False, malware=False, deps=False, progress=None):
     """Scan a folder and return the report. Raises ScanError if it can't be graded.
 
-    secrets and malware start other programs. Check their status in report["scanners"].
+    secrets and malware start other programs. deps does too, and downloads the source of the dependencies.
+    Check their status in report["scanners"].
     """
     from .external import run_tools
     from .output import build_report
@@ -33,4 +36,9 @@ def scan(root, include_deps=False, secrets=False, malware=False):
     scanner = Scanner(root, include_deps)
     scanner.run()
     statuses, leaks = run_tools(scanner, secrets, malware)
-    return build_report(scanner, statuses, leaks)
+    dependencies = []
+    if deps:
+        from .dependencies import run_dependencies
+        more, dependencies = run_dependencies(scanner, *([progress] if progress else []))
+        statuses += more
+    return build_report(scanner, statuses, leaks, dependencies)

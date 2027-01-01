@@ -7,18 +7,20 @@ from .scoring import COST, SEVERITIES, grade_for, score_findings
 from .util import clean
 
 MAX_FILES, MAX_VALUES = 10, 5  # agent files, and commands or addresses of each, without --all
+MAX_PACKAGES = 10  # dependencies, without --all
 
 
 def worst_first(findings):
     return sorted(findings, key=lambda f: (-SEVERITIES.index(f["severity"]), f["rule"], f["file"]))
 
 
-def build_report(scanner, statuses=(), leaks=()):
+def build_report(scanner, statuses=(), leaks=(), dependencies=()):
     score = score_findings(scanner.findings)
     grade, advice = grade_for(score)
     return {"repo": scanner.root, "score": score, "grade": grade, "advice": advice,
             "files_scanned": scanner.scanned, "agent_files": scanner.agent_files, "findings": worst_first(scanner.findings),
-            "unscanned": scanner.unscanned, "scanners": list(statuses), "secrets": worst_first(leaks)}
+            "unscanned": scanner.unscanned, "scanners": list(statuses), "secrets": worst_first(leaks),
+            "dependencies": list(dependencies)}
 
 
 def print_json(report):
@@ -57,6 +59,20 @@ def print_agent_files(files, findings, show_all):
         print("\n%d more agent file(s) not listed; use --all." % (len(files) - MAX_FILES))
 
 
+def print_dependencies(packages, show_all):
+    """Those with something to look at, worst first."""
+    shown = [p for p in packages if p["findings"] and (show_all or p["grade"] not in "AB")]
+    print("\nDependencies (%d scanned, %d to look at). Only a critical finding changes the grade of the repo:" % (len(packages), len(shown)))
+    for p in shown if show_all else shown[:MAX_PACKAGES]:
+        print("\n  %s  %s %s (%s, from %s)" % (p["grade"], p["name"], p["version"], p["ecosystem"], p["lockfile"]))
+        for f in p["findings"] if show_all else p["findings"][:3]:
+            print("    - %s, %s: %s (%s, found by %s)" % (f["severity"].upper(), f["file"], f["message"], f["rule"], f["tool"]))
+        if len(p["findings"]) > 3 and not show_all:
+            print("    - and %d more" % (len(p["findings"]) - 3))
+    if len(shown) > MAX_PACKAGES and not show_all:
+        print("\n%d more not listed; use --all." % (len(shown) - MAX_PACKAGES))
+
+
 def print_text(report, show_all=False):
     findings, unscanned = report["findings"], report["unscanned"]
     print("\nRepo:   %s" % clean(report["repo"], 300))
@@ -75,6 +91,8 @@ def print_text(report, show_all=False):
         print("\n%d more finding(s) not shown; use --all." % (len(findings) - len(shown)))
     if report["agent_files"]:
         print_agent_files(report["agent_files"], findings, show_all)
+    if report["dependencies"]:
+        print_dependencies(report["dependencies"], show_all)
     leaks = report["secrets"]
     if leaks:
         print("\nSecrets, not part of the grade (%d):\n" % len(leaks))

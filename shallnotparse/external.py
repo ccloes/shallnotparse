@@ -1,6 +1,6 @@
 # Copyright 2026 Chad Cloes
 # SPDX-License-Identifier: Apache-2.0
-"""Optional scans by other tools: Betterleaks, ClamAV and OSV-Scanner.
+"""Optional scans by other tools: Betterleaks, ClamAV, OSV-Scanner and GuardDog.
 
 This is the only part of the scan that starts other programs. They are never taken from the
 scanned repo, start in an empty folder, and don't read the repo's own settings for them.
@@ -131,7 +131,7 @@ def inside(path, root):
 
 def start(command, cwd):
     # Without the tool's own variables, which could name other rules or turn on online checks.
-    env = {key: value for key, value in os.environ.items() if not key.startswith("BETTERLEAKS_")}
+    env = {key: value for key, value in os.environ.items() if not key.startswith(("BETTERLEAKS_", "GUARDDOG_"))}
     try:
         done = subprocess.run(command, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, timeout=TIMEOUT)
@@ -260,6 +260,33 @@ def osv_scanner(program, scanner, temp, found):
     if OSV_SCANNER_SKIPS.search(scanner.root + "/"):
         return "it skips node_modules, and the repo is in one: scan a copy somewhere else"
     return None
+
+
+def guarddog(program, ecosystem, folder):
+    """Findings on the unpacked source of one dependency. It goes by what the code does, so it can be wrong."""
+    with tempfile.TemporaryDirectory() as temp:
+        code, output, errors = start([program, ecosystem, "scan", folder, "--output-format", "json"], temp)
+    start_of_json = output.find("{")
+    try:
+        report = as_dict(json.loads(output[start_of_json:] if start_of_json >= 0 else ""))
+        if code != 0 or report["errors"]:
+            raise ToolError(clean(str(next(iter(as_dict(report["errors"]).values()), "")) or reason(code, errors), 200))
+        label = report["risk_score"]["label"]
+        if label in ("no_risks_detected", "low"):
+            return []
+        # Its opinion is about the package as a whole. Even high risk is often a normal package, so this is never critical.
+        severity = {"suspicious": "medium"}.get(label, "high")
+        found = {}
+        for risk in as_list(report["risks"]):
+            path = str(risk["file_path"])
+            found.setdefault((risk["threat_rule"], path), RepoFile(path).flag(
+                severity, "acts-like-malware", clean("GuardDog: " + str(risk["threat_description"]), 200), risk["threat_rule"]))
+        findings = list(found.values()) or [RepoFile(".").flag(severity, "acts-like-malware", "GuardDog calls this package " + clean(label, 40))]
+    except (ValueError, KeyError, TypeError, AttributeError):
+        raise ToolError(reason(code, errors)) from None
+    for finding in findings:
+        finding["tool"] = "guarddog"
+    return findings
 
 
 def is_malicious(vulnerability):

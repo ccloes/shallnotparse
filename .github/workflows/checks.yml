@@ -90,6 +90,10 @@ jobs:
           chmod +x osv-scanner
           if [ "$RUNNER_OS" = macOS ]; then sudo installer -pkg clamav.pkg -target /; else sudo dpkg --install clamav.deb; fi
           printf '%s\n' "$PWD" /usr/local/clamav/bin >> "$GITHUB_PATH" # the second is where macOS puts ClamAV
+      - name: Install GuardDog
+        run: |
+          uv tool install --no-config --python 3.13 --exclude-newer 2026-12-24 guarddog==3.2.0
+          uv tool dir --bin >> "$GITHUB_PATH"
       - name: Tests with the real tools
         env:
           SHALLNOTPARSE_REAL_TOOLS: "1" # a missing tool fails instead of being skipped
