@@ -35,6 +35,8 @@ So the sandboxes give it none of these to use. They don't try to recognize an at
 | `claude` | `api.anthropic.com`, `claude.ai`, `platform.claude.com` | This repo's `.git`, read-only | The Claude Code sign-in that you make inside |
 | `ai-review` | The four AI providers | The scanned repo and the tool, read-only | The ones in your keys file |
 
+`scan` has no network, so `--deps` can't download anything in there. It then says that the dependencies were not checked.
+
 In all of them:
 
 - **No folder of yours can be written to.** `shell` and `claude` share a clone that lives in a Docker volume.

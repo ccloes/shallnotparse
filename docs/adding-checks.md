@@ -135,7 +135,7 @@ Use a new rule name for a new kind of finding. Repeats of one rule cost less eac
 
 The scanner reads repos that may be hostile.
 
-- **Run nothing and open nothing.** Use only what the check is given. No subprocesses, no network, no `open()`. Other tools are started only in `shallnotparse/external.py`.
+- **Run nothing and open nothing.** Use only what the check is given. No subprocesses, no network, no `open()`. Other tools are started only in `shallnotparse/external.py`, and only `shallnotparse/fetch_deps.py` downloads.
 - **Limit every repeat in a regex.** Write `\s{1,5}` and `[^\n]{0,200}`, not `\s+` and `.*`. Otherwise one crafted file can keep the scan busy for hours.
 - **Test with a cheap `in` before a slow regex on every file.** `hints` does this in `text_rule`.
 - **Expect any type in `config`.** `as_dict(value)` and `as_list(value)` return an empty one when the type is wrong.
