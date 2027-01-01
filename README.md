@@ -164,9 +164,11 @@ They don't look at Git history, where a deleted secret can remain, and they don'
 `--deps` scans the source of every dependency in the lockfiles, direct or not, before you install anything:
 
 ```bash
-uv tool install guarddog
+uv tool install --python 3.13 guarddog
 shallnotparse /path/to/repo --deps
 ```
+
+Use Python 3.13 for GuardDog for now, because some of its parts have no ready-made version for 3.14 and 3.15. uv fetches 3.13 if you don't have it, and your own Python stays as it is.
 
 1. **It reads the lockfiles itself and downloads each package from its registry.** It never starts npm, pip, cargo or go, because an install can run a package's own code, and so can `pip download`.
 2. **It checks each download against the hash in the lockfile** and unpacks plain files only, into a temporary folder that it deletes afterwards.
