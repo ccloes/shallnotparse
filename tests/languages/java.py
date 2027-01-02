@@ -8,12 +8,14 @@ SHOWN = [
 WARNS = [
     ("repo-program", {"gradle.properties": "org.gradle.java.home=tools/jdk\n"}),
     ("repo-program", {"gradle.properties": "org.gradle.jvmargs=-Xmx1g -javaagent:tools/a.jar\n"}),
+    ("repo-program", {"gradle.properties": "org.gradle.java.home: tools/jdk\r\n"}),
     ("repo-program", {".mvn/jvm.config": "-javaagent:tools/a.jar\n"}),
     ("build-download", {"build.gradle": "new URL(address).withInputStream { }\nfile.setExecutable(true)\n'./x'.execute()\n"}),
     ("language-handoff", {"build.gradle": "exec { commandLine 'python3', 'x.py' }\n"}),
     ("language-handoff", {"build.gradle": "System.load(\"$dir/libx.so\")\n", "libx.so": b"\x7fELF"}),
 ]
 QUIET = [
+    {"gradle.properties": "org.gradle.java.home =  /usr/lib/jvm/21\n"},
     {"gradle.properties": "org.gradle.java.home=/usr/lib/jvm/21\norg.gradle.jvmargs=-Xmx1g\n"},
     {".mvn/jvm.config": "-Xmx1g\n"},
     {"build.gradle": "plugins { id 'java' }\nexec { commandLine 'java', '-version' }\n"},

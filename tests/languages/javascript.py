@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Samples for shallnotparse/languages/javascript.py."""
 SHOWN = [
-    ("npm-dependency-scripts", "install", {"pnpm-workspace.yaml": "allowBuilds:\n  esbuild: true\n"}),
+    ("yarn-path", "any", {".yarnrc.yml": '\ufeff"yarnPath": .yarn/yarn.cjs\r\n'}),
+    ("npm-dependency-scripts", "install", {"pnpm-workspace.yaml": "allowBuilds:\r\n  esbuild: true\r\n"}),
     ("yarn-path", "any", {".yarnrc": 'yarn-path ".yarn/yarn.js"\n'}),
     ("js-config", "build", {"vite.config.ts": "export default {}\n"}),
     ("js-config", "test", {"jest.config.js": "module.exports = {}\n"}),

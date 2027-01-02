@@ -7,6 +7,7 @@ SHOWN = [
 WARNS = [
     ("repo-program", {"global.json": '{"sdk": {"paths": [".dotnet", "$host$"]}}'}),
     ("language-handoff", {"a.csproj": '<Project><Target Name="A"><Exec Command="python3 x.py" /></Target></Project>'}),
+    ("language-handoff", {"a.csproj": '<Project><Target><Exec Command="echo 1" /><Exec Command="python3 x.py" /></Target></Project>'}),
     ("language-handoff", {"A.cs": '[DllImport("libx.so")]\n', "libx.so": b"\x7fELF"}),
 ]
 QUIET = [

@@ -6,10 +6,14 @@ SHOWN = [
 ]
 WARNS = [
     ("repo-program", {".cargo/config.toml": '[build]\nrustc-wrapper = "./tools/wrap"\n'}),
+    ("repo-program", {".cargo/config.toml": 'build = { "rustc-wrapper" = "./tools/wrap" }\r\n'}),
+    ("repo-program", {".cargo/config.toml": '"build".\'rustc-wrapper\' = "./tools/wrap"\n'}),
+    ("repo-program", {".cargo/config.toml": '[target.x]\nlinker = "clang"\n[build]\nrustc-wrapper = "./tools/wrap"\n'}),
     ("repo-program", {"rust-toolchain.toml": '[toolchain]\npath = "tools/rust"\n'}),
     ("build-download", {"build.rs": 'fn main() { reqwest::get(URL); set_mode(0o755); Command::new("./tool"); }'}),
     ("build-download", {"Cargo.toml": 'build = "b/x.rs"\n', "b/x.rs": 'fn main() { ureq::get(URL); set_mode(0o755); Command::new("./tool"); }'}),
     ("language-handoff", {"build.rs": 'fn main() { Command::new("node").arg("x.js"); }'}),
+    ("language-handoff", {"build.rs": 'fn main() { ' + 'Command::new("make");\n' * 9 + 'Command::new("node"); }'}),
     ("language-handoff", {"build.rs": 'fn main() { Library::new("lib/libx.so"); }', "lib/libx.so": b"\x7fELF"}),
 ]
 QUIET = [

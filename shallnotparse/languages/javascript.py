@@ -1,7 +1,7 @@
 # Copyright 2026 Chad Cloes
 # SPDX-License-Identifier: Apache-2.0
 """JavaScript and TypeScript: npm, pnpm, Yarn, Bun, and settings files that are programs."""
-from shallnotparse.execution import QUOTE, Language
+from shallnotparse.execution import KEY, QUOTE, Language
 from shallnotparse.util import as_dict, as_list
 
 JAVASCRIPT = Language(__name__, "JavaScript and TypeScript", short="JavaScript", code=".js .mjs .cjs .jsx .ts .mts .cts .tsx .vue .svelte",
@@ -32,11 +32,11 @@ JAVASCRIPT.program("binding-gyp", "install", "binding.gyp", "npm builds it, with
 JAVASCRIPT.program("npm-extension", "any", ".npm-extension.mjs .npm-extension.cjs", "npm loads it", "npm ls")
 JAVASCRIPT.program("pnpmfile", "any", ".pnpmfile.cjs .pnpmfile.mjs", "pnpm loads it, also with `--ignore-scripts`", "pnpm list")
 JAVASCRIPT.setting("npmrc", "install", ".npmrc", "npm starts this program",
-                   r"^[ \t]{0,20}((?:git|script-shell|node-gyp|node-options|shell)[ \t]{0,5}=[^\n]{1,300})", "npm install --ignore-scripts",
-                   warn=("high", r"^(?:git|script-shell|node-gyp|shell)[ \t]{0,5}=[ \t]{0,5}[\"']?\.{1,2}/|^node-options[^\n]{0,200}(?:--require|--import|-r)[ =]",
+                   KEY + r"((?:git|script-shell|node-gyp|node-options|shell)[\"']?[ \t]{0,5}=[^\n]{1,300})", "npm install --ignore-scripts",
+                   warn=("high", r"^(?:git|script-shell|node-gyp|shell)[\"']?[ \t]{0,5}=[ \t]{0,5}[\"']?\.{1,2}/|^node-options[^\n]{0,200}(?:--require|--import|-r)[ =]",
                          "starts a program from the repo in place of a tool"))
-JAVASCRIPT.setting("yarn-path", "any", ".yarnrc.yml", "Yarn runs this file in place of itself", r"^yarnPath:[ \t]{0,5}([^\n#]{1,300})", "yarn --version", True)
-JAVASCRIPT.setting("yarn-path", "any", ".yarnrc.yml", "Yarn loads these plugins", r"^plugins:[ \t]{0,5}\n((?:[ \t-][^\n]{0,300}\n?){1,6})", "yarn --version", True)
+JAVASCRIPT.setting("yarn-path", "any", ".yarnrc.yml", "Yarn runs this file in place of itself", KEY + r"yarnPath[\"']?[ \t]{0,5}:[ \t]{0,5}([^\n#]{1,300})", "yarn --version", True)
+JAVASCRIPT.setting("yarn-path", "any", ".yarnrc.yml", "Yarn loads these plugins", r"^[\"']?plugins[\"']?:[ \t]{0,5}\n((?:[ \t-][^\n]{0,300}\n?){1,6})", "yarn --version", True)
 JAVASCRIPT.setting("yarn-path", "any", ".yarnrc", "Yarn runs this file in place of itself", r"^[ \t]{0,20}[\"']?yarn-path[\"']?[ \t]{1,5}([^\n]{1,300})", "yarn --version", True)
 JAVASCRIPT.setting("corepack", "any", ".corepack.env", "Corepack gets the package manager from any web address that `packageManager` names, and runs it",
                    r"(COREPACK_ENABLE_UNSAFE_CUSTOM_URLS[ \t]{0,5}=[ \t]{0,5}[\"']?[1t][^\n]{0,20})", "corepack yarn --version",
@@ -47,7 +47,7 @@ JAVASCRIPT.program("js-config", "build", "eslint.config.* .eslintrc.js .eslintrc
                    "The linter or formatter runs it, and so can your editor", "eslint --print-config a.js")
 JAVASCRIPT.program("js-config", "test", "vitest.config.* jest.config.* playwright.config.* cypress.config.* karma.conf.js",
                    "The test tool runs it", "jest --showConfig")
-JAVASCRIPT.setting("bun-preload", "test", "bunfig.toml", "Bun runs this before the program or the tests", r"^[ \t]{0,20}preload[ \t]{0,5}=[ \t]{0,5}([^\n]{1,300})", program=True)
+JAVASCRIPT.setting("bun-preload", "test", "bunfig.toml", "Bun runs this before the program or the tests", KEY + r"preload[\"']?[ \t]{0,5}=[ \t]{0,5}([^\n]{1,300})", program=True)
 JAVASCRIPT.leave_out("npx-local", "node_modules is scanned only with --include-deps")
 JAVASCRIPT.leave_out("pnpm-run-installs", "what it runs are the install scripts, which have a line")
 

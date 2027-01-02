@@ -1,7 +1,7 @@
 # Copyright 2026 Chad Cloes
 # SPDX-License-Identifier: Apache-2.0
 """Python: pip, uv, Poetry, PDM, Hatch, pytest, tox and friends."""
-from shallnotparse.execution import QUOTE, Language
+from shallnotparse.execution import KEY, QUOTE, Language
 
 PYTHON = Language(__name__, "Python", code=".py .pyi .pyx", tools="python python2 python3 py pip pip3 pipx uv uvx poetry pytest tox",
                   calls=r"\b(?:subprocess\.\w{1,20}|os\.(?:system|popen|exec\w{1,3}|spawn\w{1,4})|check_call|check_output|popen|self\.spawn)\(" + QUOTE,
@@ -14,7 +14,7 @@ MODULES = ("argparse ast base64 codecs collections configparser copy csv ctypes 
 
 PYTHON.program("python-build", "install", "setup.py", "pip and uv run it, also when they only download or plan", "pip install --dry-run .")
 PYTHON.setting("python-build", "install", "pyproject.toml", "pip and uv run a build program that lies in the repo",
-               r"^[ \t]{0,20}(backend-path[ \t]{0,5}=[^\n]{1,300})", program=True)
+               KEY + r"(backend-path[\"']?[ \t]{0,5}=[^\n]{1,300})", program=True)
 PYTHON.program("uv-project", "install", "hatch_build.py pdm_build.py", "Runs when the project is built, which `uv run` does first", "uv run true")
 PYTHON.setting("uv-project", "install", "pyproject.toml", "Poetry or PDM runs it",
                r"^\[tool\.(?:pdm\.scripts|poetry\.build)\][ \t]{0,5}\n([^\[\n][^\n]{0,300})")

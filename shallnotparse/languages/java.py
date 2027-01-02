@@ -11,11 +11,11 @@ SWAPPED = "starts a program or an agent from the repo in place of plain Java"
 
 JAVA.program("gradle-scripts", "build", "build.gradle build.gradle.kts settings.gradle settings.gradle.kts", "Gradle runs it before any task", "gradle help")
 JAVA.setting("gradle-properties", "any", "gradle.properties", "Gradle starts Java with this",
-             r"^[ \t]{0,20}(org\.gradle\.java\.home[ \t]{0,5}=[^\n]{1,300}|org\.gradle\.jvmargs[ \t]{0,5}=[^\n]{0,300}-(?:javaagent|agentpath|agentlib|XX:On)[^\n]{0,300})",
-             "gradle help", warn=("high", r"java\.home[ \t]{0,5}=[ \t]{0,5}(?![/~]|[a-z]:)|-(?:javaagent|agentpath|XX:On)", SWAPPED))
+             r"^[ \t]{0,20}(org\.gradle\.java\.home[ \t]{0,5}[=: \t][^\n]{1,300}|org\.gradle\.jvmargs[ \t]{0,5}[=: \t][^\n]{0,300}-(?:javaagent|agentpath|agentlib|XX:On)[^\n]{0,300})",
+             "gradle help", warn=("high", r"java\.home(?:[ \t]{0,5}[=:]|[ \t])[ \t]{0,5}(?![/~=: \t]|[a-z]:)|-(?:javaagent|agentpath|XX:On)", SWAPPED))
 JAVA.program("build-wrappers", "build", "gradlew mvnw", "The build tool's wrapper, which downloads the tool", "./gradlew --version")
 JAVA.setting("build-wrappers", "build", "gradle-wrapper.properties maven-wrapper.properties", "The wrapper downloads and runs this",
-             r"^[ \t]{0,20}distributionUrl[ \t]{0,5}=[ \t]{0,5}([^\n]{1,300})")
+             r"^[ \t]{0,20}distributionUrl[ \t]{0,5}[=: \t][ \t]{0,5}([^\n]{1,300})")
 JAVA.setting("maven-plugins", "build", "pom.xml", "Maven runs commands or scripts with this plugin",
              r"<artifactId>((?:exec-maven|maven-antrun|gmaven|gmavenplus|groovy-maven|maven-scripting|frontend-maven|download-maven)[\w-]{0,30})</artifactId>", "mvn validate")
 JAVA.setting("maven-folder", "any", ".mvn/jvm.config", "Maven starts Java with this", r"(-(?:javaagent|agentpath|agentlib|XX:On\w{1,30}=)[^\n]{0,300})", "mvn --version", True,

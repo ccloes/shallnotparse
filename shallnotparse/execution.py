@@ -13,6 +13,7 @@ import os
 import posixpath
 import re
 from fnmatch import fnmatchcase
+from itertools import islice
 
 from .files import RepoFile
 from .masking import mask_secrets
@@ -34,8 +35,9 @@ ORDER = list(WHEN)
 MAX_TEXT = 1_000_000  # a build file is shorter, and a regex over more would only slow the scan down
 MAX_SIZE = 100_000  # of one file, as it counts for the main language: generated files are long
 MAX_COMMAND = 2_000  # characters of a command in a JSON file
-MAX_CALLS = 3  # programs of other languages that one file starts
+MAX_MATCHES = 500  # of one setting in a file
 QUOTE = r"[ \t\n\[({&.]{0,20}[fru]?[\"'`]"  # the brackets, if any, and the quote before the name of a program
+KEY = r"(?:^|[{,])[ \t]{0,20}[\"']?"  # where the name of a setting starts, also in `"name" = 1` and `a = { name = 1 }`
 READY_MADE = "a compiled program"
 
 # A file that runs by itself and holds all three of these probably downloads a program and starts it.
@@ -167,12 +169,13 @@ class Execution:
         self.ways, self.handoffs, self.sizes = [], [], {}
         self.runs = {}  # path of a file that runs by itself -> (when, the Language that runs it)
         self.named = []  # (folders, command, when, Language): commands that run by themselves, and may name a file of the repo
+        self.started = set()
         self.starts, self.loads, self.downloads, self.binaries = [], [], [], set()  # judged at the end, when self.runs is known
 
     # ---- while the scanner walks ---------------------------------------
     def look(self, file):
         """Take in a text file. Yields findings for what lowers the grade."""
-        text = file.text[:MAX_TEXT]
+        text = file.text[:MAX_TEXT].replace("\r\n", "\n").lstrip("\ufeff")
         light = RepoFile(file.path)  # to keep without the text
         language = by_ending = self.endings.get(os.path.splitext(file.name)[1])
         parts = ["", *file.parts]  # so that "/tasks.py" matches only at the top of the repo
@@ -207,13 +210,14 @@ class Execution:
         elif callable(find):
             commands = listed(file, find)
             found = [("; ".join(commands), None)] if commands else []
-        else:  # the first match only, so that one long file doesn't bury the others
-            match = find.search(text)
-            found = [(match.group(1), line_at(text, match.start(1)))] if match else []
-        for command, line in found:
-            self.ways.append({"when": when, "way": way, "language": owner.title, "file": clean(file.path, 300), "line": line, "what": what,
-                              "command": show(command), "quiet": quiet, "program": program})
-            if warn and warn[1].search(command):
+        else:
+            found = [(match.group(1), line_at(text, match.start(1))) for match in islice(find.finditer(text), MAX_MATCHES)]
+        for number, (command, line) in enumerate(found):
+            bad = warn and warn[1].search(command)
+            if bad or not number:  # not every line, so that one long file doesn't bury the others
+                self.ways.append({"when": when, "way": way, "language": owner.title, "file": clean(file.path, 300), "line": line, "what": what,
+                                  "command": show(command), "quiet": quiet, "program": program})
+            if bad:
                 yield file.flag(warn[0], "repo-program", "This setting " + warn[2], command, line)
             if find is not None:
                 self.command(RepoFile(file.path), owner, when, command, line)
@@ -226,18 +230,23 @@ class Execution:
     def command(self, file, owner, when, command, line):
         """A command that runs by itself."""
         self.named.append((file.folders, command, when, owner))
-        for tool in {self.tools[match.group(1)].name: match.group(1) for match in self.program.finditer(command)}.values():
+        for match in self.program.finditer(command):
+            self.start(file, owner, match.group(1), when, command, line)
+
+    def start(self, file, owner, tool, when, command, line):
+        """A file starts this program. Each language counts once in a file, at the first place."""
+        what = file.path, when, self.tools[tool].name
+        if what not in self.started:
+            self.started.add(what)
             self.starts.append((file, owner, tool, when, command, line))
 
     def calls(self, file, text, language):
         """Programs and compiled libraries that a source file starts or loads."""
-        count = 0
         for match in language.calls.finditer(text) if language.calls else ():
             rest = text[match.end():match.end() + 200].split("\n")[0]
             program = self.program.match(rest)
-            if program and count < MAX_CALLS and self.tools[program.group(1)] is not language:
-                count += 1
-                self.starts.append((file, language, program.group(1), None, match.group(0) + rest, line_at(text, match.start())))
+            if program:
+                self.start(file, language, program.group(1), None, match.group(0) + rest, line_at(text, match.start()))
         for match in language.loads.finditer(text) if language.loads else ():
             self.loads.append((file, language, match.group(1), match.group(0), line_at(text, match.start())))
 
