@@ -43,4 +43,5 @@ ignore = [
 "aireview/transport.py" = ["S310"]  # it opens only the https addresses in providers/
 "shallnotparse/fetch_deps.py" = ["S310"]  # it opens only https addresses of the registries in HOSTS
 "shallnotparse/external.py" = ["S603"]  # it starts the tools that the user asked for, without a shell
+"research/try_execution.py" = ["S603", "S607"]  # it runs our own samples with Bash, in a temporary folder
 "tests/*" = ["S603"]                # the tests start the programs they test

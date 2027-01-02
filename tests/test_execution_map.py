@@ -1,0 +1,96 @@
+# Copyright 2026 Chad Cloes
+# SPDX-License-Identifier: Apache-2.0
+"""The map of how a repo runs code: its checks catch mistakes, and its samples can be tried again."""
+import contextlib
+import importlib.util
+import io
+import json
+import re
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+FOLDER = Path(__file__).resolve().parent.parent / "research"
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location("map_" + name, str(FOLDER / (name + ".py")))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+research, trying = load("research"), load("try_execution")
+
+
+class Mistakes(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.folder = Path(temporary.name) / "research"
+        shutil.copytree(str(FOLDER), str(self.folder), ignore=shutil.ignore_patterns("__pycache__"))
+
+    def faults(self, change):
+        """What the check says after a change to the map."""
+        path = self.folder / "execution.json"
+        original = path.read_text(encoding="utf-8")
+        data = json.loads(original)
+        change(data, next(way for way in data["ways"] if way["id"] == "make"))
+        path.write_text(json.dumps(data), encoding="utf-8")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            code = research.main(["build"], self.folder)
+        path.write_text(original, encoding="utf-8")
+        return output.getvalue() if code else ""
+
+    def test_mistakes_are_found(self):
+        for fault, change in (
+            ("make has a missing or unknown part: off", lambda data, way: way.pop("off")),
+            ("make: when takes these words", lambda data, way: way.update(when=["build", "open"])),
+            ("make: when takes these words", lambda data, way: way.update(when=["sometimes"])),
+            ("make: gate must be one of", lambda data, way: way.update(gate="maybe")),
+            ("make cites nobody2027", lambda data, way: way.update(cites=["nobody2027"])),
+            ("make: tested names the versions", lambda data, way: way.update(tested="")),
+            ("make: the sample never makes the file", lambda data, way: way["sample"].update(files={"Makefile": "all:\n"}, ran=["make"])),
+            ("an id is used twice", lambda data, way: data["ways"].append(way)),
+            ("surprises name nothing", lambda data, way: data["surprises"].append(["A claim", ["nothing"]])),
+            ("manuals.bib: nothing cites gnu2027execution", lambda data, way: way.update(cites=["gnu2027makefiles", "bashcompletion2027make"])),
+        ):
+            with self.subTest(fault=fault):
+                self.assertIn(fault, self.faults(change))
+
+    def test_no_change_is_no_fault(self):
+        self.assertEqual(self.faults(lambda data, way: None), "")
+
+
+class Samples(unittest.TestCase):
+    def test_a_sample_runs_as_the_map_says(self):
+        """This one needs only Python and Bash, so it runs everywhere."""
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = trying.main(["python-path"])
+        self.assertEqual(code, 0, output.getvalue())
+        self.assertRegex(output.getvalue(), r"5 commands: 5 as the map says, 0 different, 0 skipped")
+
+    def test_a_difference_is_reported(self):
+        way = {"id": "x", "sample": {"files": {"a": ""}, "needs": ["bash"], "ran": ["true"], "did_not": ["echo > @RAN@"]}}
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual([(row[1], row[2]) for row in trying.try_way(way, Path(folder))], [(True, False), (False, True)])
+
+    def test_a_missing_tool_is_skipped(self):
+        sample = {"files": {}, "needs": ["no-such-tool"], "ran": [], "setup": []}
+        self.assertEqual(trying.missing(sample, "cd x; no-such-tool --version"), "no-such-tool")
+        self.assertIsNone(trying.missing(sample, "true"))
+
+    def test_samples_stay_harmless(self):
+        """None names another site, downloads by itself or asks for more rights. A package manager may still fetch a package."""
+        for way in json.loads((FOLDER / "execution.json").read_text(encoding="utf-8"))["ways"]:
+            text = json.dumps(way["sample"] or "")
+            with self.subTest(way=way["id"]):
+                self.assertNotRegex(text, r"\b(curl|wget|nc|ssh|sudo)\b")
+                self.assertEqual(set(re.findall(r"https?://([^/\"'\\:]+)", text)) - {"127.0.0.1", "example.invalid"}, set())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -90,6 +90,23 @@ SOURCE_NEEDS = {"title", "author", "url", "urldate", "kind", "topic", "read", "s
 TOOL_NEEDS = {"title", "author", "url", "urldate", "kind", "added", "status", "what", "checks", "misses", "license",
               "release", "activity", "sends", "tested", "relation"}
 TOOL_FIELDS = COMMON | TOOL_NEEDS
+MANUAL_NEEDS = {"title", "author", "url", "urldate", "kind", "added", "status", "read", "shows"}  # they get no marks
+MANUAL_FIELDS = COMMON | MANUAL_NEEDS | {"version"}
+
+# When a repo's code runs, most surprising first. The ways in execution.json use these words.
+WHEN = {
+    "open": ("Open", "You open the folder in an editor, or enter it in a shell"),
+    "agent": ("Agent", "A coding agent starts in the folder"),
+    "look": ("Look", "A command that seems to only list, check or print something"),
+    "install": ("Install", "You install the project or its dependencies"),
+    "build": ("Build", "You build or compile it"),
+    "test": ("Test", "You run its tests"),
+    "run": ("Run", "You start the program, or a task by name"),
+    "git": ("Git", "You commit, check out or merge"),
+}
+ASKS = {"yes": "Yes", "no": "No", "partly": "In some cases"}
+WAY_PARTS = {"id", "group", "name", "files", "when", "how", "gate", "asks", "off", "dependencies", "read", "holds", "cites", "tested", "sample"}
+SAMPLE_PARTS = {"files", "needs", "setup", "ran", "did_not", "env"}
 
 HISTORY_HEADER = ["date", "list", "id", "rank", "score", "marks", "chads_rank", "change", "reason"]
 GENERATED = "<!-- Made by research.py from the data files. Edit those, then run: python3 -I research/research.py build -->\n"
@@ -169,7 +186,9 @@ class Collection:
         self.folder = Path(folder)
         self.sources = load_bib(self.folder / "sources.bib")
         self.tools = load_bib(self.folder / "tools.bib")
+        self.manuals = load_bib(self.folder / "manuals.bib")
         self.isolation = json.loads((self.folder / "isolation.json").read_text(encoding="utf-8"))
+        self.execution = json.loads((self.folder / "execution.json").read_text(encoding="utf-8"))
         self.groups = {row["name"]: row["type"] for row in load_csv(self.folder / "groups.csv", ["name", "type"])}
         self.same = load_csv(self.folder / "people.csv", ["name", "also", "works", "basis"])
         self.marks = load_csv(self.folder / "marks.csv", ["list", "id", "marks", "reason"])
@@ -399,6 +418,47 @@ def check_source(entry):
         yield "no year: say in remark why"
 
 
+def check_manual(entry):
+    fields = entry["fields"]
+    yield from check_entry(entry, MANUAL_NEEDS, MANUAL_FIELDS)
+    if not KEY.fullmatch(entry["id"]):
+        yield "a key has only lowercase letters, digits and hyphens"
+    if fields.get("kind") != "documentation":
+        yield "kind must be documentation: anything else goes into sources.bib"
+    if fields.get("read") not in READ:
+        yield "read must be one of: %s" % ", ".join(READ)
+
+
+def check_execution(collection, known):
+    data = collection.execution
+    ways = {way.get("id"): way for way in data["ways"]}
+    if len(ways) != len(data["ways"]):
+        yield "execution.json: an id is used twice"
+    for way in data["ways"]:
+        name = "execution.json: %s" % way.get("id")
+        if set(way) != WAY_PARTS:
+            yield "%s has a missing or unknown part: %s" % (name, ", ".join(sorted(set(way) ^ WAY_PARTS)))
+            continue
+        yield from ("%s cites %s, which is not in the collection" % (name, key) for key in way["cites"] if key not in known)
+        if not KEY.fullmatch(way["id"]) or not way["cites"] or not way["files"]:
+            yield "%s needs a plain id, its files and a source" % name
+        if not way["when"] or [word for word in WHEN if word in way["when"]] != way["when"]:
+            yield "%s: when takes these words, in this order: %s" % (name, " ".join(WHEN))
+        if way["gate"] not in ASKS:
+            yield "%s: gate must be one of: %s" % (name, ", ".join(ASKS))
+        if bool(way["sample"]) != bool(way["tested"]):
+            yield "%s: tested names the versions that ran the sample, so it needs one, and a sample needs it" % name
+        if way["sample"]:
+            sample = way["sample"]
+            if not {"files", "needs", "ran"} <= set(sample) <= SAMPLE_PARTS or not sample["ran"]:
+                yield "%s: the sample has a missing or unknown part" % name
+            if "@RAN@" not in json.dumps(sample):
+                yield "%s: the sample never makes the file @RAN@" % name
+    yield from ("execution.json: surprises name %s, which is not a way" % key for _, keys in data["surprises"] for key in keys if key not in ways)
+    cites = {key for way in data["ways"] for key in way.get("cites", ())} | cited(json.dumps(data))
+    yield from ("manuals.bib: nothing cites %s" % key for key in collection.ids("manuals") if key not in cites)
+
+
 def check(collection, pages=True):
     """Every problem found, as text."""
     faults = []
@@ -408,14 +468,16 @@ def check(collection, pages=True):
             faults += ["%s: %s: %s" % (entry["where"], entry["id"], fault) for fault in found]
             if not KEY.fullmatch(entry["id"]):
                 faults.append("%s: a key has only lowercase letters, digits and hyphens" % entry["where"])
-    everything = [key for name in MARKED for key in collection.ids(name)]
+    for entry in collection.manuals:
+        faults += ["%s: %s: %s" % (entry["where"], entry["id"], fault) for fault in check_manual(entry)]
+    everything = [key for name in (*MARKED, "manuals") for key in collection.ids(name)]
     faults += ["%s is used twice as a key" % key for key, count in Counter(everything).items() if count > 1]
-    links = Counter(entry["fields"].get("url") for entry in collection.sources + collection.tools)
+    links = Counter(entry["fields"].get("url") for entry in collection.sources + collection.tools + collection.manuals)
     faults += ["%s is listed twice" % link for link, count in links.items() if count > 1]
     if faults:
         return faults
 
-    known = set(collection.ids("sources")) | set(collection.ids("tools"))
+    known = set(collection.ids("sources")) | set(collection.ids("tools")) | set(collection.ids("manuals"))
     for approach in collection.isolation["approaches"]:
         faults += ["isolation.json: %s cites %s, which is not in sources.bib or tools.bib" % (approach["id"], key)
                    for key in cited(json.dumps(approach)) | set(approach["cites"]) if key not in known]
@@ -424,7 +486,8 @@ def check(collection, pages=True):
     faults += ["isolation.json cites %s, which is not in sources.bib or tools.bib" % key
                for key in cited(json.dumps(collection.isolation)) if key not in known]
     faults += ["%s: %s cites %s, which is not in the collection" % (entry["where"], entry["id"], key)
-               for entry in collection.sources + collection.tools for key in sorted(cited(" ".join(entry["fields"].values()))) if key not in known]
+               for entry in collection.sources + collection.tools + collection.manuals for key in sorted(cited(" ".join(entry["fields"].values()))) if key not in known]
+    faults += check_execution(collection, known)
     named = set(group_works(collection))
     faults += ["groups.csv: %s is missing" % name for name in sorted(named - set(collection.groups))]
     faults += ["groups.csv: no source names %s" % name for name in sorted(set(collection.groups) - named)]
@@ -514,7 +577,7 @@ def table(header, rows):
 
 
 def link(collection, key):
-    page = "tools.md" if key in collection.ids("tools") else "isolation.md" if key in collection.ids("isolation") else "sources.md"
+    page = next((name + ".md" for name in ("tools", "isolation", "manuals") if key in collection.ids(name)), "sources.md")
     return "[%s](%s#%s)" % (key, page, key)
 
 
@@ -651,6 +714,71 @@ def isolation_page(collection):
     return "\n".join(out)
 
 
+def execution_page(collection):
+    data = collection.execution
+    text = lambda value: with_links(collection, value)  # noqa: E731
+    jump = lambda way: "[%s](#%s)" % (way["name"], way["id"])  # noqa: E731
+    code = lambda values: ", ".join("`%s`" % value for value in values)  # noqa: E731
+    ways = data["ways"]
+    tested = [way for way in ways if way["sample"]]
+    groups = list(dict.fromkeys(way["group"] for way in ways))
+    out = [GENERATED, "# How a repo runs code on your machine\n", "\n\n".join(text(part) for part in data["summary"]) + "\n",
+           "The map has %d ways in. We tried %d with harmless samples of our own, and only read about the other %d. "
+           "The manuals are in [manuals.md](manuals.md).\n" % (len(ways), len(tested), len(ways) - len(tested)),
+           "## What may surprise you\n", "\n".join("- %s (%s)" % (text(claim), ", ".join("[%s](#%s)" % (key, key) for key in keys))
+                                                       for claim, keys in data["surprises"]) + "\n",
+           "## Look without setting it off\n", "\n".join("%d. %s" % (n, text(step)) for n, step in enumerate(data["look"], 1)) + "\n",
+           "## When it runs\n", "From the least expected moment to the most. A way in can count in several rows.\n",
+           table(["When", "What you do", "Ways in"], [("**%s**" % title, meaning, sum(word in way["when"] for way in ways))
+                                                      for word, (title, meaning) in WHEN.items()])]
+    for word in ("open", "agent", "look"):
+        out.append("**%s:** %s\n" % (WHEN[word][0], ", ".join("[%s](#%s)" % (way["id"], way["id"]) for way in ways if word in way["when"])))
+    for group in groups:
+        members = [way for way in ways if way["group"] == group]
+        out += ["## %s\n" % group, table(["Way in", "Files", "When", "Asks first?", "Tried"], [
+            (jump(way), code(way["files"]), ", ".join(WHEN[word][0] for word in way["when"]), ASKS[way["gate"]], "Yes" if way["sample"] else "Only read")
+            for way in members])]
+        for way in members:
+            lines = ["### %s\n" % way["id"], "**%s.** %s\n" % (way["name"], text(way["how"])),
+                     "- **Files:** %s" % code(way["files"]), "- **Asks first?** %s" % text(way["asks"]),
+                     "- **Switch it off:** %s" % text(way["off"]), "- **From a dependency?** %s" % text(way["dependencies"]),
+                     "- **Look safely:** %s" % text(way["read"])]
+            if way["sample"]:
+                lines.append("- **Our sample ran with:** %s" % code(way["sample"]["ran"]))
+                if way["sample"].get("did_not"):
+                    lines.append("- **It didn't run with:** %s" % code(way["sample"]["did_not"]))
+                lines.append("- **Tried with:** %s, on %s" % (way["tested"], data["tried"]))
+            else:
+                lines.append("- **Not tried,** only read about")
+            lines += ["- **Holds for:** %s" % text(way["holds"]), "- **Sources:** %s" % ", ".join(link(collection, key) for key in way["cites"])]
+            out.append("\n".join(lines) + "\n")
+    out += ["## Left out\n", "\n".join("- %s" % text(part) for part in data["left_out"]) + "\n"]
+    return "\n".join(out)
+
+
+def manuals_page(collection):
+    used = {}
+    for way in collection.execution["ways"]:
+        for key in way["cites"]:
+            used.setdefault(key, []).append("[%s](execution.md#%s)" % (way["id"], way["id"]))
+    out = [GENERATED, "# Manuals\n",
+           "%d pages from the makers of the tools, which [the map of how a repo runs code](execution.md) rests on. The data is in [manuals.bib](manuals.bib). "
+           "They are not ranked: a tool's own manual is the first place to ask what the tool does.\n" % len(collection.manuals)]
+    for entry in collection.manuals:
+        fields = entry["fields"]
+        lines = ["### %s\n" % entry["id"], '%s. ["%s"](%s).\n' % (" and ".join(authors(entry)), plain(fields["title"]), fields["url"]),
+                 "- **What it covers:** %s" % prose(collection, fields["shows"]), "- **Used for:** %s" % ", ".join(used.get(entry["id"], ["the summary"]))]
+        if "version" in fields:
+            lines.append("- **Version:** %s" % plain(fields["version"]))
+        if "date" in fields:
+            lines.append("- **Date on the page:** %s" % fields["date"])
+        lines.append("- **Checked:** opened %s, %s" % (opened(fields), READ[fields["read"]]))
+        if "remark" in fields:
+            lines.append("- **Remark:** %s" % prose(collection, fields["remark"]))
+        out.append("\n".join(lines) + "\n")
+    return "\n".join(out)
+
+
 def people_page(collection):
     records = people(collection)
     works = group_works(collection)
@@ -711,7 +839,8 @@ def rankings_page(collection):
 
 def build(collection):
     return {"sources.md": sources_page(collection), "tools.md": tools_page(collection), "isolation.md": isolation_page(collection),
-            "people-and-groups.md": people_page(collection), "rankings.md": rankings_page(collection)}
+            "people-and-groups.md": people_page(collection), "rankings.md": rankings_page(collection),
+            "execution.md": execution_page(collection), "manuals.md": manuals_page(collection)}
 
 
 def main(arguments, folder=None):
@@ -732,8 +861,8 @@ def main(arguments, folder=None):
     if faults:
         print("\n".join(faults), file=sys.stderr)
         return 1
-    print("OK: %d sources, %d tools, %d isolation approaches, last ranking %s" % (
-        len(collection.sources), len(collection.tools), len(collection.isolation["approaches"]), collection.last()[0]))
+    print("OK: %d sources, %d tools, %d isolation approaches, %d ways to run code, last ranking %s" % (
+        len(collection.sources), len(collection.tools), len(collection.isolation["approaches"]), len(collection.execution["ways"]), collection.last()[0]))
     return 0
 
 

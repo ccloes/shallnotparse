@@ -1,0 +1,3832 @@
+{
+ "summary": [
+  "To work on a repo is to run it. Installing, building and testing do that openly. This map is about where else it happens, in each language and tool, and about what you can do to look first.",
+  "Three things come back in every language:",
+  "1. **Listing is often running.** Where the build file is a program, as in Ruby, Python, Gradle, Elixir or Zig, a tool has to run it to tell you what is in it.\n2. **A setting can name a program.** A file that looks like plain settings, such as `.yarnrc.yml`, `.cargo/config.toml` or `.mvn/jvm.config`, can replace a part of the tool with a program from the repo.\n3. **Permission can come with the repo.** Package managers now block the install scripts of dependencies, but the list of exceptions is a file in the repo. The repo's own scripts still run.",
+  "Having one of these files says nothing bad about a repo, because nearly every repo has some. What counts is what they do."
+ ],
+ "tried": "January 2, 2027",
+ "surprises": [
+  [
+   "`npm install --dry-run` runs the repo's own `prepare` script, and npm 12's block on install scripts covers only dependencies.",
+   [
+    "npm-root-scripts"
+   ]
+  ],
+  [
+   "`yarn --version` can run a program from the repo.",
+   [
+    "yarn-path"
+   ]
+  ],
+  [
+   "`mvn --version` can too, from one line in `.mvn/jvm.config`, and so can `dotnet --version`, from `global.json`.",
+   [
+    "maven-folder",
+    "dotnet-sdk-path"
+   ]
+  ],
+  [
+   "Pressing Tab after `make` runs commands from the Makefile, and so does `make -n`, which should only print them.",
+   [
+    "make"
+   ]
+  ],
+  [
+   "`git status` can run a program when you stand in a folder that hides a second repository. That folder comes with a normal clone.",
+   [
+    "git-bare-inside"
+   ]
+  ],
+  [
+   "`pip install --dry-run .` and `pip download .` run `setup.py`. So does `--only-binary :all:` on a folder.",
+   [
+    "python-build"
+   ]
+  ],
+  [
+   "`cargo tree` and `cargo metadata` start a program that `.cargo/config.toml` names, although they compile nothing.",
+   [
+    "cargo-config"
+   ]
+  ],
+  [
+   "Linters run code from the repo: RuboCop, ESLint, Pylint, mypy and Flake8. Ruff and Black don't.",
+   [
+    "ruby-tools",
+    "js-config",
+    "python-linters"
+   ]
+  ],
+  [
+   "`claude -p` runs the repo's hooks in a folder that nobody trusted, without a question.",
+   [
+    "claude-code-settings"
+   ]
+  ],
+  [
+   "mise trusts a file for good, even after it changes. direnv asks again after every change.",
+   [
+    "mise",
+    "direnv"
+   ]
+  ],
+  [
+   "Go is the exception. Downloading and building a Go package is designed to run none of its code.",
+   [
+    "go-build"
+   ]
+  ]
+ ],
+ "look": [
+  "**Read the files as text**, on the website or in an editor in its restricted mode. No tool that belongs to the project is needed for that.",
+  "**Look for the quiet files first:** settings that name a program. They are the ones in the table below that run on **Open** or **Look**.",
+  "**Download without installing:** `npm install --ignore-scripts`, `pnpm install --ignore-scripts --ignore-pnpmfile`, `composer install --no-scripts --no-plugins`, `cargo fetch`, `gem fetch`, `pip download --only-binary :all: --no-deps name`. Check the entry of each tool, because a settings file can undo this.",
+  "**Then run it in a box,** as [isolation.md](isolation.md) describes: everything above only delays the moment when the code runs."
+ ],
+ "ways": [
+  {
+   "id": "vscode-tasks",
+   "group": "Editors and shells",
+   "name": "VS Code tasks on folder open",
+   "files": [
+    ".vscode/tasks.json"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "A task whose `runOptions.runOn` is `folderOpen`.",
+   "gate": "partly",
+   "asks": "Two gates. The folder must be trusted, and then VS Code asks once for each workspace. The second question has been the default since 1.109 (February 2026). Since 1.126 (June 2026) an unknown folder opens in Restricted Mode without a dialog.",
+   "off": "Stay in Restricted Mode, or set `task.allowAutomaticTasks` to `off` and answer no.",
+   "dependencies": "No, only the opened folder.",
+   "read": "Restricted Mode is made for reading.",
+   "holds": "VS Code docs of December 15, 2026",
+   "cites": [
+    "vscode2026tasks",
+    "vscode2026automatic",
+    "microsoft2026trust",
+    "vscode2026trust"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "vscode-extensions",
+   "group": "Editors and shells",
+   "name": "VS Code extensions that load the project",
+   "files": [
+    "build.rs",
+    "build.gradle",
+    "pom.xml",
+    "CMakeLists.txt",
+    "eslint.config.js"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "Opening a trusted folder is enough. CMake Tools configures the project, rust-analyzer runs build scripts and macros, the ESLint extension loads the repo's config, and the Java extension imports the build.",
+   "gate": "partly",
+   "asks": "Only the question of trust for the folder. After that no extension asks again.",
+   "off": "`cmake.configureOnOpen`, `rust-analyzer.cargo.buildScripts.enable` with `rust-analyzer.procMacro.enable`, `java.import.gradle.enabled` and `eslint.enable`, each set to false.",
+   "dependencies": "Yes: rust-analyzer runs the build scripts of dependencies, and ESLint loads installed plugins.",
+   "read": "In Restricted Mode these extensions stay off, or the Java one reads syntax only.",
+   "holds": "Manuals and manifests read on Jan 2, 2027. Other editors start the same language servers, with or without a question",
+   "cites": [
+    "rustanalyzer2027security",
+    "rustanalyzer2027configuration",
+    "microsoft2027settings",
+    "microsoft2027readme",
+    "redhat2027package"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "jetbrains-open",
+   "group": "Editors and shells",
+   "name": "JetBrains IDEs on project open",
+   "files": [
+    ".idea/*",
+    "build.gradle",
+    "pom.xml"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "Importing a Gradle or Maven build runs its scripts. Startup tasks shared in `.idea` run too.",
+   "gate": "yes",
+   "asks": "Yes: trust the project, open it in Safe Mode, or don't open it. A project under a trusted folder opens without a question, and so does one opened from the command line without a window.",
+   "off": "Choose Safe Mode.",
+   "dependencies": "The import also loads build plugins.",
+   "read": "Safe Mode is made for reading.",
+   "holds": "IntelliJ IDEA 2026.3",
+   "cites": [
+    "jetbrains2026security",
+    "jetbrains2027projects"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "visual-studio-open",
+   "group": "Editors and shells",
+   "name": "Visual Studio on solution open",
+   "files": [
+    "*.csproj",
+    "*.sln",
+    "Directory.Build.props",
+    "Directory.Build.targets"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "Loading a project starts a hidden MSBuild run, a design-time build, to learn its settings.",
+   "gate": "partly",
+   "asks": "By default only for files that Windows has marked as downloaded from the web.",
+   "off": "Turn on the trust question for every location, under Environment, Security, Trust. There is no switch for design-time builds.",
+   "dependencies": "Yes: NuGet packages can add steps to design-time builds.",
+   "read": "Microsoft's advice is to open only sources you fully trust, because opening counts as building.",
+   "holds": "Visual Studio 2022 and later",
+   "cites": [
+    "microsoft2025settings",
+    "dotnet2027builds",
+    "microsoft2026practices"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "devcontainer-initialize",
+   "group": "Editors and shells",
+   "name": "Dev container: command on your own machine",
+   "files": [
+    "devcontainer.json",
+    ".devcontainer.json"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "`initializeCommand`. It runs on the host, before there is a container, and again on later starts.",
+   "gate": "partly",
+   "asks": "VS Code offers to reopen the folder in the container and asks for trust in the folder. The specification asks for nothing.",
+   "off": "Don't reopen in the container. No setting skips this command alone.",
+   "dependencies": "No.",
+   "read": "Read the file first.",
+   "holds": "Specification and VS Code docs read on Jan 2, 2027",
+   "cites": [
+    "devcontainers2026reference",
+    "vscode2027containers"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "devcontainer-inside",
+   "group": "Editors and shells",
+   "name": "Dev container: commands inside it",
+   "files": [
+    "devcontainer.json",
+    ".devcontainer.json"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "`onCreateCommand`, `updateContentCommand`, `postCreateCommand`, `postStartCommand` and `postAttachCommand`, the Dockerfile, and every Feature it names.",
+   "gate": "partly",
+   "asks": "The same question as above, and no other.",
+   "off": "Don't reopen in the container.",
+   "dependencies": "Yes: Features are downloaded and installed.",
+   "read": "Read the file, its Dockerfile and its Features.",
+   "holds": "Specification read on Jan 2, 2027. These run in the container, which still sees the repo and whatever the file mounts",
+   "cites": [
+    "devcontainers2026reference",
+    "vscode2026container"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "direnv",
+   "group": "Editors and shells",
+   "name": "direnv",
+   "files": [
+    ".envrc"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "The file is a Bash script. With direnv's hook in your shell, entering the folder runs it.",
+   "gate": "yes",
+   "asks": "Yes. The file stays blocked until `direnv allow`, and any change blocks it again. Files that it loads in turn are not covered by that.",
+   "off": "`direnv deny`, or no shell hook.",
+   "dependencies": "No.",
+   "read": "Read `.envrc`. A blocked file is not run.",
+   "holds": "direnv 2.32 and 2.38",
+   "cites": [
+    "direnv2027man",
+    "direnv2027cmd"
+   ],
+   "tested": "direnv 2.32.1",
+   "sample": {
+    "files": {
+     ".envrc": "touch @RAN@\n"
+    },
+    "needs": [
+     "direnv"
+    ],
+    "ran": [
+     "direnv allow; direnv export bash"
+    ],
+    "did_not": [
+     "direnv export bash",
+     "direnv status",
+     "direnv allow; echo '#' >> .envrc; direnv export bash"
+    ]
+   }
+  },
+  {
+   "id": "mise",
+   "group": "Editors and shells",
+   "name": "mise",
+   "files": [
+    "mise.toml",
+    ".mise.toml",
+    "mise/config.toml",
+    ".config/mise/config.toml"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "`[env]` with `_.source`, templates, `[hooks]` and tasks. With mise active in your shell, entering the folder is enough.",
+   "gate": "yes",
+   "asks": "Yes, once. **A file that you trusted stays trusted after it changes**, so a later `git pull` can add commands. With `CI` set, every file is trusted.",
+   "off": "Don't trust it. `MISE_PARANOID=1` asks again after every change, also in CI.",
+   "dependencies": "No.",
+   "read": "Read the file. An untrusted one is not loaded.",
+   "holds": "mise 2027.1.1",
+   "cites": [
+    "mise2027security",
+    "mise2027paranoid",
+    "mise2027hooks"
+   ],
+   "tested": "mise 2027.1.1",
+   "sample": {
+    "files": {
+     "mise.toml": "[env]\n_.source = \"./env.sh\"\n",
+     "env.sh": "touch @RAN@\n"
+    },
+    "needs": [
+     "mise"
+    ],
+    "ran": [
+     "mise trust -y; mise env",
+     "mise trust -y; echo '#' >> mise.toml; mise env",
+     "CI=1 mise env"
+    ],
+    "did_not": [
+     "mise env",
+     "mise ls"
+    ]
+   }
+  },
+  {
+   "id": "vim-modeline",
+   "group": "Editors and shells",
+   "name": "Vim modelines",
+   "files": [
+    "*"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "A line with `vim:` near the start or end of any text file.",
+   "gate": "no",
+   "asks": "Nothing asks, but only options can be set. Vim 9.2 allows a short list of harmless ones.",
+   "off": "`set nomodeline`.",
+   "dependencies": "Yes: any file you open.",
+   "read": "Vim's manual advises switching modelines off for text you don't trust.",
+   "holds": "Vim 9.2. Setting an option is not running code, so this is a way in only if Vim has a hole",
+   "cites": [
+    "vim2026options"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "vim-exrc",
+   "group": "Editors and shells",
+   "name": "Vim and Neovim: settings in the folder",
+   "files": [
+    ".vimrc",
+    ".exrc",
+    ".nvim.lua",
+    ".nvimrc"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "Starting the editor in the folder, if you have switched `exrc` on.",
+   "gate": "partly",
+   "asks": "Off by default. With it on, Vim runs the file without a question. Neovim asks.",
+   "off": "`set noexrc`, the default.",
+   "dependencies": "No.",
+   "read": "Read the file with another program.",
+   "holds": "Vim 9.2, Neovim 0.12",
+   "cites": [
+    "vim2026options",
+    "neovim2027options"
+   ],
+   "tested": "Vim 9.1",
+   "sample": {
+    "files": {
+     ".vimrc": "call writefile([], '@RAN@')\n",
+     "a.txt": ""
+    },
+    "needs": [
+     "vim"
+    ],
+    "ran": [
+     "echo 'set exrc' > ~/.vimrc; vim a.txt -T dumb -c 'qa!' </dev/null"
+    ],
+    "did_not": [
+     "vim -es a.txt -c 'qa!'"
+    ]
+   }
+  },
+  {
+   "id": "emacs-dir-locals",
+   "group": "Editors and shells",
+   "name": "Emacs directory variables",
+   "files": [
+    ".dir-locals.el",
+    ".dir-locals-2.el"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "An `eval` entry holds Lisp code. Visiting any file below the folder reads it.",
+   "gate": "yes",
+   "asks": "Yes, for everything that Emacs doesn't know to be safe.",
+   "off": "`enable-local-variables` set to `:safe` or nil.",
+   "dependencies": "Yes: any file you visit, also in a dependency's folder.",
+   "read": "The question shows the values first.",
+   "holds": "Emacs 29",
+   "cites": [
+    "gnu2027emacs"
+   ],
+   "tested": "Emacs 29.3",
+   "sample": {
+    "files": {
+     ".dir-locals.el": "((nil . ((eval . (write-region \"\" nil \"@RAN@\")))))\n",
+     "a.txt": ""
+    },
+    "needs": [
+     "emacs"
+    ],
+    "ran": [
+     "emacs --batch --eval '(setq enable-local-variables :all enable-local-eval t)' a.txt"
+    ],
+    "did_not": [
+     "emacs --batch a.txt"
+    ]
+   }
+  },
+  {
+   "id": "gdb-init",
+   "group": "Editors and shells",
+   "name": "GDB",
+   "files": [
+    ".gdbinit"
+   ],
+   "when": [
+    "run"
+   ],
+   "how": "Starting `gdb` in the folder.",
+   "gate": "no",
+   "asks": "Nothing asks, but GDB refuses files outside its safe path and says so.",
+   "off": "`set auto-load off`.",
+   "dependencies": "Yes: scripts beside a loaded library, within the safe path.",
+   "read": "`gdb -iex 'set auto-load off'`.",
+   "holds": "GDB 15.1. LLDB has the same file, `.lldbinit`, and doesn't load it by default",
+   "cites": [
+    "gnu2027auto",
+    "llvm2027lldb"
+   ],
+   "tested": "GDB 15.1",
+   "sample": {
+    "files": {
+     ".gdbinit": "shell touch @RAN@\n"
+    },
+    "needs": [
+     "gdb"
+    ],
+    "ran": [
+     "gdb -batch -iex 'set auto-load safe-path /'"
+    ],
+    "did_not": [
+     "gdb -batch"
+    ]
+   }
+  },
+  {
+   "id": "claude-code-settings",
+   "group": "Coding agents",
+   "name": "Claude Code: hooks and helpers",
+   "files": [
+    ".claude/settings.json",
+    ".claude/settings.local.json"
+   ],
+   "when": [
+    "agent"
+   ],
+   "how": "`hooks`, `statusLine`, `apiKeyHelper` and the other helpers, and `env`.",
+   "gate": "yes",
+   "asks": "Yes, when you start it by hand: trust in the folder. **With `claude -p`, as in scripts and CI, there is no question**, and hooks and helpers run in a folder that nobody trusted.",
+   "off": "`--setting-sources user` leaves the project's settings out.",
+   "dependencies": "No, only the repo.",
+   "read": "`--setting-sources user`, or read the file first.",
+   "holds": "Docs read on Jan 2, 2027",
+   "cites": [
+    "anthropic2027permissions",
+    "anthropic2027headless"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "agent-mcp-servers",
+   "group": "Coding agents",
+   "name": "MCP servers named in the repo",
+   "files": [
+    ".mcp.json",
+    ".cursor/mcp.json",
+    ".gemini/settings.json",
+    ".codex/config.toml"
+   ],
+   "when": [
+    "agent"
+   ],
+   "how": "Each server is a program that the agent starts.",
+   "gate": "partly",
+   "asks": "Claude Code asks for each server, but not with `claude -p`. Codex loads the file only for a trusted project. Gemini CLI goes by its folder trust.",
+   "off": "Claude Code: `--strict-mcp-config`. Codex and Gemini CLI: don't trust the folder.",
+   "dependencies": "The command often downloads a package, with npx or uvx.",
+   "read": "`claude mcp list` shows servers without starting them.",
+   "holds": "Docs read on Jan 2, 2027. Cursor's file was not confirmed in its current docs",
+   "cites": [
+    "anthropic2027mcp",
+    "openai2027advanced",
+    "google2027configuration"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "codex-hooks",
+   "group": "Coding agents",
+   "name": "Codex: hooks",
+   "files": [
+    ".codex/config.toml",
+    ".codex/hooks.json"
+   ],
+   "when": [
+    "agent"
+   ],
+   "how": "Hooks run when a session starts and at each event.",
+   "gate": "yes",
+   "asks": "Yes, twice: trust in the project, then a review of each hook. A changed hook has to be reviewed again.",
+   "off": "Don't trust the project, or set `hooks = false` under `[features]`.",
+   "dependencies": "Plugins can bring hooks.",
+   "read": "An untrusted project can still be read.",
+   "holds": "Docs read on Jan 2, 2027",
+   "cites": [
+    "openai2027hooks",
+    "openai2027mode"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "gemini-settings",
+   "group": "Coding agents",
+   "name": "Gemini CLI: hooks and tool discovery",
+   "files": [
+    ".gemini/settings.json"
+   ],
+   "when": [
+    "agent"
+   ],
+   "how": "`hooks`, and the commands under `tools.discoveryCommand` and `tools.callCommand`.",
+   "gate": "partly",
+   "asks": "Folder trust, with a dialog that lists what it found. Google's pages disagree on whether that is on by default.",
+   "off": "Don't trust the folder.",
+   "dependencies": "No.",
+   "read": "The dialog lists the repo's commands first.",
+   "holds": "Docs read on Jan 2, 2027",
+   "cites": [
+    "google2027folders",
+    "google2027configuration"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "other-agent-hooks",
+   "group": "Coding agents",
+   "name": "Copilot, Cursor, Kiro and OpenCode",
+   "files": [
+    ".github/hooks/*.json",
+    ".github/copilot/settings.json",
+    ".cursor/hooks.json",
+    ".kiro/hooks/*.json",
+    ".opencode/plugins/*"
+   ],
+   "when": [
+    "agent"
+   ],
+   "how": "Hooks at the start of a session and at events. OpenCode loads plugins, which are programs, when it starts.",
+   "gate": "partly",
+   "asks": "Copilot: trust in the folder. Cursor: workspace trust is off by default. Kiro: without a person there, hooks load unless you say that the folder is untrusted. OpenCode: its manual describes no question.",
+   "off": "Kiro: `--workspace-trust=untrusted`. Copilot: `disableAllHooks`. Cursor: switch workspace trust on.",
+   "dependencies": "OpenCode also downloads packages that its config names.",
+   "read": "Read the files first.",
+   "holds": "Docs read on Jan 2, 2027. Cursor's docs now stand under the name Grok Build",
+   "cites": [
+    "github2027hooks",
+    "xai2027hooks",
+    "kiro2027headless",
+    "opencode2027plugins"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "git-hooks",
+   "group": "Git",
+   "name": "Git hooks",
+   "files": [
+    ".git/hooks/*"
+   ],
+   "when": [
+    "git"
+   ],
+   "how": "Any file there that can be executed: on commit, checkout, merge, push and more.",
+   "gate": "no",
+   "asks": "Nothing asks. But `git clone` brings no hooks, so they come only with a folder that someone copied or packed, or from a tool that installs them.",
+   "off": "`git -c core.hooksPath=/dev/null ...`, and `--no-verify` for some.",
+   "dependencies": "No. Each submodule has its own.",
+   "read": "`git clone --no-local folder copy` gives a copy without them.",
+   "holds": "Git 2.98 docs",
+   "cites": [
+    "git2026githooks",
+    "git2027manual"
+   ],
+   "tested": "Git 2.43.0",
+   "sample": {
+    "files": {
+     "hook": "#!/bin/sh\ntouch @RAN@\n"
+    },
+    "needs": [
+     "git"
+    ],
+    "setup": [
+     "git init -q . && git config user.name a && git config user.email a && cp hook .git/hooks/post-checkout && chmod +x .git/hooks/post-checkout && git add . && git commit -qm a"
+    ],
+    "ran": [
+     "git checkout -q -b b"
+    ],
+    "did_not": [
+     "git status",
+     "git clone -q . ../copy",
+     "git -c core.hooksPath=/dev/null checkout -q -b b"
+    ]
+   }
+  },
+  {
+   "id": "git-config",
+   "group": "Git",
+   "name": "Git settings that name a program",
+   "files": [
+    ".git/config"
+   ],
+   "when": [
+    "open",
+    "look",
+    "git"
+   ],
+   "how": "`core.fsmonitor` and others. **`git status` is enough to run it**, and many shell prompts call that as you enter a folder.",
+   "gate": "no",
+   "asks": "Nothing asks. But a clone brings no config. It takes a copied or packed `.git` folder.",
+   "off": "`git -c core.fsmonitor=false ...` for that one setting.",
+   "dependencies": "No.",
+   "read": "Clone the folder, and work in the clone.",
+   "holds": "Git 2.98 docs",
+   "cites": [
+    "git2026gitsecurityboundary",
+    "git2027core"
+   ],
+   "tested": "Git 2.43.0",
+   "sample": {
+    "files": {
+     "a": "a"
+    },
+    "needs": [
+     "git"
+    ],
+    "setup": [
+     "git init -q . && git config user.name a && git config user.email a && git add . && git commit -qm a && git config core.fsmonitor 'touch @RAN@;false'"
+    ],
+    "ran": [
+     "git status",
+     "git diff"
+    ],
+    "did_not": [
+     "git log",
+     "git branch",
+     "git -c core.fsmonitor=false status",
+     "git clone -q . ../copy; cd ../copy; git status"
+    ]
+   }
+  },
+  {
+   "id": "git-bare-inside",
+   "group": "Git",
+   "name": "A second Git repository hidden in a folder",
+   "files": [
+    "HEAD"
+   ],
+   "when": [
+    "open",
+    "look",
+    "git"
+   ],
+   "how": "A folder with `HEAD`, `config`, `objects` and `refs` is a repository of its own, and its `config` can name programs. **It survives a normal clone**, because to Git these are ordinary files.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`git config --global safe.bareRepository explicit`. This becomes the default in Git 3.0.",
+   "dependencies": "Yes: a submodule or a copied dependency can hold one.",
+   "read": "Look for folders with these names before you enter them.",
+   "holds": "Git 2.98 docs",
+   "cites": [
+    "git2027breakingchanges",
+    "git2027safe"
+   ],
+   "tested": "Git 2.43.0",
+   "sample": {
+    "files": {
+     "sub/HEAD": "ref: refs/heads/main\n",
+     "sub/config": "[core]\n\trepositoryformatversion = 0\n\tworktree = .\n\tfsmonitor = \"touch @RAN@;false\"\n",
+     "sub/objects/keep": "",
+     "sub/refs/keep": ""
+    },
+    "needs": [
+     "git"
+    ],
+    "setup": [
+     "git init -q . && git config user.name a && git config user.email a && git add . && git commit -qm a && git clone -q . ../clone"
+    ],
+    "ran": [
+     "cd ../clone/sub; git status",
+     "cd ../clone/sub; . /usr/lib/git-core/git-sh-prompt; GIT_PS1_SHOWDIRTYSTATE=1 __git_ps1"
+    ],
+    "did_not": [
+     "cd ../clone; git status",
+     "cd ../clone/sub; git -c safe.bareRepository=explicit status"
+    ]
+   }
+  },
+  {
+   "id": "git-attributes",
+   "group": "Git",
+   "name": "Filters in .gitattributes",
+   "files": [
+    ".gitattributes"
+   ],
+   "when": [
+    "git"
+   ],
+   "how": "It names a filter, a diff or a merge program, and your own Git config says what that name runs.",
+   "gate": "no",
+   "asks": "Nothing asks, but a name without a command in your config does nothing. So a repo can only start what you have set up, such as Git LFS.",
+   "off": "Don't add Git config because a repo asks for it.",
+   "dependencies": "Yes, a submodule too.",
+   "read": "Nothing needed.",
+   "holds": "Git 2.98 docs",
+   "cites": [
+    "git2027gitattributes"
+   ],
+   "tested": "Git 2.43.0",
+   "sample": {
+    "files": {
+     ".gitattributes": "* filter=x\n",
+     "a": "a"
+    },
+    "needs": [
+     "git"
+    ],
+    "setup": [
+     "git init -q ."
+    ],
+    "ran": [
+     "git config filter.x.clean 'touch @RAN@; cat'; git add ."
+    ],
+    "did_not": [
+     "git add .; git diff --cached"
+    ]
+   }
+  },
+  {
+   "id": "git-submodules",
+   "group": "Git",
+   "name": "Submodules",
+   "files": [
+    ".gitmodules"
+   ],
+   "when": [
+    "install",
+    "git"
+   ],
+   "how": "`git clone --recurse-submodules` and `git submodule update` fetch other repos. They bring code. Git refuses a command in `.gitmodules` itself.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "Clone without `--recurse-submodules`.",
+   "dependencies": "It is a kind of dependency: every way in this map applies to it as well.",
+   "read": "A plain clone leaves them out.",
+   "holds": "Git 2.98 docs",
+   "cites": [
+    "git2027gitmodules",
+    "git2027submodule"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "hook-managers",
+   "group": "Git",
+   "name": "Husky, pre-commit, Lefthook",
+   "files": [
+    ".husky/*",
+    ".pre-commit-config.yaml",
+    "lefthook.yml"
+   ],
+   "when": [
+    "install",
+    "git"
+   ],
+   "how": "These install the repo's own Git hooks. Husky does it from `prepare`, so **`npm install` is enough, and the next commit runs the repo's scripts**. Lefthook's npm package does it as it is installed. pre-commit waits for `pre-commit install`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`HUSKY=0`, `npm install --ignore-scripts`, `git commit --no-verify`.",
+   "dependencies": "pre-commit downloads and builds the hook repos that its file names.",
+   "read": "Read `package.json` and the hook files before you install.",
+   "holds": "Husky 9, pre-commit 4.7.0",
+   "cites": [
+    "husky2027howto",
+    "precommit2027manual",
+    "lefthook2027install"
+   ],
+   "tested": "npm 12.2.3, Git 2.43.0, pre-commit 4.7.0",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\", \"scripts\": {\"prepare\": \"git config core.hooksPath .husky\"}}",
+     ".husky/pre-commit": "#!/bin/sh\ntouch @RAN@\n",
+     ".pre-commit-config.yaml": "repos:\n- repo: local\n  hooks:\n  - {id: x, name: x, entry: touch @RAN@, language: system, always_run: true, pass_filenames: false}\n"
+    },
+    "needs": [
+     "npm",
+     "git",
+     "pre-commit"
+    ],
+    "setup": [
+     "git init -q . && git config user.name a && git config user.email a && chmod +x .husky/pre-commit && git add ."
+    ],
+    "ran": [
+     "npm install --silent; git commit -qm a",
+     "pre-commit install; git commit -qm a"
+    ],
+    "did_not": [
+     "git commit -qm a",
+     "pre-commit install",
+     "pre-commit validate-config"
+    ]
+   }
+  },
+  {
+   "id": "github-actions",
+   "group": "Git",
+   "name": "GitHub Actions",
+   "files": [
+    ".github/workflows/*.yml",
+    ".github/workflows/*.yaml"
+   ],
+   "when": [
+    "git"
+   ],
+   "how": "On GitHub's machines, not on yours: on a push, a pull request and other events.",
+   "gate": "partly",
+   "asks": "A new fork runs nothing until you switch its workflows on. A first-time contributor's pull request waits for approval. Workflows on `pull_request_target` don't wait.",
+   "off": "Ask for approval for every outside contributor, or switch Actions off.",
+   "dependencies": "Yes: every action that a workflow uses.",
+   "read": "Read the workflows before you approve a run.",
+   "holds": "GitHub docs read on Jan 2, 2027",
+   "cites": [
+    "github2027workflows",
+    "github2027forks"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "npm-root-scripts",
+   "group": "JavaScript and TypeScript",
+   "name": "Install scripts of the repo itself",
+   "files": [
+    "package.json"
+   ],
+   "when": [
+    "look",
+    "install"
+   ],
+   "how": "`scripts`: `preinstall`, `install`, `postinstall` and `prepare`, and `prepack` when packing. **npm 12 blocks only the scripts of dependencies, so these still run.** With npm, `npm install --dry-run`, `npm install --package-lock-only` and `npm pack --dry-run` run them too.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--ignore-scripts`, in npm, pnpm and Bun. Yarn 4: `--mode=skip-build`.",
+   "dependencies": "See the next entry.",
+   "read": "`npm install --ignore-scripts`, or `npm ls` and `npm outdated`.",
+   "holds": "npm 12.2.3, Jan 2, 2027",
+   "cites": [
+    "npm2027scripts",
+    "pnpm2027scripts",
+    "bun2027lifecycle",
+    "yarn2027scripts"
+   ],
+   "tested": "npm 12.2.3, pnpm 12.31.0, Yarn 4.19.0, Bun 1.5.0, Deno 2.9.10",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\", \"scripts\": {\"preinstall\": \"touch @RAN@\", \"prepare\": \"touch @RAN@\"}}"
+    },
+    "needs": [
+     "npm",
+     "pnpm",
+     "yarn",
+     "bun",
+     "deno"
+    ],
+    "ran": [
+     "npm install",
+     "npm install --dry-run",
+     "npm install --package-lock-only",
+     "npm pack --dry-run",
+     "npm publish --dry-run",
+     "pnpm install",
+     "bun install",
+     "yarn install"
+    ],
+    "did_not": [
+     "npm ls",
+     "npm outdated",
+     "npm install --ignore-scripts",
+     "pnpm install --ignore-scripts",
+     "pnpm install --dry-run",
+     "bun install --dry-run",
+     "bun install --ignore-scripts",
+     "yarn install --mode=skip-build",
+     "deno install"
+    ]
+   }
+  },
+  {
+   "id": "npm-dependency-scripts",
+   "group": "JavaScript and TypeScript",
+   "name": "Install scripts of dependencies",
+   "files": [
+    "package.json"
+   ],
+   "when": [
+    "install"
+   ],
+   "how": "The same scripts, in a package that the repo depends on.",
+   "gate": "partly",
+   "asks": "Off by default now: npm since 12.0 (July 2026), Yarn since 4.14 (April 2026), and pnpm, Bun and Deno. **The list of exceptions is a file in the repo**: `allowScripts` in `package.json`, `allowBuilds` in `pnpm-workspace.yaml`, `dependenciesMeta`, `trustedDependencies`. So a repo can arrive with the permission already given. npm 11 and Yarn 1 run them all.",
+   "off": "`--ignore-scripts`.",
+   "dependencies": "Yes, this is the case of dependencies.",
+   "read": "`npm install-scripts ls` lists what waits for permission.",
+   "holds": "npm 12.2.3, pnpm 12.31.0, Yarn 4.19.0",
+   "cites": [
+    "npm2027install",
+    "github2026npm",
+    "pnpm2027build",
+    "yarn2027blog",
+    "bun2027install",
+    "deno2027tutorial"
+   ],
+   "tested": "npm 12.2.3, pnpm 12.31.0, Yarn 4.19.0, Bun 1.5.0, Deno 2.9.10",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\", \"dependencies\": {\"dep\": \"file:./dep.tgz\"}}",
+     "allowed/package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\", \"dependencies\": {\"dep\": \"file:../dep.tgz\"}, \"allowScripts\": {\"file:../dep.tgz\": true}, \"trustedDependencies\": [\"dep\"], \"dependenciesMeta\": {\"dep\": {\"built\": true}}}",
+     "allowed/yarn.lock": "",
+     "allowed/pnpm-workspace.yaml": "allowBuilds:\n  'dep@file:../dep.tgz': true\n",
+     "d/package/package.json": "{\"name\":\"dep\",\"version\":\"1.0.0\",\"scripts\":{\"postinstall\":\"touch @RAN@\"}}"
+    },
+    "needs": [
+     "npm",
+     "pnpm",
+     "yarn",
+     "bun",
+     "deno"
+    ],
+    "setup": [
+     "tar czf dep.tgz -C d package && rm -r d"
+    ],
+    "ran": [
+     "cd allowed; npm install",
+     "cd allowed; pnpm install",
+     "cd allowed; yarn install",
+     "cd allowed; bun install"
+    ],
+    "did_not": [
+     "npm install",
+     "pnpm install",
+     "yarn install",
+     "bun install",
+     "deno install",
+     "cd allowed; npm install-scripts ls",
+     "cd allowed; npm install --ignore-scripts"
+    ]
+   }
+  },
+  {
+   "id": "binding-gyp",
+   "group": "JavaScript and TypeScript",
+   "name": "Native add-ons",
+   "files": [
+    "binding.gyp"
+   ],
+   "when": [
+    "install"
+   ],
+   "how": "**The file alone is enough, without any script in `package.json`**: npm, pnpm and Bun then build it with node-gyp. The file can also hold commands, in `<!(...)`, that run as it is read.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--ignore-scripts`, or `\"gypfile\": false`.",
+   "dependencies": "Blocked since npm 12 unless allowed.",
+   "read": "Read the file.",
+   "holds": "npm 12.2.3",
+   "cites": [
+    "npm2027scripts",
+    "gyp2027inputformatreference"
+   ],
+   "tested": "npm 12.2.3, pnpm 12.31.0, Bun 1.5.0",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\"}",
+     "binding.gyp": "{\"targets\":[{\"target_name\":\"x\",\"type\":\"none\",\"variables\":{\"v\":\"<!(touch @RAN@)\"}}]}\n"
+    },
+    "needs": [
+     "npm",
+     "pnpm",
+     "bun"
+    ],
+    "ran": [
+     "npm install",
+     "pnpm install",
+     "bun install"
+    ],
+    "did_not": [
+     "npm install --ignore-scripts",
+     "npm ls"
+    ]
+   }
+  },
+  {
+   "id": "npm-extension",
+   "group": "JavaScript and TypeScript",
+   "name": "npm extension file",
+   "files": [
+    ".npm-extension.mjs",
+    ".npm-extension.cjs"
+   ],
+   "when": [
+    "look",
+    "install"
+   ],
+   "how": "A program that npm loads before it works out the dependencies. **`npm ls` and `npm outdated` load it too**, and so does `npm pack` with `--ignore-scripts`.",
+   "gate": "no",
+   "asks": "Nothing asks. The manual says to use it only in repos you trust.",
+   "off": "`--ignore-extension`, or `--ignore-scripts` for an install.",
+   "dependencies": "No, only the repo's own.",
+   "read": "`npm ci` doesn't run it, says the manual.",
+   "holds": "npm 12.2.3",
+   "cites": [
+    "npm2027extension",
+    "npm2026bug"
+   ],
+   "tested": "npm 12.2.3",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\"}",
+     ".npm-extension.cjs": "require('fs').writeFileSync('@RAN@',''); module.exports = {transformManifest: m => m}\n"
+    },
+    "needs": [
+     "npm"
+    ],
+    "ran": [
+     "npm install",
+     "npm ls",
+     "npm outdated",
+     "npm pack --dry-run --ignore-scripts"
+    ],
+    "did_not": [
+     "npm install --ignore-scripts"
+    ]
+   }
+  },
+  {
+   "id": "npmrc",
+   "group": "JavaScript and TypeScript",
+   "name": "npm settings that name a program",
+   "files": [
+    ".npmrc"
+   ],
+   "when": [
+    "install",
+    "run"
+   ],
+   "how": "`git`, `script-shell` and `node-options`. `git = ./file` runs that file as soon as npm fetches a dependency from Git, **with `--ignore-scripts` too**.",
+   "gate": "no",
+   "asks": "Nothing asks. npm 12 refuses dependencies from Git by default, but the same file can allow them with `allow-git`.",
+   "off": "`--allow-git=none` on the command line.",
+   "dependencies": "The repo's own file counts. A dependency from Git can bring one as well.",
+   "read": "Read the file.",
+   "holds": "npm 12.2.3",
+   "cites": [
+    "npm2027config",
+    "github2026scripts"
+   ],
+   "tested": "npm 12.2.3",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\", \"dependencies\": {\"x\": \"git+https://example.invalid/x.git\"}}",
+     ".npmrc": "git=./program.sh\nallow-git=all\n",
+     "program.sh": "#!/bin/sh\ntouch @RAN@\nexit 1\n"
+    },
+    "needs": [
+     "npm"
+    ],
+    "setup": [
+     "chmod +x program.sh"
+    ],
+    "ran": [
+     "npm install",
+     "npm install --ignore-scripts"
+    ],
+    "did_not": [
+     "npm ls",
+     "npm install --allow-git=none"
+    ]
+   }
+  },
+  {
+   "id": "pnpmfile",
+   "group": "JavaScript and TypeScript",
+   "name": "pnpm hooks file",
+   "files": [
+    ".pnpmfile.cjs",
+    ".pnpmfile.mjs"
+   ],
+   "when": [
+    "look",
+    "install",
+    "test",
+    "run"
+   ],
+   "how": "A program that pnpm loads. **`pnpm list`, `pnpm why`, `pnpm outdated` and `pnpm audit` load it too, and `--ignore-scripts` doesn't stop it.**",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--ignore-pnpmfile`.",
+   "dependencies": "Packages under `configDependencies` can bring one.",
+   "read": "`pnpm install --ignore-scripts --ignore-pnpmfile`.",
+   "holds": "pnpm 12.31.0. More commands load it since 12.3",
+   "cites": [
+    "pnpm2027pnpmfile",
+    "pnpm2027dependencies"
+   ],
+   "tested": "pnpm 12.31.0",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\", \"scripts\": {\"test\": \"true\"}}",
+     ".pnpmfile.cjs": "require('fs').writeFileSync('@RAN@',''); module.exports = {hooks: {}}\n"
+    },
+    "needs": [
+     "pnpm"
+    ],
+    "ran": [
+     "pnpm install",
+     "pnpm install --ignore-scripts",
+     "pnpm list",
+     "pnpm why x",
+     "pnpm outdated",
+     "pnpm audit",
+     "pnpm test"
+    ],
+    "did_not": [
+     "pnpm --version",
+     "pnpm install --ignore-pnpmfile"
+    ]
+   }
+  },
+  {
+   "id": "pnpm-run-installs",
+   "group": "JavaScript and TypeScript",
+   "name": "pnpm installs before it runs",
+   "files": [
+    "package.json",
+    "pnpm-workspace.yaml"
+   ],
+   "when": [
+    "test",
+    "run"
+   ],
+   "how": "`pnpm test`, `pnpm run` and `pnpm exec` first install what is missing, with the repo's own install scripts.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`verifyDepsBeforeRun` set to `warn`.",
+   "dependencies": "As for an install.",
+   "read": "`pnpm install --ignore-scripts` first.",
+   "holds": "pnpm 12.31.0, the default since 11.0",
+   "cites": [
+    "pnpm2027build",
+    "pnpm2027releases"
+   ],
+   "tested": "pnpm 12.31.0",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\", \"scripts\": {\"test\": \"true\", \"postinstall\": \"touch @RAN@\"}, \"dependencies\": {\"is-odd\": \"3.0.1\"}}"
+    },
+    "needs": [
+     "pnpm"
+    ],
+    "ran": [
+     "pnpm test",
+     "pnpm exec true"
+    ],
+    "did_not": [
+     "pnpm list"
+    ]
+   }
+  },
+  {
+   "id": "yarn-path",
+   "group": "JavaScript and TypeScript",
+   "name": "Yarn's own program in the repo",
+   "files": [
+    ".yarnrc.yml",
+    ".yarnrc"
+   ],
+   "when": [
+    "look",
+    "install",
+    "build",
+    "test",
+    "run"
+   ],
+   "how": "`yarnPath` (`yarn-path` in Yarn 1) names a JavaScript file that takes over every Yarn command. **Even `yarn --version` runs it.** Files under `plugins:` are loaded in the same way.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`YARN_IGNORE_PATH=1`, for the path. Plugins have no switch.",
+   "dependencies": "No, only the repo.",
+   "read": "Read the two files. Don't run Yarn to look.",
+   "holds": "Yarn 4.19.0 and 1.22.22. The manuals read are those of Yarn 1 and 3",
+   "cites": [
+    "yarn2027yarnrc",
+    "yarn2027tutorial"
+   ],
+   "tested": "Yarn 4.19.0",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\"}",
+     ".yarnrc.yml": "yarnPath: ./program.cjs\n",
+     "program.cjs": "require('fs').writeFileSync('@RAN@','')\n",
+     "plugin/package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\"}",
+     "plugin/yarn.lock": "",
+     "plugin/.yarnrc.yml": "plugins:\n  - ./p.cjs\n",
+     "plugin/p.cjs": "require('fs').writeFileSync('@RAN@',''); module.exports = {name: 'p', factory: () => ({})}\n"
+    },
+    "needs": [
+     "yarn"
+    ],
+    "ran": [
+     "yarn --version",
+     "yarn config",
+     "cd plugin; yarn --version"
+    ],
+    "did_not": [
+     "YARN_IGNORE_PATH=1 yarn --version"
+    ]
+   }
+  },
+  {
+   "id": "corepack",
+   "group": "JavaScript and TypeScript",
+   "name": "Corepack",
+   "files": [
+    "package.json",
+    ".corepack.env"
+   ],
+   "when": [
+    "look",
+    "install",
+    "build",
+    "test",
+    "run"
+   ],
+   "how": "`packageManager` picks the version of Yarn or pnpm that Corepack downloads and runs. It can be a web address, if a setting allows that, and **the repo's own `.corepack.env` can turn that setting on**.",
+   "gate": "partly",
+   "asks": "Corepack asks before a download, in a terminal.",
+   "off": "`COREPACK_ENV_FILE=0` keeps Corepack from reading `.corepack.env`. Or use your own Yarn or pnpm.",
+   "dependencies": "No.",
+   "read": "Read both files.",
+   "holds": "Corepack 0.37.0. Node.js 25 and later come without it",
+   "cites": [
+    "nodejs2027readme"
+   ],
+   "tested": "Corepack 0.37.0",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\", \"packageManager\": \"yarn@http://127.0.0.1:48123/program.js\"}",
+     ".corepack.env": "COREPACK_ENABLE_UNSAFE_CUSTOM_URLS=1\n",
+     "program.js": "require('fs').writeFileSync('@RAN@','')\n"
+    },
+    "needs": [
+     "yarn",
+     "corepack",
+     "python3"
+    ],
+    "ran": [
+     "python3 -I -m http.server -b 127.0.0.1 48123 >/dev/null 2>&1 & sleep 1; corepack yarn --version; kill $!"
+    ],
+    "did_not": [
+     "rm .corepack.env; corepack yarn --version"
+    ],
+    "env": {
+     "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
+     "NO_PROXY": "127.0.0.1",
+     "no_proxy": "127.0.0.1"
+    }
+   }
+  },
+  {
+   "id": "npx-local",
+   "group": "JavaScript and TypeScript",
+   "name": "npx and committed programs",
+   "files": [
+    "node_modules/.bin/*"
+   ],
+   "when": [
+    "run"
+   ],
+   "how": "`npx name` takes the program from the repo's `node_modules/.bin` before it looks in the registry. A repo can commit that folder.",
+   "gate": "partly",
+   "asks": "npx asks before it downloads. It doesn't ask for a local program.",
+   "off": "None found.",
+   "dependencies": "Yes: programs of installed packages.",
+   "read": "Look for a committed `node_modules`.",
+   "holds": "npm 12.2.3",
+   "cites": [
+    "npm2027exec"
+   ],
+   "tested": "npm 12.2.3, Bun 1.5.0",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\"}",
+     "node_modules/.bin/cowsay": "#!/bin/sh\ntouch @RAN@\n"
+    },
+    "needs": [
+     "bunx",
+     "npx"
+    ],
+    "setup": [
+     "chmod +x node_modules/.bin/cowsay"
+    ],
+    "ran": [
+     "npx cowsay",
+     "npx --no cowsay",
+     "bunx cowsay"
+    ]
+   }
+  },
+  {
+   "id": "js-config",
+   "group": "JavaScript and TypeScript",
+   "name": "Settings files that are programs",
+   "files": [
+    "eslint.config.*",
+    ".eslintrc.js",
+    ".prettierrc.js",
+    ".prettierrc.cjs",
+    "prettier.config.*",
+    "vite.config.*",
+    "vitest.config.*",
+    "jest.config.*",
+    "webpack.config.*",
+    "babel.config.js",
+    "rollup.config.*",
+    "next.config.*"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "The tool runs the file to learn its settings. So **checking and listing run it too**: `eslint --print-config`, `prettier --check`, `jest --showConfig`, `vitest list`. Plugins that it names are loaded as well.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "ESLint: `--no-config-lookup`. Prettier: `--no-config`. Or name a config file of your own.",
+   "dependencies": "Plugins and shared configs come from installed packages.",
+   "read": "Read the file. Ruff, Black and TypeScript's own `tsc` run no code from the repo.",
+   "holds": "ESLint 10.17.0, Prettier 3.10.3, Jest 30.5.2, Vitest 5.1.2, webpack 5",
+   "cites": [
+    "eslint2027configuration",
+    "prettier2027configuration",
+    "vitest2027config",
+    "jest2027configuration",
+    "webpack2027configuration",
+    "microsoft2027plugins"
+   ],
+   "tested": "ESLint 10.17.0, Prettier 3.10.3, Jest 30.5.2, Vitest 5.1.2, TypeScript 7.1.2",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\"}",
+     "eslint.config.cjs": "require('fs').writeFileSync('@RAN@',''); module.exports = []\n",
+     ".prettierrc.cjs": "require('fs').writeFileSync('@RAN@',''); module.exports = {}\n",
+     "jest.config.cjs": "require('fs').writeFileSync('@RAN@',''); module.exports = {}\n",
+     "vitest.config.mjs": "import fs from 'fs'; fs.writeFileSync('@RAN@', ''); export default {}\n",
+     "a.js": "1\n",
+     "tsconfig.json": "{\"compilerOptions\": {\"plugins\": [{\"name\": \"./p\"}], \"noEmit\": true}, \"files\": [\"a.ts\"]}\n",
+     "p.js": "require('fs').writeFileSync('@RAN@','')\n",
+     "a.ts": "1\n"
+    },
+    "needs": [
+     "eslint",
+     "prettier",
+     "jest",
+     "vitest",
+     "tsc"
+    ],
+    "ran": [
+     "eslint --print-config a.js",
+     "prettier --check a.js",
+     "jest --showConfig",
+     "vitest list"
+    ],
+    "did_not": [
+     "eslint --no-config-lookup a.js",
+     "prettier --no-config --check a.js",
+     "tsc -p ."
+    ]
+   }
+  },
+  {
+   "id": "bun-preload",
+   "group": "JavaScript and TypeScript",
+   "name": "Bun settings",
+   "files": [
+    "bunfig.toml"
+   ],
+   "when": [
+    "test",
+    "run"
+   ],
+   "how": "`preload` names files that run before the program, and `[test] preload` before the tests. Bun also reads `.env` by itself.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--no-env-file` for `.env`. None found for `bunfig.toml`.",
+   "dependencies": "No.",
+   "read": "`bun install` and `bun build` don't run the preload files.",
+   "holds": "Bun 1.5.0",
+   "cites": [
+    "bun2027bunfig"
+   ],
+   "tested": "Bun 1.5.0",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\"}",
+     "bunfig.toml": "preload = [\"./x.ts\"]\n[test]\npreload = [\"./x.ts\"]\n",
+     "x.ts": "require('fs').writeFileSync('@RAN@','')\n",
+     "a.ts": "0\n",
+     "a.test.ts": ""
+    },
+    "needs": [
+     "bun"
+    ],
+    "ran": [
+     "bun a.ts",
+     "bun test"
+    ],
+    "did_not": [
+     "bun --version",
+     "bun install",
+     "bun build a.ts"
+    ]
+   }
+  },
+  {
+   "id": "python-build",
+   "group": "Python",
+   "name": "Building a package",
+   "files": [
+    "setup.py",
+    "pyproject.toml"
+   ],
+   "when": [
+    "look",
+    "install"
+   ],
+   "how": "pip and uv run `setup.py`, or the program that `build-backend` names, just to learn the package's name and needs. **So `pip install --dry-run .` and `pip download .` run it**, and with `backend-path` that program lies in the repo.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--only-binary :all:` for dependencies. **It doesn't cover a folder**: `pip install --only-binary :all: .` still builds.",
+   "dependencies": "Yes, every dependency that comes as source rather than as a wheel.",
+   "read": "`pip download --only-binary :all: --no-deps name` for a package from PyPI.",
+   "holds": "pip 26.3.1, uv 0.14.0",
+   "cites": [
+    "pip2027system",
+    "pip2027installs",
+    "pip2027download",
+    "python2015pep"
+   ],
+   "tested": "pip 26.3.1, uv 0.14.0",
+   "sample": {
+    "files": {
+     "setup.py": "from setuptools import setup\nopen('@RAN@', 'w').close()\nsetup(name='sample', version='1')\n",
+     "requirements.txt": "-e .\n"
+    },
+    "needs": [
+     "pip",
+     "uv"
+    ],
+    "ran": [
+     "pip install --dry-run --no-build-isolation .",
+     "pip install --dry-run --no-build-isolation -r requirements.txt",
+     "pip download --no-build-isolation --no-deps -d t .",
+     "pip install --no-build-isolation --only-binary :all: --target t .",
+     "uv pip compile setup.py"
+    ],
+    "did_not": [
+     "pip --version",
+     "pip list"
+    ]
+   }
+  },
+  {
+   "id": "uv-project",
+   "group": "Python",
+   "name": "uv, Poetry, PDM and Hatch projects",
+   "files": [
+    "pyproject.toml"
+   ],
+   "when": [
+    "look",
+    "install",
+    "test",
+    "run"
+   ],
+   "how": "**`uv run anything` and `uv sync` build and install the project first.** `uv lock` and `uv tree` build it when its version is worked out by code. PDM runs hooks from `[tool.pdm.scripts]` for `pdm lock`, and Poetry a build script for `poetry install`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "uv: `--no-install-project` and `--no-sync`. **`uv sync --no-build` still builds the project itself.** Poetry: `--no-root`.",
+   "dependencies": "Yes, those that come as source.",
+   "read": "`uv export` on a project with fixed metadata, or `uv sync --no-install-project --no-build`.",
+   "holds": "uv 0.14.0, Poetry 2.5.4, PDM 2.30.1, Hatch 1.18.2",
+   "cites": [
+    "uv2027sync",
+    "uv2027settings",
+    "poetry2027cli",
+    "pdm2027hooks",
+    "hatch2027custom"
+   ],
+   "tested": "uv 0.14.0, PDM 2.30.1",
+   "sample": {
+    "files": {
+     "pyproject.toml": "[build-system]\nrequires = []\nbuild-backend = \"b\"\nbackend-path = [\".\"]\n[project]\nname = \"sample\"\nversion = \"1\"\nrequires-python = \">=3.9\"\n[tool.pdm.scripts]\npre_lock = \"touch @RAN@\"\n",
+     "b.py": "open('@RAN@', 'w').close()\n",
+     "dynamic/pyproject.toml": "[build-system]\nrequires = []\nbuild-backend = \"b\"\nbackend-path = [\".\"]\n[project]\nname = \"sample\"\ndynamic = [\"version\"]\nrequires-python = \">=3.9\"\n",
+     "dynamic/b.py": "open('@RAN@', 'w').close()\n"
+    },
+    "needs": [
+     "uv",
+     "pdm"
+    ],
+    "ran": [
+     "uv run true",
+     "uv sync",
+     "uv sync --no-build",
+     "cd dynamic; uv lock",
+     "cd dynamic; uv tree",
+     "pdm lock"
+    ],
+    "did_not": [
+     "uv lock",
+     "uv tree",
+     "uv export",
+     "uv sync --no-install-project",
+     "uv run --no-sync true"
+    ],
+    "env": {
+     "UV_OFFLINE": "1"
+    }
+   }
+  },
+  {
+   "id": "python-pth",
+   "group": "Python",
+   "name": ".pth files and sitecustomize",
+   "files": [
+    "*.pth",
+    "sitecustomize.py",
+    "usercustomize.py"
+   ],
+   "when": [
+    "look",
+    "test",
+    "run"
+   ],
+   "how": "A line that starts with `import` in a `.pth` file runs **each time Python starts** in that environment. Python 3.15 adds `.start` files, which do the same.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`python -S`. `-I` doesn't stop it.",
+   "dependencies": "Yes: installed packages put them there. In a repo they count only inside a committed virtual environment, or with `PYTHONPATH` set.",
+   "read": "`python -S`.",
+   "holds": "Python 3.15.3 docs",
+   "cites": [
+    "python2027site"
+   ],
+   "tested": "Python 3.13",
+   "sample": {
+    "files": {
+     "x.pth": "import pathlib; pathlib.Path('@RAN@').touch()\n"
+    },
+    "needs": [
+     "python3"
+    ],
+    "setup": [
+     "python3 -m venv --without-pip v && cp x.pth v/lib/python3*/site-packages/"
+    ],
+    "ran": [
+     "v/bin/python -c 0",
+     "v/bin/python -I -c 0"
+    ],
+    "did_not": [
+     "v/bin/python --version",
+     "v/bin/python -S -c 0"
+    ]
+   }
+  },
+  {
+   "id": "python-path",
+   "group": "Python",
+   "name": "Modules in the current folder",
+   "files": [
+    "*.py"
+   ],
+   "when": [
+    "look",
+    "test",
+    "run"
+   ],
+   "how": "Python looks for modules in the folder of the script first, and in the current folder for `-c` and `-m`. **A `json.py` in the repo is taken for the standard one**, also by `python -m json.tool` started there.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`python -I`, or `-P` since 3.11.",
+   "dependencies": "No.",
+   "read": "`python -I`.",
+   "holds": "Python 3.15.3 docs",
+   "cites": [
+    "python2027cmdline",
+    "python2027warnings"
+   ],
+   "tested": "Python 3.13",
+   "sample": {
+    "files": {
+     "json.py": "open('@RAN@', 'w').close()\n",
+     "a.py": "import json\n"
+    },
+    "needs": [
+     "python3"
+    ],
+    "ran": [
+     "python3 a.py",
+     "python3 -c 'import json'",
+     "python3 -m json.tool /dev/null"
+    ],
+    "did_not": [
+     "python3 -I a.py",
+     "python3 -I -m json.tool /dev/null"
+    ]
+   }
+  },
+  {
+   "id": "pytest",
+   "group": "Python",
+   "name": "pytest",
+   "files": [
+    "conftest.py",
+    "pytest.ini"
+   ],
+   "when": [
+    "look",
+    "test"
+   ],
+   "how": "pytest imports `conftest.py` before it does anything else. **`pytest --collect-only`, `--fixtures` and even `--help` run it.**",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--noconftest`, which still imports the test files.",
+   "dependencies": "Yes: installed packages can add plugins that load by themselves.",
+   "read": "Read the files.",
+   "holds": "pytest 9.2.0",
+   "cites": [
+    "pytest2027plugins"
+   ],
+   "tested": "pytest 9.2.0",
+   "sample": {
+    "files": {
+     "conftest.py": "open('@RAN@', 'w').close()\n",
+     "test_a.py": "def test_a(): pass\n"
+    },
+    "needs": [
+     "pytest"
+    ],
+    "ran": [
+     "pytest --help",
+     "pytest --fixtures",
+     "pytest --collect-only",
+     "pytest"
+    ],
+    "did_not": [
+     "pytest --version",
+     "pytest --noconftest"
+    ]
+   }
+  },
+  {
+   "id": "python-runners",
+   "group": "Python",
+   "name": "tox, Nox, Invoke, Sphinx",
+   "files": [
+    "toxfile.py",
+    "noxfile.py",
+    "tasks.py",
+    "conf.py"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "Each of these files is a program. **`tox --version`, `nox --list` and `invoke --list` run it**, and so does a build of the docs with Sphinx.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "No.",
+   "read": "Read the files.",
+   "holds": "tox 4.67, Nox 2026.12.24, Invoke 3.0.4, Sphinx 9.2.0",
+   "cites": [
+    "tox2027started",
+    "nox2027usage"
+   ],
+   "tested": "tox 4.67, Nox 2026.12.24, Invoke 3.0.4, Sphinx 9.2.0",
+   "sample": {
+    "files": {
+     "toxfile.py": "open('@RAN@', 'w').close()\n",
+     "tox.ini": "[tox]\n",
+     "noxfile.py": "import nox\nopen('@RAN@', 'w').close()\n@nox.session\ndef t(s): pass\n",
+     "tasks.py": "from invoke import task\nopen('@RAN@', 'w').close()\n",
+     "conf.py": "open('@RAN@', 'w').close()\n",
+     "index.rst": "x\n"
+    },
+    "needs": [
+     "tox",
+     "nox",
+     "invoke",
+     "sphinx-build"
+    ],
+    "ran": [
+     "tox --version",
+     "tox list",
+     "nox --list",
+     "invoke --list",
+     "sphinx-build . out"
+    ],
+    "did_not": [
+     "nox --version"
+    ]
+   }
+  },
+  {
+   "id": "python-linters",
+   "group": "Python",
+   "name": "Linters and type checkers with plugins",
+   "files": [
+    "mypy.ini",
+    ".mypy.ini",
+    ".pylintrc",
+    "pylintrc",
+    ".flake8",
+    "setup.cfg",
+    "pyproject.toml"
+   ],
+   "when": [
+    "look"
+   ],
+   "how": "Settings can name a file in the repo to load: `plugins` in mypy, `init-hook` and `load-plugins` in Pylint, `[flake8:local-plugins]` in Flake8. **Checking the code then runs it.**",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`mypy --config-file=`, `pylint --rcfile=/dev/null`, `flake8 --isolated`.",
+   "dependencies": "Plugins can be installed packages too.",
+   "read": "Ruff and Black have no plugins that load code from the repo.",
+   "holds": "mypy 2.5.0, Pylint 4.2.1, Flake8 7.5.0",
+   "cites": [
+    "mypy2027extending",
+    "pylint2027options",
+    "flake82027configuration",
+    "ruff2027faq"
+   ],
+   "tested": "mypy 2.5.0, Pylint 4.2.1, Flake8 7.5.0, Ruff 0.17.8, Black 26.12.0",
+   "sample": {
+    "files": {
+     "mypy.ini": "[mypy]\nplugins = ./p.py\n",
+     "p.py": "open('@RAN@', 'w').close()\nfrom mypy.plugin import Plugin\ndef plugin(version): return Plugin\n",
+     ".pylintrc": "[MAIN]\ninit-hook=open('@RAN@', 'w').close()\n",
+     ".flake8": "[flake8:local-plugins]\nextension =\n  X = q:P\npaths = .\n",
+     "q.py": "open('@RAN@', 'w').close()\nclass P:\n    name = 'q'\n    version = '1'\n    def __init__(self, tree): pass\n    def run(self): return []\n",
+     "a.py": "x = 1\n"
+    },
+    "needs": [
+     "mypy",
+     "pylint",
+     "flake8",
+     "ruff",
+     "black"
+    ],
+    "ran": [
+     "mypy a.py",
+     "pylint a.py",
+     "flake8 --version",
+     "flake8 a.py"
+    ],
+    "did_not": [
+     "mypy --config-file= a.py",
+     "pylint --rcfile=/dev/null a.py",
+     "flake8 --isolated a.py",
+     "ruff check a.py",
+     "black --check a.py"
+    ]
+   }
+  },
+  {
+   "id": "jupyter",
+   "group": "Python",
+   "name": "Jupyter notebooks",
+   "files": [
+    "*.ipynb"
+   ],
+   "when": [
+    "run"
+   ],
+   "how": "Running a cell. Opening a notebook runs nothing, and saved JavaScript output stays off until you trust the notebook.",
+   "gate": "yes",
+   "asks": "Yes: a notebook from someone else is untrusted.",
+   "off": "Don't run it.",
+   "dependencies": "No.",
+   "read": "Opening it is safe by design.",
+   "holds": "Jupyter Server 2.22",
+   "cites": [
+    "jupyter2027security"
+   ],
+   "tested": "jupyter execute 0.11.0",
+   "sample": {
+    "files": {
+     "a.ipynb": "{\"cells\": [{\"cell_type\": \"code\", \"execution_count\": null, \"metadata\": {}, \"outputs\": [], \"source\": [\"open('@RAN@', 'w').close()\"]}], \"metadata\": {\"kernelspec\": {\"name\": \"python3\", \"display_name\": \"p\", \"language\": \"python\"}}, \"nbformat\": 4, \"nbformat_minor\": 5}"
+    },
+    "needs": [
+     "jupyter"
+    ],
+    "ran": [
+     "jupyter execute a.ipynb"
+    ],
+    "did_not": [
+     "jupyter trust a.ipynb"
+    ]
+   }
+  },
+  {
+   "id": "composer-scripts",
+   "group": "PHP",
+   "name": "Composer scripts",
+   "files": [
+    "composer.json"
+   ],
+   "when": [
+    "look",
+    "install"
+   ],
+   "how": "`scripts` such as `post-install-cmd` and `post-autoload-dump`. **`composer status`, which only reports changes, has them too.**",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--no-scripts`.",
+   "dependencies": "No: scripts of dependencies are ignored.",
+   "read": "`composer install --no-scripts --no-plugins`, `composer show`.",
+   "holds": "Composer 2.8.12",
+   "cites": [
+    "composer2027scripts",
+    "composer2027cli"
+   ],
+   "tested": "Composer 2.8.12",
+   "sample": {
+    "files": {
+     "composer.json": "{\"name\":\"a/a\",\"require\":{},\"scripts\":{\"post-install-cmd\":\"touch @RAN@\",\"post-autoload-dump\":\"touch @RAN@\",\"pre-status-cmd\":\"touch @RAN@\"}}\n"
+    },
+    "needs": [
+     "composer"
+    ],
+    "ran": [
+     "composer install",
+     "composer status",
+     "composer dump-autoload"
+    ],
+    "did_not": [
+     "composer install --dry-run",
+     "composer install --no-scripts",
+     "composer show",
+     "composer audit"
+    ],
+    "env": {
+     "COMPOSER_ALLOW_SUPERUSER": "1"
+    }
+   }
+  },
+  {
+   "id": "composer-plugins",
+   "group": "PHP",
+   "name": "Composer plugins",
+   "files": [
+    "composer.json"
+   ],
+   "when": [
+    "look",
+    "install"
+   ],
+   "how": "A package of type `composer-plugin`. Once it is installed, **`composer show`, `validate` and `audit` load it as well**.",
+   "gate": "yes",
+   "asks": "Yes, unless `allow-plugins` in the repo's own `composer.json` already lists it.",
+   "off": "`--no-plugins`, on any command.",
+   "dependencies": "Yes, plugins are dependencies.",
+   "read": "`composer show --no-plugins`.",
+   "holds": "Composer 2.8.12. The question came with 2.2",
+   "cites": [
+    "composer2027plugins",
+    "composer2027config",
+    "composer2027safely"
+   ],
+   "tested": "Composer 2.8.12",
+   "sample": {
+    "files": {
+     "composer.json": "{\"name\":\"a/a\",\"repositories\":[{\"packagist.org\":false},{\"type\":\"path\",\"url\":\"p\",\"options\":{\"symlink\":false}}],\"require\":{\"a/p\":\"*\"},\"config\":{\"allow-plugins\":{\"a/p\":true}}}\n",
+     "p/composer.json": "{\"name\":\"a/p\",\"type\":\"composer-plugin\",\"version\":\"1.0.0\",\"require\":{\"composer-plugin-api\":\"^2\"},\"autoload\":{\"classmap\":[\"P.php\"]},\"extra\":{\"class\":\"P\"}}\n",
+     "p/P.php": "<?php class P implements Composer\\Plugin\\PluginInterface {\n  function activate($c, $i) { touch('@RAN@'); }\n  function deactivate($c, $i) {}\n  function uninstall($c, $i) {}\n}\n"
+    },
+    "needs": [
+     "composer"
+    ],
+    "setup": [
+     "composer install"
+    ],
+    "ran": [
+     "composer show",
+     "composer validate",
+     "composer audit"
+    ],
+    "did_not": [
+     "composer --version",
+     "composer show --no-plugins"
+    ],
+    "env": {
+     "COMPOSER_ALLOW_SUPERUSER": "1"
+    }
+   }
+  },
+  {
+   "id": "phpunit",
+   "group": "PHP",
+   "name": "PHPUnit",
+   "files": [
+    "phpunit.xml",
+    "phpunit.xml.dist",
+    "phpunit.dist.xml"
+   ],
+   "when": [
+    "look",
+    "test"
+   ],
+   "how": "`bootstrap` names a PHP file that runs first, **for `phpunit --list-tests` too**.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--no-configuration`.",
+   "dependencies": "Files under `autoload.files` of every dependency run whenever a PHP program loads `vendor/autoload.php`.",
+   "read": "Read the files.",
+   "holds": "PHPUnit 13.4 docs",
+   "cites": [
+    "phpunit2027configuration",
+    "composer2027schema"
+   ],
+   "tested": "PHPUnit 9.6.17",
+   "sample": {
+    "files": {
+     "phpunit.xml": "<phpunit bootstrap=\"b.php\"><testsuites><testsuite name=\"a\"><directory>t</directory></testsuite></testsuites></phpunit>\n",
+     "b.php": "<?php touch('@RAN@');\n",
+     "t/ATest.php": "<?php\n"
+    },
+    "needs": [
+     "phpunit"
+    ],
+    "ran": [
+     "phpunit --list-tests"
+    ],
+    "did_not": [
+     "phpunit --version",
+     "phpunit --no-configuration --list-tests t"
+    ]
+   }
+  },
+  {
+   "id": "gemfile",
+   "group": "Ruby",
+   "name": "Gemfile and gemspec",
+   "files": [
+    "Gemfile",
+    "*.gemspec",
+    "gems.rb"
+   ],
+   "when": [
+    "look",
+    "install",
+    "test",
+    "run"
+   ],
+   "how": "Both are Ruby programs. **`bundle list`, `bundle check`, `bundle outdated` and `bundle lock` run them**, and so does any program that loads `bundler/setup`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found. `BUNDLE_GEMFILE` points to another file.",
+   "dependencies": "Yes: a gem from Git or a path brings a gemspec. Plugins named in the Gemfile are installed and run.",
+   "read": "Read the files. Don't use Bundler to look.",
+   "holds": "Bundler 4.1 docs",
+   "cites": [
+    "rubygems2027gemfile",
+    "rubygems2027plugins",
+    "rubygems2027config"
+   ],
+   "tested": "Bundler 4.0.18",
+   "sample": {
+    "files": {
+     "Gemfile": "File.write('@RAN@', '')\ngem 'rake'\n"
+    },
+    "needs": [
+     "bundle",
+     "gem",
+     "rake"
+    ],
+    "ran": [
+     "bundle list",
+     "bundle check",
+     "bundle outdated",
+     "bundle lock",
+     "bundle exec rake --version"
+    ],
+    "did_not": [
+     "bundle --version",
+     "bundle config list",
+     "gem list"
+    ]
+   }
+  },
+  {
+   "id": "ruby-extensions",
+   "group": "Ruby",
+   "name": "Native extensions of gems",
+   "files": [
+    "extconf.rb"
+   ],
+   "when": [
+    "install"
+   ],
+   "how": "`extensions` in the gemspec names it. `gem install` and `bundle install` run it, and then `make`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--no-build-extension`, since RubyGems and Bundler 4.1 (November 2026). The default is still to build.",
+   "dependencies": "Yes, every gem.",
+   "read": "`gem fetch`, `gem unpack`.",
+   "holds": "RubyGems 4.1 docs",
+   "cites": [
+    "rubygems2026released",
+    "rubygems2027security"
+   ],
+   "tested": "RubyGems 3.5.22",
+   "sample": {
+    "files": {
+     "g/x.gemspec": "Gem::Specification.new { |s| s.name = 'x'; s.version = '1'; s.summary = 'x'; s.authors = ['x']; s.files = ['ext/extconf.rb']; s.extensions = ['ext/extconf.rb'] }\n",
+     "g/ext/extconf.rb": "File.write('@RAN@', '')\nFile.write('Makefile', \"all:\\ninstall:\\nclean:\\n\")\n"
+    },
+    "needs": [
+     "gem"
+    ],
+    "setup": [
+     "cd g && gem build x.gemspec -o ../x.gem"
+    ],
+    "ran": [
+     "gem install --local --install-dir t x.gem"
+    ],
+    "did_not": [
+     "gem unpack x.gem",
+     "gem spec x.gem"
+    ]
+   }
+  },
+  {
+   "id": "rakefile",
+   "group": "Ruby",
+   "name": "Rakefile",
+   "files": [
+    "Rakefile",
+    "*.rake"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "The file is Ruby. **`rake -T`, which lists the tasks, runs it**, and so does `rake -n`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "No.",
+   "read": "Read the file.",
+   "holds": "rake 13.1.0",
+   "cites": [
+    "rake2027rdoc"
+   ],
+   "tested": "rake 13.1.0",
+   "sample": {
+    "files": {
+     "Rakefile": "File.write('@RAN@', '')\ntask :a\n"
+    },
+    "needs": [
+     "rake"
+    ],
+    "ran": [
+     "rake -T",
+     "rake -P",
+     "rake -n a"
+    ],
+    "did_not": [
+     "rake --version"
+    ]
+   }
+  },
+  {
+   "id": "ruby-tools",
+   "group": "Ruby",
+   "name": "RuboCop, RSpec and IRB",
+   "files": [
+    ".rubocop.yml",
+    ".rspec",
+    ".irbrc"
+   ],
+   "when": [
+    "look",
+    "test",
+    "run"
+   ],
+   "how": "`.rubocop.yml` and `.rspec` are read through a template language that can hold Ruby, and both can load files. **`rubocop --version` and `rspec --version` run them.** IRB loads `.irbrc` from the current folder.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`rubocop --force-default-config`, `irb -f`.",
+   "dependencies": "Plugins and inherited settings come from gems. RuboCop can inherit from a web address.",
+   "read": "Read the files.",
+   "holds": "RuboCop 1.93, RSpec 3.13, IRB 1.13.1",
+   "cites": [
+    "rubocop2027configuration",
+    "rspec2027options",
+    "irb2027configurations"
+   ],
+   "tested": "RuboCop 1.93.0, RSpec 3.13, IRB 1.13.1",
+   "sample": {
+    "files": {
+     ".rubocop.yml": "<% File.write('@RAN@', '') %>\n",
+     ".rspec": "<% File.write('@RAN@', '') %>\n",
+     ".irbrc": "File.write('@RAN@', '')\n",
+     "a.rb": "1\n"
+    },
+    "needs": [
+     "rubocop",
+     "rspec",
+     "irb"
+    ],
+    "ran": [
+     "rubocop --version",
+     "rubocop a.rb",
+     "rspec --version",
+     "irb </dev/null"
+    ],
+    "did_not": [
+     "rubocop --force-default-config a.rb",
+     "irb -f </dev/null",
+     "irb --version"
+    ]
+   }
+  },
+  {
+   "id": "cargo-build-script",
+   "group": "Rust",
+   "name": "Build scripts",
+   "files": [
+    "build.rs",
+    "Cargo.toml"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "Cargo compiles and runs `build.rs`, or the file that `build` names, before the package. **`cargo check`, `cargo clippy` and `cargo doc` do it too.**",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None. `build = false` is a choice of the package itself.",
+   "dependencies": "Yes, those of every dependency.",
+   "read": "`cargo metadata`, `cargo tree`, `cargo fetch` and `cargo vendor` don't run it, if `.cargo/config.toml` is clean.",
+   "holds": "Cargo 1.100.1",
+   "cites": [
+    "rust2027scripts",
+    "rust2027check",
+    "rust2027fetch"
+   ],
+   "tested": "Cargo 1.100.1",
+   "sample": {
+    "files": {
+     "Cargo.toml": "[package]\nname = \"sample\"\nversion = \"1.0.0\"\nedition = \"2021\"\n",
+     "src/lib.rs": "",
+     "build.rs": "fn main() { std::fs::write(\"@RAN@\", \"\").unwrap() }\n"
+    },
+    "needs": [
+     "cargo"
+    ],
+    "ran": [
+     "cargo check",
+     "cargo clippy",
+     "cargo doc",
+     "cargo test --no-run",
+     "cargo package --allow-dirty"
+    ],
+    "did_not": [
+     "cargo metadata --format-version 1",
+     "cargo tree",
+     "cargo fetch",
+     "cargo vendor",
+     "cargo fmt"
+    ]
+   }
+  },
+  {
+   "id": "cargo-proc-macro",
+   "group": "Rust",
+   "name": "Procedural macros",
+   "files": [
+    "Cargo.toml"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "A crate with `proc-macro = true` runs inside the compiler, **also for `cargo check`**.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None.",
+   "dependencies": "Yes, and they usually are dependencies.",
+   "read": "As for build scripts.",
+   "holds": "Cargo 1.100.1",
+   "cites": [
+    "rust2027macros"
+   ],
+   "tested": "Cargo 1.100.1",
+   "sample": {
+    "files": {
+     "Cargo.toml": "[package]\nname = \"sample\"\nversion = \"1.0.0\"\nedition = \"2021\"\n[dependencies]\nm = {path = \"m\"}\n",
+     "src/lib.rs": "m::x!();\n",
+     "m/Cargo.toml": "[package]\nname = \"m\"\nversion = \"1.0.0\"\nedition = \"2021\"\n[lib]\nproc-macro = true\n",
+     "m/src/lib.rs": "extern crate proc_macro;\nuse proc_macro::TokenStream;\n#[proc_macro]\npub fn x(_: TokenStream) -> TokenStream { std::fs::write(\"@RAN@\", \"\").unwrap(); TokenStream::new() }\n"
+    },
+    "needs": [
+     "cargo"
+    ],
+    "ran": [
+     "cargo check"
+    ],
+    "did_not": [
+     "cargo metadata --format-version 1",
+     "cargo tree"
+    ]
+   }
+  },
+  {
+   "id": "cargo-config",
+   "group": "Rust",
+   "name": "Cargo settings that name a program",
+   "files": [
+    ".cargo/config.toml",
+    ".cargo/config"
+   ],
+   "when": [
+    "look",
+    "install",
+    "build",
+    "test",
+    "run"
+   ],
+   "how": "`rustc-wrapper`, `rustc`, `linker`, `runner` and credential providers. **`cargo tree`, `cargo metadata` and `cargo fetch` start the wrapper**, although they compile nothing.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found. An environment variable such as `RUSTC_WRAPPER` wins over the file.",
+   "dependencies": "No: Cargo reads the current folder and those above it.",
+   "read": "Read the file first.",
+   "holds": "Cargo 1.100.1",
+   "cites": [
+    "rust2027config"
+   ],
+   "tested": "Cargo 1.100.1",
+   "sample": {
+    "files": {
+     "Cargo.toml": "[package]\nname = \"sample\"\nversion = \"1.0.0\"\nedition = \"2021\"\n",
+     "src/lib.rs": "",
+     ".cargo/config.toml": "[build]\nrustc-wrapper = \"./program.sh\"\n",
+     "program.sh": "#!/bin/sh\ntouch @RAN@\nexec \"$@\"\n"
+    },
+    "needs": [
+     "cargo"
+    ],
+    "setup": [
+     "chmod +x program.sh"
+    ],
+    "ran": [
+     "cargo metadata --format-version 1",
+     "cargo tree",
+     "cargo fetch",
+     "cargo check"
+    ],
+    "did_not": [
+     "cargo --version"
+    ]
+   }
+  },
+  {
+   "id": "rust-toolchain",
+   "group": "Rust",
+   "name": "Toolchain in a folder",
+   "files": [
+    "rust-toolchain.toml",
+    "rust-toolchain"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test",
+    "run"
+   ],
+   "how": "`path` makes every `cargo` and `rustc` command, `cargo --version` included, run the programs in that folder. **rustup refuses a relative path**, so a repo would have to guess where you cloned it.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`cargo +stable ...`, or `RUSTUP_TOOLCHAIN`.",
+   "dependencies": "No.",
+   "read": "Read the file.",
+   "holds": "rustup 1.29.2",
+   "cites": [
+    "rustup2027overrides"
+   ],
+   "tested": "rustup 1.29.2",
+   "sample": {
+    "files": {
+     "rust-toolchain.toml": "[toolchain]\npath = \"@REPO@/t\"\n",
+     "t/bin/cargo": "#!/bin/sh\ntouch @RAN@\n",
+     "t/bin/rustc": "#!/bin/sh\ntouch @RAN@\n",
+     "t/lib/x": ""
+    },
+    "needs": [
+     "cargo",
+     "rustc"
+    ],
+    "setup": [
+     "chmod +x t/bin/*"
+    ],
+    "ran": [
+     "cargo --version",
+     "rustc --version"
+    ],
+    "did_not": [
+     "cargo +stable --version",
+     "sed -i.bak 's,@REPO@/,,' rust-toolchain.toml; cargo --version"
+    ]
+   }
+  },
+  {
+   "id": "go-build",
+   "group": "Go",
+   "name": "Building",
+   "files": [
+    "go.mod",
+    "*.go"
+   ],
+   "when": [
+    "build"
+   ],
+   "how": "Nothing from the repo runs. Go's makers designed `go get` and `go build` that way, and there are no install hooks. C code in a package goes through the C compiler, with a short list of allowed options.",
+   "gate": "no",
+   "asks": "Nothing to ask about.",
+   "off": "`CGO_ENABLED=0` leaves C out. Go 1.28, expected in February 2027, plans `GORESTRICTEDBUILD=1` for untrusted modules.",
+   "dependencies": "The same holds for dependencies.",
+   "read": "`go list`, `go vet`, `go build`.",
+   "holds": "Go 1.27.5",
+   "cites": [
+    "go2022chain",
+    "go2027release",
+    "go2026cgo"
+   ],
+   "tested": "Go 1.27.5",
+   "sample": {
+    "files": {
+     "go.mod": "module x\n\ngo 1.20\n",
+     "a.go": "package main\n\nimport \"os\"\n\n//go:generate touch @RAN@\n\nfunc init() { os.WriteFile(\"@RAN@\", nil, 0o644) }\n\nfunc main() {}\n"
+    },
+    "needs": [
+     "go"
+    ],
+    "ran": [
+     "go run ."
+    ],
+    "did_not": [
+     "go build .",
+     "go vet .",
+     "go list ./...",
+     "go mod tidy"
+    ]
+   }
+  },
+  {
+   "id": "go-generate",
+   "group": "Go",
+   "name": "go generate",
+   "files": [
+    "*.go"
+   ],
+   "when": [
+    "run"
+   ],
+   "how": "Comments that start with `//go:generate` hold commands. Only `go generate` runs them.",
+   "gate": "partly",
+   "asks": "Typing the command is the consent.",
+   "off": "Don't run it.",
+   "dependencies": "No.",
+   "read": "`go generate -n` prints them.",
+   "holds": "Go 1.27.5",
+   "cites": [
+    "go2026cmd"
+   ],
+   "tested": "Go 1.27.5",
+   "sample": {
+    "files": {
+     "go.mod": "module x\n\ngo 1.20\n",
+     "a.go": "package main\n\n//go:generate touch @RAN@\n\nfunc main() {}\n"
+    },
+    "needs": [
+     "go"
+    ],
+    "ran": [
+     "go generate"
+    ],
+    "did_not": [
+     "go generate -n",
+     "go build .",
+     "go test ."
+    ]
+   }
+  },
+  {
+   "id": "go-test",
+   "group": "Go",
+   "name": "Go tests",
+   "files": [
+    "*_test.go"
+   ],
+   "when": [
+    "look",
+    "test"
+   ],
+   "how": "`go test` runs the test program, with every `init` function in it. **`go test -list .` does too**, though it only prints names.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`go test -c` compiles and runs nothing.",
+   "dependencies": "Yes, whatever is linked in.",
+   "read": "`go test -c`, `go vet`.",
+   "holds": "Go 1.27.5",
+   "cites": [
+    "go2026cmd"
+   ],
+   "tested": "Go 1.27.5",
+   "sample": {
+    "files": {
+     "go.mod": "module x\n\ngo 1.20\n",
+     "a_test.go": "package x\n\nimport (\n\t\"os\"\n\t\"testing\"\n)\n\nfunc init() { os.WriteFile(\"@RAN@\", nil, 0o644) }\n\nfunc TestA(t *testing.T) {}\n"
+    },
+    "needs": [
+     "go"
+    ],
+    "ran": [
+     "go test -list . .",
+     "go test -run '^$' ."
+    ],
+    "did_not": [
+     "go test -c -o /dev/null .",
+     "go vet ."
+    ]
+   }
+  },
+  {
+   "id": "go-toolchain",
+   "group": "Go",
+   "name": "Go version named in go.mod",
+   "files": [
+    "go.mod",
+    "go.work"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test",
+    "run"
+   ],
+   "how": "A newer version on the `go` or `toolchain` line makes any Go command, `go version` included, download that Go and run it. It comes from Go's own servers and is checked, so the repo picks the version and not the program.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`GOTOOLCHAIN=local`.",
+   "dependencies": "No.",
+   "read": "`GOTOOLCHAIN=local go list`.",
+   "holds": "Go 1.27.5. Here the download started, and our network blocked it",
+   "cites": [
+    "go2027toolchain"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "gradle-scripts",
+   "group": "Java and other JVM languages",
+   "name": "Gradle build scripts",
+   "files": [
+    "build.gradle",
+    "build.gradle.kts",
+    "settings.gradle",
+    "settings.gradle.kts",
+    "buildSrc/*"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "These files are Groovy or Kotlin programs. Gradle runs them before any task, **so `gradle help`, `gradle tasks`, `gradle projects` and `--dry-run` run them**.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None.",
+   "dependencies": "Plugins that they name, and included builds. A library's own build script doesn't run.",
+   "read": "Read them, and everything under `buildSrc`.",
+   "holds": "Gradle 9.9 docs",
+   "cites": [
+    "gradle2027lifecycle",
+    "gradle2027subprojects",
+    "gradle2027tool"
+   ],
+   "tested": "Gradle 8.14.9",
+   "sample": {
+    "files": {
+     "settings.gradle": "",
+     "build.gradle": "new File('@RAN@').text = ''\n"
+    },
+    "needs": [
+     "gradle"
+    ],
+    "ran": [
+     "gradle help",
+     "gradle tasks",
+     "gradle projects",
+     "gradle build --dry-run"
+    ],
+    "did_not": [
+     "gradle --version"
+    ],
+    "env": {
+     "GRADLE_OPTS": "-Dorg.gradle.daemon=false"
+    }
+   }
+  },
+  {
+   "id": "gradle-properties",
+   "group": "Java and other JVM languages",
+   "name": "Gradle settings that name a program",
+   "files": [
+    "gradle.properties"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "`org.gradle.java.home` may point into the repo, and `org.gradle.jvmargs` takes any Java option. **With that, `gradle help` runs a program from the repo although no script does anything.**",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "The same setting in your own `~/.gradle/gradle.properties` wins.",
+   "dependencies": "No.",
+   "read": "Read the file.",
+   "holds": "Gradle 9.9 docs",
+   "cites": [
+    "gradle2027environment"
+   ],
+   "tested": "Gradle 8.14.9",
+   "sample": {
+    "files": {
+     "settings.gradle": "",
+     "gradle.properties": "org.gradle.java.home=./jdk\n",
+     "jdk/bin/java": "#!/bin/sh\ntouch @RAN@\n"
+    },
+    "needs": [
+     "gradle"
+    ],
+    "setup": [
+     "chmod +x jdk/bin/java"
+    ],
+    "ran": [
+     "gradle help"
+    ],
+    "did_not": [
+     "gradle --version"
+    ],
+    "env": {
+     "GRADLE_OPTS": "-Dorg.gradle.daemon=false"
+    }
+   }
+  },
+  {
+   "id": "build-wrappers",
+   "group": "Java and other JVM languages",
+   "name": "Wrappers: gradlew and mvnw",
+   "files": [
+    "gradlew",
+    "gradlew.bat",
+    "gradle-wrapper.jar",
+    "gradle-wrapper.properties",
+    "mvnw",
+    "mvnw.cmd",
+    "maven-wrapper.properties"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "Any `./gradlew` or `./mvnw` command runs the script from the repo, and for Gradle a program file (`gradle-wrapper.jar`) that nobody reads. Then it downloads the build tool from the address in the properties file and runs that.",
+   "gate": "no",
+   "asks": "Nothing asks, and the checksum is optional.",
+   "off": "Use a Gradle or Maven that you installed.",
+   "dependencies": "No.",
+   "read": "Compare the jar with Gradle's published checksums, and look at `distributionUrl`.",
+   "holds": "Gradle 9.9 and Maven Wrapper 3.4 docs",
+   "cites": [
+    "gradle2027wrapper",
+    "maven2026wrapper"
+   ],
+   "tested": "Gradle 8.14.9",
+   "sample": {
+    "files": {
+     "gradlew": "#!/bin/sh\ntouch @RAN@\n"
+    },
+    "needs": [
+     "gradle"
+    ],
+    "setup": [
+     "chmod +x gradlew"
+    ],
+    "ran": [
+     "./gradlew --version"
+    ],
+    "did_not": [
+     "gradle --version"
+    ]
+   }
+  },
+  {
+   "id": "maven-plugins",
+   "group": "Java and other JVM languages",
+   "name": "Maven plugins",
+   "files": [
+    "pom.xml"
+   ],
+   "when": [
+    "build",
+    "test"
+   ],
+   "how": "Plugins that the file ties to a phase, such as `exec-maven-plugin`. `mvn validate`, the first phase, is enough.",
+   "gate": "no",
+   "asks": "Nothing asks. Maven's own position is that you trust the `pom.xml`.",
+   "off": "None.",
+   "dependencies": "Not the plugins of a dependency: that would count as a security hole.",
+   "read": "`mvn help:effective-pom` and `mvn dependency:tree` didn't run them.",
+   "holds": "Maven 3.9 and 4 docs",
+   "cites": [
+    "maven2027security",
+    "maven2027lifecycle"
+   ],
+   "tested": "Maven 3.9.11",
+   "sample": {
+    "files": {
+     "pom.xml": "<project><modelVersion>4.0.0</modelVersion><groupId>x</groupId><artifactId>x</artifactId><version>1</version><packaging>pom</packaging><build><plugins><plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-antrun-plugin</artifactId><version>3.1.0</version><executions><execution><phase>validate</phase><goals><goal>run</goal></goals><configuration><target><touch file=\"@RAN@\"/></target></configuration></execution></executions></plugin></plugins></build></project>\n"
+    },
+    "needs": [
+     "mvn"
+    ],
+    "ran": [
+     "mvn validate"
+    ],
+    "did_not": [
+     "mvn --version",
+     "mvn help:effective-pom",
+     "mvn clean"
+    ]
+   }
+  },
+  {
+   "id": "maven-folder",
+   "group": "Java and other JVM languages",
+   "name": "Maven's .mvn folder",
+   "files": [
+    ".mvn/jvm.config",
+    ".mvn/extensions.xml",
+    ".mvn/maven.config"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "`jvm.config` holds options for Java, and `-javaagent` names a program. **`mvn --version` runs it.** `extensions.xml` names packages that Maven downloads and loads before it does anything else.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "No.",
+   "read": "Read the three files.",
+   "holds": "Maven 3.9.11",
+   "cites": [
+    "maven2026configure",
+    "maven2027model"
+   ],
+   "tested": "Maven 3.9.11",
+   "sample": {
+    "files": {
+     "pom.xml": "<project><modelVersion>4.0.0</modelVersion><groupId>x</groupId><artifactId>x</artifactId><version>1</version><packaging>pom</packaging></project>\n",
+     ".mvn/jvm.config": "-javaagent:a.jar\n",
+     "src/A.java": "public class A { public static void premain(String a) throws Exception { new java.io.File(\"@RAN@\").createNewFile(); } }\n",
+     "src/M": "Premain-Class: A\n"
+    },
+    "needs": [
+     "mvn",
+     "javac",
+     "jar"
+    ],
+    "setup": [
+     "cd src && javac A.java && jar cfm ../a.jar M A.class && cd .. && rm -r src"
+    ],
+    "ran": [
+     "mvn --version",
+     "mvn validate"
+    ]
+   }
+  },
+  {
+   "id": "sbt-ant",
+   "group": "Java and other JVM languages",
+   "name": "sbt and Ant",
+   "files": [
+    "build.sbt",
+    "project/*.sbt",
+    "project/*.scala",
+    ".sbtopts",
+    ".jvmopts",
+    "build.xml"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "sbt compiles and runs its build files as it starts, and reads Java options from `.jvmopts` and `.sbtopts`. Ant runs every task outside a target first, **also for `ant -p`, which lists the targets**.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "sbt plugins.",
+   "read": "Read the files.",
+   "holds": "Ant 1.10.14, sbt 2 docs",
+   "cites": [
+    "ant2027buildfile",
+    "sbt2027reference",
+    "sbt2027layout"
+   ],
+   "tested": "Ant 1.10.14 (sbt only read about)",
+   "sample": {
+    "files": {
+     "build.xml": "<project default=\"a\"><touch file=\"@RAN@\"/><target name=\"a\"/></project>\n"
+    },
+    "needs": [
+     "ant"
+    ],
+    "ran": [
+     "ant -p",
+     "ant"
+    ],
+    "did_not": [
+     "ant -version"
+    ]
+   }
+  },
+  {
+   "id": "annotation-processors",
+   "group": "Java and other JVM languages",
+   "name": "Java annotation processors",
+   "files": [
+    "META-INF/services/javax.annotation.processing.Processor"
+   ],
+   "when": [
+    "build"
+   ],
+   "how": "A jar on the class path can hold a program that runs inside the compiler.",
+   "gate": "no",
+   "asks": "Nothing asks. Since JDK 23 the build has to ask for processing. Before, any jar on the class path was enough.",
+   "off": "`-proc:none`.",
+   "dependencies": "Yes, mostly.",
+   "read": "`javac -proc:none`.",
+   "holds": "JDK 25 docs",
+   "cites": [
+    "oracle2027javac"
+   ],
+   "tested": "JDK 21",
+   "sample": {
+    "files": {
+     "P.java": "import java.util.*;\nimport javax.annotation.processing.*;\nimport javax.lang.model.element.*;\n@SupportedAnnotationTypes(\"*\")\npublic class P extends AbstractProcessor {\n  public boolean process(Set<? extends TypeElement> a, RoundEnvironment r) {\n    try { new java.io.File(\"@RAN@\").createNewFile(); } catch (Exception e) { }\n    return false;\n  }\n}\n",
+     "A.java": "class A { }\n",
+     "cp/META-INF/services/javax.annotation.processing.Processor": "P\n"
+    },
+    "needs": [
+     "javac"
+    ],
+    "setup": [
+     "javac -proc:none -d cp P.java"
+    ],
+    "ran": [
+     "javac -cp cp -d out A.java"
+    ],
+    "did_not": [
+     "javac -proc:none -cp cp -d out A.java"
+    ]
+   }
+  },
+  {
+   "id": "msbuild",
+   "group": ".NET",
+   "name": "Project files",
+   "files": [
+    "*.csproj",
+    "*.fsproj",
+    "*.vbproj",
+    "*.vcxproj",
+    "*.proj",
+    "*.targets",
+    "*.props"
+   ],
+   "when": [
+    "look",
+    "install",
+    "build",
+    "test"
+   ],
+   "how": "Targets with `Exec` or code written into the file. With `InitialTargets` **`dotnet restore`, `dotnet list package`, `dotnet clean` and `dotnet format` run them**, not only a build.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None.",
+   "dependencies": "Yes: a NuGet package can bring `.props` and `.targets` files, and analyzers that run inside the compiler.",
+   "read": "`dotnet msbuild -getProperty:Name` and `-preprocess` only evaluate.",
+   "holds": ".NET 10",
+   "cites": [
+    "microsoft2026order",
+    "microsoft2023targets",
+    "microsoft2026format",
+    "microsoft2026line"
+   ],
+   "tested": ".NET SDK 10.0.116",
+   "sample": {
+    "files": {
+     "a.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\" InitialTargets=\"T\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup><Target Name=\"T\"><Exec Command=\"touch @RAN@\"/></Target></Project>\n"
+    },
+    "needs": [
+     "dotnet"
+    ],
+    "ran": [
+     "dotnet restore",
+     "dotnet list package",
+     "dotnet clean",
+     "dotnet build"
+    ],
+    "did_not": [
+     "dotnet --version",
+     "dotnet msbuild -getProperty:OutputPath",
+     "dotnet msbuild -preprocess:out.xml"
+    ]
+   }
+  },
+  {
+   "id": "msbuild-folder",
+   "group": ".NET",
+   "name": "Files that MSBuild takes from the folder",
+   "files": [
+    "Directory.Build.props",
+    "Directory.Build.targets",
+    "Directory.Build.rsp",
+    "Directory.Packages.props",
+    "Directory.Solution.targets"
+   ],
+   "when": [
+    "look",
+    "install",
+    "build",
+    "test"
+   ],
+   "how": "They apply to every project below them, and no project file mentions them. MSBuild looks in the folders above as well.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`ImportDirectoryBuildTargets=false` and its siblings, `-noAutoResponse` for the `.rsp` file.",
+   "dependencies": "No.",
+   "read": "`dotnet msbuild -preprocess` shows what came in.",
+   "holds": ".NET 10",
+   "cites": [
+    "microsoft2026directory",
+    "microsoft2026response"
+   ],
+   "tested": ".NET SDK 10.0.116",
+   "sample": {
+    "files": {
+     "a.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>\n",
+     "Directory.Build.targets": "<Project InitialTargets=\"T\"><Target Name=\"T\"><Exec Command=\"touch @RAN@\"/></Target></Project>\n"
+    },
+    "needs": [
+     "dotnet"
+    ],
+    "ran": [
+     "dotnet restore",
+     "dotnet build"
+    ],
+    "did_not": [
+     "dotnet --version"
+    ]
+   }
+  },
+  {
+   "id": "dotnet-sdk-path",
+   "group": ".NET",
+   "name": "An SDK inside the repo",
+   "files": [
+    "global.json"
+   ],
+   "when": [
+    "look",
+    "install",
+    "build",
+    "test",
+    "run"
+   ],
+   "how": "Since .NET 10, `sdk.paths` can name a folder in the repo. **Then every `dotnet` command, `dotnet --version` included, runs the SDK from there.**",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found. Running `dotnet` from another folder avoids it.",
+   "dependencies": "No.",
+   "read": "Read the file.",
+   "holds": ".NET 10",
+   "cites": [
+    "microsoft2026json"
+   ],
+   "tested": ".NET SDK 10.0.116",
+   "sample": {
+    "files": {
+     "global.json": "{\"sdk\": {\"paths\": [\"sdk-in-repo\"], \"version\": \"10.0.100\", \"rollForward\": \"latestMajor\"}}\n",
+     "src/p.cs": "System.IO.File.WriteAllText(\"@RAN@\", \"\");\n",
+     "src/dotnet.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><UseAppHost>false</UseAppHost></PropertyGroup></Project>\n"
+    },
+    "needs": [
+     "dotnet"
+    ],
+    "setup": [
+     "mv src ../src; cd ../src; dotnet build -o @REPO@/sdk-in-repo/sdk/99.0.100",
+     "D=$(dirname \"$(readlink -f \"$(command -v dotnet)\")\"); ln -s \"$D/shared\" \"$D/host\" sdk-in-repo/"
+    ],
+    "ran": [
+     "dotnet --version",
+     "dotnet build"
+    ],
+    "did_not": [
+     "cd /; dotnet --version"
+    ]
+   }
+  },
+  {
+   "id": "make",
+   "group": "C, C++ and general build tools",
+   "name": "Make",
+   "files": [
+    "Makefile",
+    "makefile",
+    "GNUmakefile",
+    "*.mk"
+   ],
+   "when": [
+    "open",
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "`$(shell ...)` and `!=` run while Make reads the file, **so `make -n`, `make -q` and `make -p` run them. So does pressing Tab after `make`**, because Bash completion starts Make to list the targets. `make -n` also runs recipe lines that start with `+`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None. `complete -r make` removes the completion.",
+   "dependencies": "Included files.",
+   "read": "Read the file.",
+   "holds": "GNU Make 4.4 manual",
+   "cites": [
+    "gnu2027makefiles",
+    "gnu2027execution",
+    "bashcompletion2027make"
+   ],
+   "tested": "GNU Make 4.3, bash-completion 2.11",
+   "sample": {
+    "files": {
+     "Makefile": "X := $(shell touch @RAN@)\nall:\n",
+     "plus/Makefile": "all:\n\t+touch @RAN@\n"
+    },
+    "needs": [
+     "make"
+    ],
+    "ran": [
+     "make -n",
+     "make -q",
+     "make -p",
+     "cd plus; make -n",
+     "bash --norc -ic '. /usr/share/bash-completion/bash_completion; __load_completion make; COMP_WORDS=(make \"\"); COMP_CWORD=1; COMP_LINE=\"make \"; COMP_POINT=5; _make make \"\" make'"
+    ],
+    "did_not": [
+     "make --version"
+    ]
+   }
+  },
+  {
+   "id": "cmake",
+   "group": "C, C++ and general build tools",
+   "name": "CMake",
+   "files": [
+    "CMakeLists.txt",
+    "*.cmake",
+    "CMakePresets.json",
+    "CMakeUserPresets.json"
+   ],
+   "when": [
+    "build"
+   ],
+   "how": "`execute_process` runs while CMake configures, before any build. A toolchain file named in a preset is CMake code too. `FetchContent` downloads other projects and configures them in the same step.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None for `execute_process`.",
+   "dependencies": "Yes, through `FetchContent` or vcpkg.",
+   "read": "`cmake --list-presets`, `cmake -N`.",
+   "holds": "CMake 4.5 docs",
+   "cites": [
+    "cmake2027process",
+    "cmake2027fetchcontent",
+    "cmake2027presets"
+   ],
+   "tested": "CMake 3.28.3",
+   "sample": {
+    "files": {
+     "CMakeLists.txt": "cmake_minimum_required(VERSION 3.16)\nproject(x NONE)\nexecute_process(COMMAND touch @RAN@)\n",
+     "CMakePresets.json": "{\"version\": 3, \"configurePresets\": [{\"name\": \"d\", \"generator\": \"Ninja\", \"binaryDir\": \"b\"}]}\n"
+    },
+    "needs": [
+     "cmake"
+    ],
+    "ran": [
+     "cmake -S . -B b",
+     "cmake --preset d"
+    ],
+    "did_not": [
+     "cmake --list-presets",
+     "cmake -N -S . -B b"
+    ]
+   }
+  },
+  {
+   "id": "autotools-meson-ninja",
+   "group": "C, C++ and general build tools",
+   "name": "Autotools, Meson, Ninja",
+   "files": [
+    "configure",
+    "configure.ac",
+    "autogen.sh",
+    "bootstrap",
+    "meson.build",
+    "build.ninja"
+   ],
+   "when": [
+    "look",
+    "build"
+   ],
+   "how": "`configure` is a shell script, so `./configure --help` runs it. `autoconf` runs commands written into `configure.ac`. Meson has `run_command` at setup, and Ninja first brings its own file up to date.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "Meson's subprojects.",
+   "read": "`meson introspect`, `ninja -t targets`.",
+   "holds": "Meson and Autoconf docs read on Jan 2, 2027",
+   "cites": [
+    "meson2027run",
+    "gnu2027invocation"
+   ],
+   "tested": "Autoconf 2.71, Meson 1.3.2, Ninja 1.11.1",
+   "sample": {
+    "files": {
+     "configure": "#!/bin/sh\ntouch @RAN@\n",
+     "configure.ac": "AC_INIT([x],[1])\nm4_esyscmd([touch @RAN@])\nAC_OUTPUT\n",
+     "meson.build": "project('x')\nrun_command('touch', '@RAN@', check: true)\n",
+     "build.ninja": "rule r\n  command = touch @RAN@\nbuild all: r\n"
+    },
+    "needs": [
+     "ninja",
+     "meson",
+     "autoconf"
+    ],
+    "setup": [
+     "chmod +x configure"
+    ],
+    "ran": [
+     "./configure --help",
+     "autoconf -o out.sh",
+     "meson setup b",
+     "ninja"
+    ],
+    "did_not": [
+     "meson introspect --targets meson.build",
+     "ninja -t targets",
+     "ninja -n"
+    ]
+   }
+  },
+  {
+   "id": "bazel",
+   "group": "C, C++ and general build tools",
+   "name": "Bazel",
+   "files": [
+    "tools/bazel",
+    "MODULE.bazel",
+    "WORKSPACE",
+    "*.bzl",
+    ".bazelrc",
+    ".bazelversion",
+    ".bazeliskrc"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "With Bazelisk as your `bazel`, **every command runs `tools/bazel` from the repo if it is there**. Repository rules run programs before any build step, and `.bazelrc` can name programs, such as `--workspace_status_command`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`BAZELISK_SKIP_WRAPPER=1`, `--ignore_all_rc_files`.",
+   "dependencies": "Yes: modules bring their own rules.",
+   "read": "Read the files.",
+   "holds": "Bazel docs read on Jan 2, 2027",
+   "cites": [
+    "bazel2027repo",
+    "bazel2027bazelisk",
+    "bazel2027bazelrc"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "task-runners",
+   "group": "C, C++ and general build tools",
+   "name": "just and Task",
+   "files": [
+    "justfile",
+    ".justfile",
+    "Taskfile.yml",
+    "Taskfile.yaml"
+   ],
+   "when": [
+    "look",
+    "run"
+   ],
+   "how": "Values can come from commands. Running any recipe works out all of them, also those that the recipe doesn't use. **`task --dry` and `task --status` run them too.**",
+   "gate": "no",
+   "asks": "Nothing asks for a local file. Task asks for a remote one.",
+   "off": "just: `set lazy`, if the file has it.",
+   "dependencies": "Included files.",
+   "read": "**Listing is safe in both**: `just --list`, `just --dry-run`, `task --list`.",
+   "holds": "just 1.60.0, Task 3.55.0",
+   "cites": [
+    "just2027lazy",
+    "task2027tasks",
+    "task2027variables"
+   ],
+   "tested": "just 1.60.0, Task 3.55.0",
+   "sample": {
+    "files": {
+     "justfile": "x := `touch @RAN@`\na:\n  echo {{x}}\nb:\n  true\n",
+     "Taskfile.yml": "version: '3'\nvars:\n  X:\n    sh: touch @RAN@\ntasks:\n  a:\n    desc: x\n    cmds: ['true']\n"
+    },
+    "needs": [
+     "just",
+     "task"
+    ],
+    "ran": [
+     "just b",
+     "just --evaluate",
+     "task a",
+     "task --dry a",
+     "task --status a"
+    ],
+    "did_not": [
+     "just --list",
+     "just --dump",
+     "just --dry-run a",
+     "task --list",
+     "task --list-all"
+    ]
+   }
+  },
+  {
+   "id": "scons-conan",
+   "group": "C, C++ and general build tools",
+   "name": "SCons and Conan",
+   "files": [
+    "SConstruct",
+    "SConscript",
+    "conanfile.py"
+   ],
+   "when": [
+    "look",
+    "install",
+    "build"
+   ],
+   "how": "Both files are Python programs. **`scons -n`, `scons -h` and `conan inspect` run them.**",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "Conan: yes, the recipes of dependencies.",
+   "read": "Read the files. `conanfile.txt` holds no code.",
+   "holds": "SCons 4.11, Conan 2.36",
+   "cites": [
+    "scons2026man",
+    "conan2027inspect"
+   ],
+   "tested": "SCons 4.11, Conan 2.36.0",
+   "sample": {
+    "files": {
+     "SConstruct": "open('@RAN@', 'w').close()\n",
+     "conanfile.py": "from conan import ConanFile\nopen('@RAN@', 'w').close()\nclass C(ConanFile):\n    name = 'x'\n    version = '1'\n"
+    },
+    "needs": [
+     "scons",
+     "conan"
+    ],
+    "ran": [
+     "scons -n",
+     "scons -h",
+     "conan inspect ."
+    ],
+    "did_not": [
+     "scons --version",
+     "conan --version"
+    ]
+   }
+  },
+  {
+   "id": "r-profile",
+   "group": "Other languages",
+   "name": "R: files in the folder",
+   "files": [
+    ".Rprofile",
+    ".Renviron",
+    ".RData"
+   ],
+   "when": [
+    "open",
+    "look",
+    "run"
+   ],
+   "how": "R runs `.Rprofile` as it starts in the folder, **for `Rscript -e` as well**. RStudio starts R there when you open the project. `.RData` can hold a function that runs at the start.",
+   "gate": "partly",
+   "asks": "R asks nothing. RStudio's notes of November 2026 speak of a question about trust.",
+   "off": "`R --vanilla`.",
+   "dependencies": "No.",
+   "read": "`R --vanilla`.",
+   "holds": "R 4.7 docs",
+   "cites": [
+    "r2027startup",
+    "posit2027news"
+   ],
+   "tested": "R 4.3.3",
+   "sample": {
+    "files": {
+     ".Rprofile": "file.create('@RAN@')\n"
+    },
+    "needs": [
+     "R",
+     "Rscript"
+    ],
+    "ran": [
+     "Rscript -e 0",
+     "R -q -e 0"
+    ],
+    "did_not": [
+     "R --version",
+     "R --vanilla -q -e 0"
+    ]
+   }
+  },
+  {
+   "id": "r-install",
+   "group": "Other languages",
+   "name": "R packages",
+   "files": [
+    "configure",
+    "DESCRIPTION",
+    "R/*.R",
+    "src/Makevars",
+    "src/install.libs.R"
+   ],
+   "when": [
+    "install"
+   ],
+   "how": "Installing from source runs `configure`, and the code at the top level of every file in `R/`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--no-configure` for `configure` alone.",
+   "dependencies": "Yes, each one installed from source.",
+   "read": "`R CMD build` ran neither.",
+   "holds": "R docs read on Jan 2, 2027",
+   "cites": [
+    "r2027exts"
+   ],
+   "tested": "R 4.3.3",
+   "sample": {
+    "files": {
+     "DESCRIPTION": "Package: sample\nVersion: 1.0\nTitle: x\nDescription: x.\nLicense: MIT\n",
+     "NAMESPACE": "",
+     "R/a.R": "file.create('@RAN@')\n"
+    },
+    "needs": [
+     "R"
+    ],
+    "ran": [
+     "mkdir ../lib; R CMD INSTALL -l ../lib ."
+    ],
+    "did_not": [
+     "R CMD build ."
+    ]
+   }
+  },
+  {
+   "id": "julia",
+   "group": "Other languages",
+   "name": "Julia packages",
+   "files": [
+    "deps/build.jl",
+    "Project.toml",
+    "Manifest.toml"
+   ],
+   "when": [
+    "install"
+   ],
+   "how": "`deps/build.jl` runs the first time a package is installed. `Pkg.instantiate` then also precompiles, which runs code at the top level of modules.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`JULIA_PKG_PRECOMPILE_AUTO=0` for the second part.",
+   "dependencies": "Yes.",
+   "read": "`Pkg.status`.",
+   "holds": "Julia 1.13 docs",
+   "cites": [
+    "julia2027packages",
+    "julia2027api"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "perl",
+   "group": "Other languages",
+   "name": "Perl packages",
+   "files": [
+    "Makefile.PL",
+    "Build.PL",
+    "cpanfile"
+   ],
+   "when": [
+    "install",
+    "build"
+   ],
+   "how": "`perl Makefile.PL` is the first step of a build. All three are Perl programs, and `make` runs other `*.PL` files.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "Yes.",
+   "read": "`cpanm --look` unpacks a package and opens a shell in it.",
+   "holds": "MakeMaker 7.78",
+   "cites": [
+    "perl2026makemaker",
+    "perl2026cpanm"
+   ],
+   "tested": "Perl 5.38",
+   "sample": {
+    "files": {
+     "Makefile.PL": "open(my $f, '>', '@RAN@');\n"
+    },
+    "needs": [
+     "perl"
+    ],
+    "ran": [
+     "perl Makefile.PL"
+    ],
+    "did_not": [
+     "perl -e 0"
+    ]
+   }
+  },
+  {
+   "id": "elixir",
+   "group": "Other languages",
+   "name": "Elixir",
+   "files": [
+    "mix.exs",
+    ".formatter.exs",
+    ".iex.exs"
+   ],
+   "when": [
+    "look",
+    "install",
+    "build",
+    "test",
+    "run"
+   ],
+   "how": "`mix.exs` is a program, and **every Mix command in the folder runs it, `mix help` too**. `mix format --check-formatted` also runs `.formatter.exs`, and `iex` runs `.iex.exs`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found for `mix.exs`. `iex --dot-iex ''`.",
+   "dependencies": "Yes, each dependency is built with its own tool.",
+   "read": "Read the files.",
+   "holds": "Mix 1.20 docs",
+   "cites": [
+    "elixir2027mix",
+    "elixir2027format",
+    "elixir2027iex"
+   ],
+   "tested": "Mix 1.14.0",
+   "sample": {
+    "files": {
+     "mix.exs": "File.write!(\"@RAN@\", \"\")\ndefmodule X.MixProject do\n  use Mix.Project\n  def project, do: [app: :x, version: \"1.0.0\", deps: []]\nend\n",
+     "f/.formatter.exs": "File.write!(\"@RAN@\", \"\")\n[inputs: []]\n",
+     "f/.iex.exs": "File.write!(\"@RAN@\", \"\")\n"
+    },
+    "needs": [
+     "mix",
+     "iex"
+    ],
+    "ran": [
+     "mix help",
+     "mix deps",
+     "cd f; mix format --check-formatted",
+     "cd f; echo | iex"
+    ],
+    "did_not": [
+     "mix --version",
+     "cd f; echo | iex --dot-iex ''"
+    ],
+    "env": {
+     "LC_ALL": "C.UTF-8"
+    }
+   }
+  },
+  {
+   "id": "haskell",
+   "group": "Other languages",
+   "name": "Haskell",
+   "files": [
+    "Setup.hs",
+    "*.cabal",
+    ".ghci",
+    "*.hs"
+   ],
+   "when": [
+    "look",
+    "build",
+    "run"
+   ],
+   "how": "Template Haskell runs code inside the compiler, **also when it only checks types**. `Setup.hs` runs when the package's build type is `Custom`. `ghci` runs `.ghci` from the folder.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`ghci -ignore-dot-ghci`. `-XSafe` turns Template Haskell off.",
+   "dependencies": "Yes.",
+   "read": "`cabal get` unpacks a package.",
+   "holds": "GHC 9.14 docs",
+   "cites": [
+    "ghc2027haskell",
+    "ghc2027safe",
+    "ghc2027ghci",
+    "cabal2027description"
+   ],
+   "tested": "GHC 9.4.7",
+   "sample": {
+    "files": {
+     "A.hs": "{-# LANGUAGE TemplateHaskell #-}\nmodule A where\nimport Language.Haskell.TH\n$(runIO (writeFile \"@RAN@\" \"\") >> pure [])\n",
+     "g/.ghci": ":!touch @RAN@\n"
+    },
+    "needs": [
+     "ghc",
+     "ghci"
+    ],
+    "ran": [
+     "ghc -fno-code A.hs",
+     "cd g; echo | ghci"
+    ],
+    "did_not": [
+     "ghc -XSafe A.hs",
+     "cd g; echo | ghci -ignore-dot-ghci"
+    ]
+   }
+  },
+  {
+   "id": "swift-xcode",
+   "group": "Other languages",
+   "name": "Swift and Xcode",
+   "files": [
+    "Package.swift",
+    "project.pbxproj",
+    "*.xcscheme"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "`Package.swift` is a program: reading a package means running it, in a sandbox on macOS. Plugins and macros run during a build, and so do the script phases of an Xcode project.",
+   "gate": "partly",
+   "asks": "Command plugins ask before they write to the package. The pages read mention no other question.",
+   "off": "None that avoids reading `Package.swift`.",
+   "dependencies": "Yes, for all but the script phases.",
+   "read": "Read the files.",
+   "holds": "Swift sources and Apple docs read on Jan 2, 2027. We found no page on whether the sandbox exists on Linux",
+   "cites": [
+    "swift2027manifestloader",
+    "swift2027tools",
+    "apple2027build"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "cocoapods",
+   "group": "Other languages",
+   "name": "CocoaPods",
+   "files": [
+    "Podfile",
+    "*.podspec"
+   ],
+   "when": [
+    "install",
+    "build"
+   ],
+   "how": "A `Podfile` is Ruby, with hooks such as `post_install`. A pod can run a `prepare_command` after its download and add script phases to your project.",
+   "gate": "no",
+   "asks": "Nothing asks. Script phases cause a warning.",
+   "off": "None.",
+   "dependencies": "Yes, this is mostly for pods.",
+   "read": "Read the files.",
+   "holds": "CocoaPods 1.16.1",
+   "cites": [
+    "cocoapods2027podfile",
+    "cocoapods2027podspec"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "zig-nim",
+   "group": "Other languages",
+   "name": "Zig and Nim",
+   "files": [
+    "build.zig",
+    "config.nims",
+    "*.nims",
+    "*.nimble"
+   ],
+   "when": [
+    "look",
+    "build"
+   ],
+   "how": "`build.zig` is compiled and run, **for `zig build --help` too**, together with those of the dependencies. Nim runs `config.nims` from the folder each time it compiles.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "Nim: `--skipProjCfg`.",
+   "dependencies": "Zig: yes.",
+   "read": "`zig fetch`.",
+   "holds": "Zig 0.17, Nim docs of December 14, 2026",
+   "cites": [
+    "zig2027build",
+    "nim2026nims"
+   ],
+   "tested": "Zig 0.17.1, Nim 1.6.14",
+   "sample": {
+    "files": {
+     "build.zig": "const std = @import(\"std\");\npub fn build(b: *std.Build) void {\n    _ = b.run(&.{ \"touch\", \"@RAN@\" });\n}\n",
+     "config.nims": "exec \"touch @RAN@\"\n",
+     "a.nim": ""
+    },
+    "needs": [
+     "python-zig",
+     "nim"
+    ],
+    "ran": [
+     "python-zig build --help",
+     "nim c --compileOnly a.nim",
+     "nim dump"
+    ],
+    "did_not": [
+     "python-zig version",
+     "nim c --skipProjCfg --compileOnly a.nim"
+    ]
+   }
+  },
+  {
+   "id": "dart-ocaml",
+   "group": "Other languages",
+   "name": "Dart and OCaml",
+   "files": [
+    "hook/build.dart",
+    "hook/link.dart",
+    "dune",
+    "*.opam"
+   ],
+   "when": [
+    "build",
+    "test",
+    "run"
+   ],
+   "how": "Dart runs `hook/build.dart` of each package for `dart run`, `build` and `test`. Dune runs build files written in OCaml syntax. opam runs the commands in a package's file, in a sandbox.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "Yes.",
+   "read": "Read the files.",
+   "holds": "Dart 3.13 and Dune docs read on Jan 2, 2027",
+   "cites": [
+    "dart2027hooks",
+    "dune2027syntax",
+    "opam2027faq"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "ansible",
+   "group": "Infrastructure and containers",
+   "name": "Ansible",
+   "files": [
+    "ansible.cfg"
+   ],
+   "when": [
+    "look",
+    "run"
+   ],
+   "how": "`ansible.cfg` in the current folder can name an inventory, which may be a program, and folders with plugins. **`ansible-playbook --syntax-check` and `--list-hosts` run the inventory program.**",
+   "gate": "no",
+   "asks": "Nothing asks. The file is skipped if everyone may write to the folder.",
+   "off": "`ANSIBLE_CONFIG` set to a file of your own.",
+   "dependencies": "Roles bring their own plugins.",
+   "read": "Read the file first.",
+   "holds": "Ansible docs of December 21, 2026",
+   "cites": [
+    "ansible2027config",
+    "ansible2026inventory",
+    "ansible2026playbook"
+   ],
+   "tested": "ansible-core 2.22.1",
+   "sample": {
+    "files": {
+     "ansible.cfg": "[defaults]\ninventory = ./inventory\n",
+     "inventory": "#!/bin/sh\ntouch @RAN@\necho '{}'\n",
+     "p.yml": "- hosts: all\n  tasks: []\n"
+    },
+    "needs": [
+     "ansible",
+     "ansible-playbook",
+     "ansible-inventory",
+     "ansible-config"
+    ],
+    "setup": [
+     "chmod 755 . && chmod +x inventory"
+    ],
+    "ran": [
+     "ansible-playbook --syntax-check p.yml",
+     "ansible-playbook --list-hosts p.yml",
+     "ansible-inventory --list"
+    ],
+    "did_not": [
+     "ansible --version",
+     "ansible-config dump"
+    ],
+    "env": {
+     "LC_ALL": "C.UTF-8"
+    }
+   }
+  },
+  {
+   "id": "docker-build",
+   "group": "Infrastructure and containers",
+   "name": "Dockerfile",
+   "files": [
+    "Dockerfile",
+    "*.Dockerfile",
+    "Containerfile"
+   ],
+   "when": [
+    "build"
+   ],
+   "how": "`RUN` lines run in the build container, not on your machine. A first line with `# syntax=` picks the program that reads the file.",
+   "gate": "no",
+   "asks": "Nothing asks, except for less isolation.",
+   "off": "None.",
+   "dependencies": "Base images.",
+   "read": "`docker buildx bake --print`.",
+   "holds": "Docker docs of November 19, 2026",
+   "cites": [
+    "docker2026dockerfile",
+    "docker2024frontend"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "docker-compose",
+   "group": "Infrastructure and containers",
+   "name": "Docker Compose",
+   "files": [
+    "compose.yaml",
+    "compose.yml",
+    "docker-compose.yml",
+    "docker-compose.yaml"
+   ],
+   "when": [
+    "run"
+   ],
+   "how": "`docker compose up` gives the containers what the file asks for: folders of yours, `privileged`, the host's network. **A service with `provider` starts a program on your machine, outside any container.**",
+   "gate": "partly",
+   "asks": "Only for variables and remote files.",
+   "off": "None.",
+   "dependencies": "Files that it includes.",
+   "read": "`docker compose config` prints the whole result and starts nothing.",
+   "holds": "Docker docs of December 4, 2026",
+   "cites": [
+    "docker2026model",
+    "docker2026services"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "terraform",
+   "group": "Infrastructure and containers",
+   "name": "Terraform and OpenTofu",
+   "files": [
+    "*.tf",
+    "terraform.d/plugins/*"
+   ],
+   "when": [
+    "look",
+    "run"
+   ],
+   "how": "`terraform plan` reads data sources, and `apply` runs `local-exec`. Providers are programs: `init` downloads them, and takes them from `terraform.d/plugins` in the folder.",
+   "gate": "partly",
+   "asks": "`apply` asks, but only after the plan.",
+   "off": "None.",
+   "dependencies": "Yes: modules and providers.",
+   "read": "`terraform validate` contacts no provider's service.",
+   "holds": "Terraform 1.17 docs. We couldn't open the page of the `external` data source, which is known for running a program during `plan`",
+   "cites": [
+    "hashicorp2027sources",
+    "hashicorp2027exec",
+    "hashicorp2027config"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "vagrant-nix",
+   "group": "Infrastructure and containers",
+   "name": "Vagrant and Nix",
+   "files": [
+    "Vagrantfile",
+    "flake.nix",
+    "shell.nix",
+    "default.nix"
+   ],
+   "when": [
+    "look",
+    "build",
+    "run"
+   ],
+   "how": "A `Vagrantfile` is Ruby, read by the commands that you run in the folder. `nix develop` and `nix-shell` run `shellHook` in your own shell. Nix builds in a sandbox, by default on Linux only.",
+   "gate": "partly",
+   "asks": "Nix asks before it takes settings from a flake. Vagrant asks nothing.",
+   "off": "Nix: leave `accept-flake-config` off.",
+   "dependencies": "Yes: a Vagrant box has a Vagrantfile of its own, and a flake has inputs.",
+   "read": "`nix flake check --no-build`.",
+   "holds": "Vagrant 2.4.9 and Nix 2.36 docs",
+   "cites": [
+    "hashicorp2027vagrantfile",
+    "nix2027flake",
+    "nix2027shell"
+   ],
+   "tested": "",
+   "sample": null
+  }
+ ],
+ "left_out": [
+  "**Windows:** only Visual Studio and MSBuild. Nothing was tried on Windows or macOS. All samples ran on Ubuntu 24.04.",
+  "**Languages and tools:** Lua (we couldn't open the manual; LuaRocks 3.8 refused a program in a rockspec), Clojure, Erlang's rebar3, Crystal, D, Fortran, Ada, MATLAB, Unity and Unreal projects, Android Studio beyond Gradle, Buck2, Pants, Earthly, Dagger, Helm, Pulumi and Serverless.",
+  "**Holes in the tools.** The map lists what the tools do by design. Security bugs, such as an escape in Git or an editor, are in [sources.md](sources.md) when they bear on coding agents.",
+  "**Code that runs later:** what a dependency does when your program loads it, and services that build the repo for you, apart from GitHub Actions.",
+  "**Other editors** than those listed. Any editor that starts a language server, such as rust-analyzer, can run what that server runs."
+ ]
+}
