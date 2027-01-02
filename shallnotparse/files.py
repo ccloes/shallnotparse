@@ -12,7 +12,9 @@ from .util import clean, line_at, load_jsonc
 # Files and folders that AI agents read as instructions or settings (lowercase).
 AGENT_FILES = {"claude.md", "claude.local.md", "agents.md", "gemini.md", "skill.md",
                ".cursorrules", ".windsurfrules", ".clinerules", "copilot-instructions.md", "llms.txt"}
-AGENT_DIRS = {".claude", ".cursor", ".claude-plugin", ".codex", ".gemini", ".agents", ".windsurf", ".clinerules"}
+AGENT_DIRS = {".claude", ".cursor", ".claude-plugin", ".codex", ".gemini", ".agents", ".windsurf", ".clinerules", ".opencode"}
+# Kiro's folder also holds specs and notes, which it doesn't read by itself.
+KIRO_DIRS = {(".kiro", name) for name in ("agents", "hooks", "prompts", "settings", "skills", "steering")}
 AGENT_EXT = (".mdc", ".instructions.md")
 # Places that often quote attack patterns for harmless reasons (lowercase).
 DOC_DIRS = {"test", "tests", "testdata", "docs", "doc", "examples", "example", "fixtures", "__tests__"}
@@ -98,7 +100,8 @@ class RepoFile(Item):
     @cached_property
     def is_agent(self):
         """True for files that an AI agent reads as instructions or settings."""
-        return self.name in AGENT_FILES or self.name.endswith(AGENT_EXT) or any(p in AGENT_DIRS for p in self.folders)
+        return (self.name in AGENT_FILES or self.name.endswith(AGENT_EXT) or any(p in AGENT_DIRS for p in self.folders)
+                or any(pair in KIRO_DIRS for pair in zip(self.folders, self.folders[1:])))
 
     @cached_property
     def is_instructions(self):
