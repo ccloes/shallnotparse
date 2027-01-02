@@ -12,6 +12,8 @@ It is plain Python with no dependencies. It is read-only: it runs nothing from t
 
 > **A good grade is not proof that a repo is safe.** This finds known patterns only. For code from unknown authors, still use a VM or container with no credentials in it. This repo [has one](docs/sandbox.md).
 
+[Architecture](docs/architecture.md) shows in two diagrams what each part catches, and what gets through.
+
 ![Terminal recording: uv installs shallnotparse, a scan of a small sample repo finds a redirected AI address and hidden text and gives it an F, and ai-review --plan shows the cost without sending anything](docs/images/demo.gif)
 
 ## Usage
