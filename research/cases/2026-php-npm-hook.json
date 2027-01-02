@@ -1,0 +1,15 @@
+{
+ "title": "PHP projects with a bad npm script",
+ "date": "2026-05-22",
+ "ways": [
+  "npm-root-scripts"
+ ],
+ "reached": "Attackers changed the source repos of PHP packages. They touched `package.json`, which PHP developers seldom read, and not `composer.json`.",
+ "did": "When npm installed such a project, a script fetched a program and started it in the background.",
+ "found": "Socket's scanner saw the same script in several packages. Eight packages are confirmed.",
+ "stops": "Read the files of every language in a repo, not only of its main one. `--ignore-scripts` skips the script.",
+ "unsure": "Nobody could get the program to look at it. Hundreds of search results may be forks and copies.",
+ "cites": [
+  "socket2026postinstall"
+ ]
+}

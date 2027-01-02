@@ -1,0 +1,17 @@
+{
+ "title": "Hooks for AI agents in about 400 repos",
+ "date": "2026-12-10",
+ "ways": [
+  "claude-code-settings",
+  "gemini-settings",
+  "vscode-tasks"
+ ],
+ "reached": "Files were planted in the repos of some 50 hijacked GitHub accounts.",
+ "did": "Hooks for Claude Code and Gemini CLI and a task for VS Code all start one program, which takes sign-ins.",
+ "found": "AIR found the repos and read the program without running it.",
+ "stops": "Start an agent in a folder from others only in a sandbox without keys, and read its settings first.",
+ "unsure": "One team found it, and nobody confirmed that data was taken.",
+ "cites": [
+  "lempert2026hulud"
+ ]
+}

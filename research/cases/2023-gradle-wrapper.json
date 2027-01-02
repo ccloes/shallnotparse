@@ -1,0 +1,15 @@
+{
+ "title": "Changed Gradle wrappers in Minecraft projects",
+ "date": "2023-01-25",
+ "ways": [
+  "build-wrappers"
+ ],
+ "reached": "A new contributor updated the wrapper, a compiled file that most reviewers can't read, in several repos of one project.",
+ "did": "It looked for Discord sign-ins. One version also changed the build file and the source while somebody was publishing.",
+ "found": "The project got suspicious and asked Gradle, which compared the fingerprints of the files with those of its real releases.",
+ "stops": "Compare each wrapper with the fingerprints that Gradle publishes. Never take a wrapper update from a stranger without that.",
+ "unsure": "The number of people affected isn't given.",
+ "cites": [
+  "jacomet2023wrapper"
+ ]
+}

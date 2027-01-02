@@ -1,0 +1,55 @@
+{
+ "summary": [
+  "These are attacks that really happened, each through a way in from [the map](execution.md). They show why a repo's build files and settings deserve a look before you install, build or open anything.",
+  "**They are told so that you can recognise and stop them.** No commands, addresses or code of an attack are here, and we never got hold of any of the programs. What happened comes from the reports of those who found or stopped each attack. What stops it is their advice and ours, from the map."
+ ],
+ "lessons": [
+  [
+   "Installing is the favourite moment. Blocking install scripts isn't enough, because building a native part runs code too.",
+   [
+    "2026-binding-gyp",
+    "2026-ruby-gem",
+    "2025-npm-worm"
+   ]
+  ],
+  [
+   "Opening the folder can be enough. In 2026, several attacks used settings for editors and AI agents.",
+   [
+    "2026-vscode-interviews",
+    "2026-chaindrop",
+    "2026-armed-repos",
+    "2026-ai-hulud"
+   ]
+  ],
+  [
+   "One language starts another. Attacks on PHP and Ruby packages fetched a JavaScript program, and a bad npm script sat in PHP projects.",
+   [
+    "2026-php-intercom",
+    "2026-ruby-gem",
+    "2026-php-npm-hook"
+   ]
+  ],
+  [
+   "Bad versions are often up for hours only. Waiting some days before you take a new version would have kept these out.",
+   [
+    "2025-nx",
+    "2026-litellm",
+    "2026-rust-arrayref",
+    "2026-ruby-gem"
+   ]
+  ],
+  [
+   "What you download may differ from the repo that you read.",
+   [
+    "2024-xz"
+   ]
+  ],
+  [
+   "Compiled files hide from review.",
+   [
+    "2023-gradle-wrapper",
+    "2026-armed-repos"
+   ]
+  ]
+ ]
+}

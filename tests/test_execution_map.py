@@ -75,6 +75,74 @@ class Mistakes(unittest.TestCase):
         self.assertEqual(self.faults(lambda data, way: None), "")
 
 
+class Safety(unittest.TestCase):
+    """The rules under "Stay safe" in research/README.md, as far as a program can check them."""
+    def setUp(self):
+        Mistakes.setUp(self)
+
+    def faults(self, name, change):
+        path = self.folder / name
+        original = path.read_text(encoding="utf-8")
+        changed = change(original if path.suffix == ".bib" else json.loads(original))
+        path.write_text(changed if path.suffix == ".bib" else json.dumps(changed), encoding="utf-8")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            code = research.main(["build"], self.folder)
+        path.write_text(original, encoding="utf-8")
+        return output.getvalue() if code else ""
+
+    def test_a_case_holds_nothing_to_attack_with(self):
+        # Each of these is made up. None is from a real attack.
+        for fault, text in (
+            ("holds code or a command", "It ran `npm run x -- y`."),
+            ("holds a command that downloads", "It used wget for the next step."),
+            ("holds a command that downloads", "It sent the page | sh."),
+            ("holds an address made harmless", "It asked example[.]invalid for more."),
+            ("holds an address made harmless", "It asked hxxps, then a name."),
+            ("holds an IP address", "It asked 192.0.2.7 for more."),
+            ("holds a fingerprint", "The file was %s." % ("0a" * 32)),
+            ("holds a long block of encoded text", "It held %s." % ("QUJD" * 20)),
+            ("holds an address. Cite", "It is at https://example.invalid/x."),
+            ("is longer than 400", "It did this. " * 40),
+        ):
+            for part in ("did", "stops"):
+                with self.subTest(fault=fault, part=part):
+                    self.assertIn("2024-xz.json: %s %s" % (part, fault), self.faults("cases/2024-xz.json", lambda case, part=part, text=text: {**case, part: text}))
+
+    def test_a_case_is_complete(self):
+        for fault, change in (
+            ("missing, empty or unknown part", lambda case: {**case, "unsure": ""}),
+            ("missing, empty or unknown part", lambda case: {**case, "payload": "x"}),
+            ("names nothing, which is not a way in the map", lambda case: {**case, "ways": ["nothing"]}),
+            ("cites nobody2024", lambda case: {**case, "cites": ["nobody2024"]}),
+            ("nothing cites freund2024backdoor", lambda case: {**case, "cites": ["greshake2023not"]}),
+            ("the name must be the year", lambda case: {**case, "date": "2023-01-01"}),
+        ):
+            with self.subTest(fault=fault):
+                self.assertIn(fault, self.faults("cases/2024-xz.json", change))
+
+    def test_a_report_is_linked_and_not_a_program(self):
+        good = "https://openwall.com/lists/oss-security/2024/03/29/4"
+        for url in ("https://raw.githubusercontent.com/x/y/main/z", "https://github.com/x/y/releases/download/1/z", "https://example.invalid/x.tgz", "https://gist.github.com/x/y"):
+            with self.subTest(url=url):
+                self.assertIn("links to a file or a place for files", self.faults("reports.bib", lambda text, url=url: text.replace(good, url)))
+        self.assertIn("holds an IP address", self.faults("reports.bib", lambda text: text.replace("remark = {The first report,", "remark = {192.0.2.7 was asked. The first report,")))
+
+    def test_a_sample_only_makes_its_file(self):
+        for fault, line in (("uses the network", "curl example.invalid"), ("more rights", "sudo true"), ("keys are kept", "cat ~/.ssh/config"), ("encoded text", "base64 -d x")):
+            def change(data, line=line):
+                next(way for way in data["ways"] if way["id"] == "make")["sample"]["files"]["Makefile"] += "x:\n\t%s\n" % line
+                return data
+            with self.subTest(fault=fault):
+                self.assertIn("make has a sample with", self.faults("execution/build_tools.json", change))
+                self.assertIn(fault, self.faults("execution/build_tools.json", change))
+
+    def test_the_map_links_to_its_cases(self):
+        self.assertEqual(self.faults("cases/2024-xz.json", lambda case: case), "")
+        page = (self.folder / "execution.md").read_text(encoding="utf-8")
+        self.assertIn("- **Used in real attacks:** [The backdoor in xz](cases.md#2024-xz)", page)
+
+
 class Samples(unittest.TestCase):
     def test_a_sample_runs_as_the_map_says(self):
         """This one needs only Python and Bash, so it runs everywhere."""

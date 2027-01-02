@@ -7,6 +7,7 @@ shallnotparse scans repos for prompt injection. It is plain Python 3.9+ without 
 - **Never open or print** `.env` files or keys.
 - **Every change goes through a pull request.** The owner merges.
 - Never run code from a scanned repo, and never loosen a check to make a finding go away.
+- **Keep attacks out of the research.** Before you add a way to run code, a sample or a real attack, read "Stay safe" in [research/README.md](research/README.md). In short: never fetch or run malware, only run harmless samples that you wrote yourself, tell what happened and not how to do it again, and link to reports, never to programs. Never loosen those checks to get a text through.
 - **Keep the architecture diagrams true.** [docs/architecture.md](docs/architecture.md) shows what each part catches or blocks, what leaves the computer, and what gets through anyway. Update its diagrams and tables in the same pull request when you:
   - add, remove or rename a part: a scan, another tool, an AI provider, a sandbox command
   - change what a part reads, runs, sends or asks first, or where keys can be reached

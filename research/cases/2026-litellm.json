@@ -1,0 +1,16 @@
+{
+ "title": "LiteLLM, hacked twice in one year",
+ "date": "2026-03-24",
+ "ways": [
+  "python-pth"
+ ],
+ "reached": "Each time, attackers published bad versions of a widely used AI gateway on PyPI: in March through a hacked security scanner in its build, in October after a key was left in a public settings file.",
+ "did": "A `.pth` file ran at every start of Python, also without using the package. It took keys and sign-ins, and in October the settings of many AI coding tools.",
+ "found": "In March, the code had a mistake that filled up the memory, and a developer looked for the reason.",
+ "stops": "Pin exact versions, wait some days before you take a new one, and look for new `.pth` files after an install.",
+ "unsure": "The bad versions were up for about three hours in March and under two in October. How many installed them isn't known.",
+ "cites": [
+  "thoemmes2026poisoned",
+  "likhith2026litellm"
+ ]
+}

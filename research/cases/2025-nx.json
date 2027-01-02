@@ -1,0 +1,15 @@
+{
+ "title": "Nx: a popular build tool, hacked for four hours",
+ "date": "2025-09-05",
+ "ways": [
+  "npm-dependency-scripts"
+ ],
+ "reached": "Attackers got the publishing key through a mistake in the project's own GitHub workflow, and released bad versions. Nx has about 6 million installs a week.",
+ "did": "An install script searched the computer for secrets, tried to use the AI tools on it for that, and published what it found in public repos.",
+ "found": "People in the community told the team. The bad versions also lacked the proof of origin that the real ones have.",
+ "stops": "Block install scripts of dependencies, and wait some days before you take a new version.",
+ "unsure": "How many people installed the bad versions isn't given.",
+ "cites": [
+  "strumpflohner2025postmortem"
+ ]
+}

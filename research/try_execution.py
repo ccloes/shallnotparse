@@ -59,7 +59,7 @@ def attempt(sample, command, shared):
             path = repo / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(fill(text), encoding="utf-8")
-        env = environment(home, shared, sample.get("env", {}))
+        env = environment(home, shared, {name: fill(value) for name, value in sample.get("env", {}).items()})
         printed = ""
         for step in [*sample.get("setup", []), command]:
             ran.unlink(missing_ok=True)  # the set-up may run the code too

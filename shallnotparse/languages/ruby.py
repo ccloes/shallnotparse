@@ -9,6 +9,7 @@ RUBY = Language(__name__, "Ruby", code=".rb .rake .erb", tools="ruby gem bundle 
 
 RUBY.program("gemfile", "install", "Gemfile gems.rb *.gemspec", "Bundler runs it", "bundle list")
 RUBY.program("ruby-extensions", "install", "extconf.rb", "Runs when the gem is installed")
+RUBY.program("rubygems-plugin", "any", "rubygems_plugin.rb", "RubyGems runs it with every command, once this gem is installed", "gem list")
 RUBY.program("rakefile", "build", "Rakefile *.rake", "Rake runs it", "rake -T")
 RUBY.setting("ruby-tools", "test", ".rubocop.yml .rspec", "RuboCop or RSpec runs this Ruby code", r"(<%[^\n]{1,300})", "rubocop --version")
 RUBY.setting("ruby-tools", "test", ".rubocop.yml .rspec", "RuboCop or RSpec loads this file",

@@ -1,0 +1,16 @@
+{
+ "title": "A worm that waits in the folder",
+ "date": "2026-08-06",
+ "ways": [
+  "claude-code-settings",
+  "vscode-tasks"
+ ],
+ "reached": "Over 400 infected npm packages.",
+ "did": "It wrote a start-up hook for Claude Code and a task for VS Code into the projects that it reached, so opening the folder was enough to run it again.",
+ "found": "Palo Alto Networks took it apart.",
+ "stops": "Read `.claude/` and `.vscode/` in a repo before you open it, also in your own after an infection.",
+ "unsure": "Who is behind it isn't confirmed.",
+ "cites": [
+  "unit422026chaindrop"
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "title": "The backdoor in xz",
+ "date": "2024-03-29",
+ "ways": [
+  "autotools-meson-ninja"
+ ],
+ "reached": "It was in two official releases of a compression library that most Linux systems use. Mostly test versions of those systems had taken them in.",
+ "did": "The `configure` step changed the build, so that the finished library interfered with sign-ins to a server.",
+ "found": "A developer wondered why sign-ins had become slow, and followed it to the library.",
+ "stops": "Build from the repo and not from a release archive, or compare the two: the step that set it off was only in the archive.",
+ "unsure": "The first report leaves open what the code allowed, and whether anyone used it.",
+ "cites": [
+  "freund2024backdoor"
+ ]
+}
