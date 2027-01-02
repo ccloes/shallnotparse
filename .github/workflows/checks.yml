@@ -4,6 +4,11 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_call: # release.yml runs all of this on the tag, and publishes what "package" built
+    outputs:
+      checksums:
+        description: SHA-256 of each file of the release
+        value: ${{ jobs.package.outputs.checksums }}
 
 permissions:
   contents: read
@@ -16,6 +21,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2 # the second commit is what the pull request would change
+      - name: Is the change in the changelog?
+        if: github.event_name == 'pull_request'
+        run: |
+          if ! git diff --quiet HEAD^1 HEAD -- shallnotparse aireview bin && git diff --quiet HEAD^1 HEAD -- CHANGELOG.md; then
+            echo "::error::This changes what users get, so add a line to CHANGELOG.md. See AGENTS.md"
+            exit 1
+          fi
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.12" # the newest whose checksum comes with this setup-uv
@@ -44,6 +57,64 @@ jobs:
         run: uv run --no-project --python ${{ matrix.python }} python -m unittest discover -s tests
       - name: Tests with the AWS extra, from uv.lock
         run: uv run --locked --extra aws --python ${{ matrix.python }} python -m unittest discover -s tests
+
+  package: # the files of a release, built and tried on every pull request too
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      checksums: ${{ steps.build.outputs.checksums }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12" # the newest whose checksum comes with this setup-uv
+          require-checksums: true
+          enable-cache: false
+      - name: Build
+        id: build
+        run: |
+          python3 -I .github/release.py check
+          uv build --offline --out-dir dist # offline: only uv itself has a hand in the files
+          cd dist
+          sha256sum *.tar.gz *.whl | tee SHA256SUMS
+          { echo 'checksums<<END'; cat SHA256SUMS; echo END; } >> "$GITHUB_OUTPUT"
+          { echo '```'; cat SHA256SUMS; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Install it and run both commands
+        run: |
+          uv tool install --offline dist/*.whl
+          version=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' shallnotparse/__init__.py)
+          cd "$(uv tool dir --bin)"
+          test "$(./shallnotparse --version)" = "shallnotparse $version"
+          test "$(./ai-review --version)" = "ai-review $version"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30 # as long as a release can wait for approval
+
+  rebuild: # anyone can build the same files, so a release can be compared with its source
+    needs: package
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12" # the newest whose checksum comes with this setup-uv
+          require-checksums: true
+          enable-cache: false
+      - name: The same files on a Mac
+        env:
+          CHECKSUMS: ${{ needs.package.outputs.checksums }}
+        run: |
+          uv build --offline --out-dir dist
+          cd dist
+          echo "$CHECKSUMS" | shasum -a 256 --check
 
   real-tools: # the other tests use stand-ins, which can't show that a tool skips a file
     name: real-tools (${{ matrix.os }})

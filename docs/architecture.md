@@ -88,6 +88,10 @@ flowchart TB
 
 What gets through: a hole in Docker or the kernel, data sent to an address on the list, and a bad commit that you bring out without reading it. [Sandbox](sandbox.md) has the details.
 
+## Where shallnotparse itself comes from
+
+Everything above trusts the scanner. A hijacked copy could give any repo an A, so releases are built by GitHub from a tag that the owner signed, and anyone can [check one](releasing.md#check-a-release) or build the same file. What gets through: someone who has the owner's GitHub sign-in, and anything on `main`, which is what `uv tool install git+https://...` gives you. [Releases](releasing.md#what-this-protects-against) has the details.
+
 ## What leaves your computer
 
 | When | What | To |

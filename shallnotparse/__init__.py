@@ -18,6 +18,10 @@ checks/     the checks; every .py file in there is loaded
 From other Python code: shallnotparse.scan("/path/to/repo") returns the --json report as a dict.
 """
 
+# The version of both commands. .github/release.py copies it to the other files that need it.
+# One that ends in .dev0 is unreleased code.
+__version__ = "0.2.0.dev0"
+
 
 class ScanError(Exception):
     """No grade can be given. The message is safe to print."""

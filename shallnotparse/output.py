@@ -5,6 +5,7 @@ import json
 
 from .scoring import COST, SEVERITIES, grade_for, score_findings
 from .util import clean
+from . import __version__
 
 MAX_FILES, MAX_VALUES = 10, 5  # agent files, and commands or addresses of each, without --all
 MAX_PACKAGES = 10  # dependencies, without --all
@@ -20,7 +21,7 @@ def build_report(scanner, statuses=(), leaks=(), dependencies=()):
     return {"repo": scanner.root, "score": score, "grade": grade, "advice": advice,
             "files_scanned": scanner.scanned, "agent_files": scanner.agent_files, "findings": worst_first(scanner.findings),
             "unscanned": scanner.unscanned, "scanners": list(statuses), "secrets": worst_first(leaks),
-            "dependencies": list(dependencies)}
+            "dependencies": list(dependencies), "version": __version__}
 
 
 def print_json(report):
@@ -76,6 +77,7 @@ def print_dependencies(packages, show_all):
 def print_text(report, show_all=False):
     findings, unscanned = report["findings"], report["unscanned"]
     print("\nRepo:   %s" % clean(report["repo"], 300))
+    print("By:     shallnotparse %s" % report["version"])
     print("Grade:  %s  (%d/100)" % (report["grade"], report["score"]))
     print("Advice: %s" % report["advice"])
     counts = ["%d %s" % (sum(f["severity"] == s for f in findings), s) for s in reversed(SEVERITIES)]

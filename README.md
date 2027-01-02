@@ -31,6 +31,8 @@ shallnotparse /path/to/repo
 
 This also installs `ai-review`, the [AI review](#ai-review-optional). Update both with `uv tool upgrade shallnotparse`.
 
+That command follows `main`. From 0.2.0 on, the [releases page](https://github.com/ccloes/shallnotparse/releases) has fixed versions, each with its own install command and a way to [check it](docs/releasing.md#check-a-release). `shallnotparse --version` shows what you have, every report names it, and the [changelog](CHANGELOG.md) says which versions change grades.
+
 It doesn't install the scanners behind `--secrets`, `--malware` and `--deps`. They are separate programs, and the normal scan doesn't need them. See how to install them for [secrets and malware](#secrets-and-malware-optional) and for [dependencies](#dependencies-optional).
 
 The commands import nothing from the current folder, so you can start them inside a repo that you don't trust.
@@ -57,6 +59,7 @@ python3 -I shallnotparse/shallnotparse.py /path/to/repo
 | `--malware` | Also look for malware and malicious packages, with ClamAV and OSV-Scanner |
 | `--full` | The same as `--secrets --malware` |
 | `--deps` | Also download the source of every locked dependency and scan it, with GuardDog too. Runs none of it |
+| `--version` | Show the version and stop |
 
 | Exit code | Meaning |
 |---|---|

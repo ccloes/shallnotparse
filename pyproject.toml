@@ -1,8 +1,8 @@
 [project]
 name = "shallnotparse"
-version = "0.1.0"
+version = "0.2.0.dev0"
 description = "Scan a repository for prompt injection and auto-run red flags before opening it with an AI coding agent"
-readme = "README.md"
+readme = "docs/pypi.md"  # the page on PyPI, where the README's pictures and links would not work
 requires-python = ">=3.9"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
@@ -31,6 +31,7 @@ module-name = ["shallnotparse", "aireview"]
 # The commands are the files in bin/, not [project.scripts]: uv starts those without -I, and
 # then PYTHONPATH can make Python import files from the folder that is being scanned.
 data = { scripts = "bin" }
+source-exclude = [".DS_Store"]  # a Mac leaves these in folders, and then the same code builds another file
 
 [tool.ruff.lint]
 select = ["B", "E", "F", "S", "W"]
@@ -44,4 +45,5 @@ ignore = [
 "shallnotparse/fetch_deps.py" = ["S310"]  # it opens only https addresses of the registries in HOSTS
 "shallnotparse/external.py" = ["S603"]  # it starts the tools that the user asked for, without a shell
 "research/try_execution.py" = ["S603", "S607"]  # it runs our own samples with Bash, in a temporary folder
+".github/release.py" = ["S603", "S607"]  # it starts Git, on this repo only
 "tests/*" = ["S603"]                # the tests start the programs they test

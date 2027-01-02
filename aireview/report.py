@@ -3,6 +3,8 @@
 """Text output: what would be sent, and the results."""
 import math
 
+from shallnotparse import __version__
+
 from . import clean, final
 from .combine import FLAG, LIMIT as LIMITS, rank_of
 from .runner import likely_cost, worst_cost
@@ -85,7 +87,7 @@ def results(ranked, everything=False):
                 number, LABEL[result["result"]], result["name"], detail, result["read_share"] * 100, ", grade %s" % graded if graded else ""))
     for result in ranked:
         out += one(result, everything)
-    out.append("\nReviewers can miss things and can be steered. No flags does not mean a repo is safe.\n")
+    out.append("\nReviewers can miss things and can be steered. No flags does not mean a repo is safe. (ai-review %s)\n" % __version__)
     return "\n".join(out)
 
 

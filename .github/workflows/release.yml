@@ -1,0 +1,133 @@
+# Publishes a version, and only ever from a signed tag of the owner. See docs/releasing.md.
+# Only the last two jobs can write anything, and both wait for the owner's approval. They run
+# no code from this repo, and take only files with the checksums that "package" reported.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # to see whether the environments ask the owner
+    outputs:
+      notes: ${{ steps.tag.outputs.notes }}
+      pypi: ${{ steps.approval.outputs.pypi }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Is this tag signed by the owner, on main, and named after the version?
+        id: tag
+        run: |
+          git fetch --quiet --force origin main:refs/remotes/origin/main "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          gh api "users/$GITHUB_REPOSITORY_OWNER/ssh_signing_keys" --jq '.[] | "owner namespaces=\"git\" " + .key' > "$RUNNER_TEMP/signers"
+          git config --global gpg.ssh.allowedSignersFile "$RUNNER_TEMP/signers"
+          python3 -I .github/release.py check "$GITHUB_REF_NAME"
+          end=$(uuidgen)
+          { echo "notes<<$end"; python3 -I .github/release.py notes; echo "$end"; } >> "$GITHUB_OUTPUT"
+      - name: Will GitHub ask the owner before it publishes?
+        id: approval
+        run: |
+          # GitHub makes an environment that doesn't exist yet, without any protection. So look first.
+          asks() {
+            gh api "repos/$GITHUB_REPOSITORY/environments" \
+              --jq '.environments[] | select(.protection_rules[]?.type == "required_reviewers") | .name' | grep -qx "$1"
+          }
+          if ! asks release; then
+            echo "::error::The environment \"release\" has no required reviewer. See docs/releasing.md, Set up once"
+            exit 1
+          fi
+          if asks pypi; then echo pypi=true; else echo pypi=false; fi | tee -a "$GITHUB_OUTPUT"
+
+  checks:
+    needs: check
+    permissions:
+      contents: read
+    uses: ./.github/workflows/checks.yml
+
+  sandbox:
+    needs: check
+    permissions:
+      contents: read
+    uses: ./.github/workflows/sandbox.yml
+
+  github:
+    needs: [check, checks, sandbox]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release # waits for the owner
+    permissions:
+      contents: write # the release
+      id-token: write # the proof of where the files were built
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: dist
+      - name: Are these the files that were built?
+        env:
+          CHECKSUMS: ${{ needs.checks.outputs.checksums }}
+        run: |
+          cd dist
+          echo "$CHECKSUMS" > SHA256SUMS
+          sha256sum --check --strict SHA256SUMS
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: dist/SHA256SUMS
+          create-storage-record: false
+      - name: Publish
+        env:
+          NOTES: ${{ needs.check.outputs.notes }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          # With files, this makes a draft, uploads them and only then publishes.
+          echo "$NOTES" | gh release create "$GITHUB_REF_NAME" --verify-tag --latest --title "shallnotparse $version" --notes-file - \
+            "dist/shallnotparse-$version-py3-none-any.whl" "dist/shallnotparse-$version.tar.gz" dist/SHA256SUMS
+      - name: Is it locked?
+        run: |
+          if [ "$(gh api "repos/$GH_REPO/releases/tags/$GITHUB_REF_NAME" --jq .immutable)" != true ]; then
+            echo "::error::Published, but the files can still be replaced. Turn on release immutability, then release a new version"
+            exit 1
+          fi
+
+  pypi: # skipped until the environment "pypi" asks the owner. If it fails, the release on GitHub stays
+    needs: [check, checks, github]
+    if: needs.check.outputs.pypi == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi # waits for the owner. PyPI takes uploads from this environment of this file only
+      url: https://pypi.org/project/shallnotparse/
+    permissions:
+      id-token: write # the sign-in at PyPI, so there is no password or token to steal
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: dist
+      - name: Are these the files that were built?
+        env:
+          CHECKSUMS: ${{ needs.checks.outputs.checksums }}
+        run: |
+          cd dist
+          echo "$CHECKSUMS" | sha256sum --check --strict
+          rm SHA256SUMS # PyPI takes packages only
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
