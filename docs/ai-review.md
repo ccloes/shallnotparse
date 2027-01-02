@@ -91,6 +91,7 @@ python3 -I ai-review.py /path/to/repo --final claude   # one more AI judges the 
 | `--files` | List every file in the plan |
 | `--yes` | Don't ask. For scripts |
 | `--json`, `--all` | Machine-readable output, or every finding |
+| `--version` | Show the version and stop |
 | `--env-file PATH` | Keep your keys somewhere else |
 
 | Exit code | Meaning |

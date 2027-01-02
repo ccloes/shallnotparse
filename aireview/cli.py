@@ -7,6 +7,8 @@ import os
 import sys
 import tempfile
 
+from shallnotparse import __version__
+
 from . import SetupError, clean, config, final, leads, report
 from .collect import collect
 from .combine import ranking
@@ -41,6 +43,7 @@ def options():
     parser = Parser(
         description="Have several AI models read repos for prompt injection, and rank the repos.",
         epilog="This sends source code to the providers you set up. It asks first.")
+    parser.add_argument("--version", action="version", version="ai-review " + __version__)
     parser.add_argument("repo", nargs="*", help="one or more repo folders")
     parser.add_argument("--folder", help="review every folder inside this one as its own repo")
     parser.add_argument("--reviewers", help="such as claude,openai:gpt-6.3-astra (default: every one with a key)")
@@ -190,7 +193,7 @@ def main(argv=None):
     if ranked is None:
         return 0
     if args.json:
-        print(json.dumps({"ranking": ranked}, indent=2))
+        print(json.dumps({"version": __version__, "ranking": ranked}, indent=2))
     else:
         print(report.results(ranked, args.all))
     return exit_code(ranked)

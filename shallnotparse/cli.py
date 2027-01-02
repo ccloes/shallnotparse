@@ -4,7 +4,7 @@
 import argparse
 import sys
 
-from . import ScanError, scan
+from . import ScanError, __version__, scan
 from .output import print_json, print_text
 
 EXIT_CODES = {"A": 0, "B": 0, "C": 1, "D": 1, "F": 2}
@@ -23,6 +23,7 @@ def show_progress(done, total):
 
 def main():
     parser = Parser(description="Score a repo for prompt-injection and auto-run red flags.")
+    parser.add_argument("--version", action="version", version="shallnotparse " + __version__)
     parser.add_argument("repo")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--all", action="store_true", help="show every finding, including info")

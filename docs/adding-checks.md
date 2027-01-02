@@ -59,7 +59,7 @@ python3 -m unittest discover -s tests
 python3 -I shallnotparse.py /path/to/a/repo --all
 ```
 
-Describe what the check finds in the README, under "What it looks for".
+Describe what the check finds in the README, under "What it looks for", and add it to the [changelog](../CHANGELOG.md) under "Grades".
 
 ## What a check gets
 
@@ -110,6 +110,7 @@ Both give the same report. `scan` raises `shallnotparse.ScanError` where the com
 | `scanners` | The other tools that were asked for: `name`, `looks_for`, `status` (`complete`, `incomplete` or `not run`) and `detail`. `--deps` adds two, `registries` for the downloads and `guarddog`. Empty without `--secrets`, `--malware` or `--deps` |
 | `secrets` | Findings of `--secrets`, which are not part of the grade. `evidence` is the name of the rule, never the secret |
 | `dependencies` | Each package that `--deps` scanned, worst first: `ecosystem`, `name`, `version`, `lockfile`, `hash_checked` (false if the lockfile has no hash for it), `score`, `grade`, `not_fully_scanned` (number of gaps) and its `findings` of medium or above. A critical one also puts `bad-dependency` in the `findings` of the repo. Empty without `--deps` |
+| `version` | Version of shallnotparse that gave this grade. [What the numbers mean](releasing.md#what-the-numbers-mean) |
 
 Each finding has these keys. Other tools read them, so don't rename or remove one. New keys may be added, so a program that reads a finding should ignore keys that it doesn't know.
 
