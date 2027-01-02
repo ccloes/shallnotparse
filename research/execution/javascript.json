@@ -32,7 +32,7 @@
     "needs": [
      "npm",
      "pnpm",
-     "yarn",
+     "yarn 2",
      "bun",
      "deno"
     ],
@@ -95,7 +95,7 @@
     "needs": [
      "npm",
      "pnpm",
-     "yarn",
+     "yarn 2",
      "bun",
      "deno"
     ],
@@ -190,7 +190,7 @@
      ".npm-extension.cjs": "require('fs').writeFileSync('@RAN@',''); module.exports = {transformManifest: m => m}\n"
     },
     "needs": [
-     "npm"
+     "npm 12"
     ],
     "ran": [
      "npm install",

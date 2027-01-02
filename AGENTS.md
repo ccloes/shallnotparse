@@ -13,5 +13,5 @@ shallnotparse scans repos for prompt injection. It is plain Python 3.9+ without 
   - change an address in `fetch_deps.py`, `aireview/providers/` or `.devcontainer/allowed-*.txt`
   - close a gap that the page names, or learn of a new one
 
-  A new check in `shallnotparse/checks/` needs no change there. Follow each arrow and claim to the code, and never draw protection that the code doesn't give. Look at the diagrams on your branch on GitHub before you ask for a review.
-- New checks: [docs/adding-checks.md](docs/adding-checks.md).
+  A new check in `shallnotparse/checks/` or a new language in `shallnotparse/languages/` needs no change there. Follow each arrow and claim to the code, and never draw protection that the code doesn't give. Look at the diagrams on your branch on GitHub before you ask for a review.
+- New checks: [docs/adding-checks.md](docs/adding-checks.md). New languages, or new ways in which one runs code: [docs/adding-a-language.md](docs/adding-a-language.md).

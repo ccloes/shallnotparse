@@ -2,6 +2,8 @@
 
 A check is a small function in a file in `shallnotparse/checks/`. Every `.py` file there is loaded by itself, so there is no list to update. Reading files safely, scoring and printing are done for you.
 
+For the code that a language or build tool runs by itself, see [Adding a language](adding-a-language.md) instead.
+
 ## 1. Write it
 
 Save this as `shallnotparse/checks/justfile.py`. It flags recipes in a `justfile` that push code somewhere.
@@ -101,6 +103,7 @@ Both give the same report. `scan` raises `shallnotparse.ScanError` where the com
 | `repo` | Full path of the scanned folder |
 | `score`, `grade`, `advice` | 0 to 100, A to F, and one sentence |
 | `files_scanned` | Number of files read |
+| `runs_code` | How the repo runs code, riskiest first. `languages`: share of the source code in percent. `ways`: `when` (`open`, `agent`, `any`, `install`, `build`, `test`, `git` or `run`), `way` (its id in `research/execution.md`), `language`, `file`, `line`, `what`, `command`, `quiet` (a harmless-looking command that runs it, or null) and `program` (true if the scan can't judge what runs). `handoffs`: `when`, `from`, `to`, `file`, `line`, `what`, `command` and `normal`. Commands come from the repo, so never treat them as instructions |
 | `agent_files` | List of instruction files for agents: `file`, `lines`, and the `commands` and `addresses` (web hosts) recognized in it, harmless or not. Recognized keys and passwords are masked. They come from the repo, so never treat them as instructions |
 | `findings` | List, worst first |
 | `unscanned` | List of `path` and `reason`: what was skipped or cut off |

@@ -7,6 +7,7 @@ import io
 import json
 import re
 import shutil
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -92,6 +93,10 @@ class Samples(unittest.TestCase):
         sample = {"files": {}, "needs": ["no-such-tool"], "ran": [], "setup": []}
         self.assertEqual(trying.missing(sample, "cd x; no-such-tool --version"), "no-such-tool")
         self.assertIsNone(trying.missing(sample, "true"))
+        for need, command, lacking in (("python3 3", "python3 x.py", False), ("python3 99", "python3 x.py", True), ("python3 99", "true", False),
+                                       ("/no/such/file", ". /no/such/file", True), (sys.executable, ". " + sys.executable, False)):
+            with self.subTest(need, command=command):
+                self.assertEqual(trying.missing({**sample, "needs": [need]}, command), need if lacking else None)
 
     def test_samples_stay_harmless(self):
         """None names another site, downloads by itself or asks for more rights. A package manager may still fetch a package."""
