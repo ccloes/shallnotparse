@@ -1,0 +1,31 @@
+{
+ "title": "Nix",
+ "ways": [
+  {
+   "id": "nix",
+   "name": "Shells and flakes",
+   "files": [
+    "flake.nix",
+    "shell.nix",
+    "default.nix"
+   ],
+   "when": [
+    "build",
+    "run"
+   ],
+   "how": "`nix develop` and `nix-shell` run `shellHook` in your own shell. Builds run in a sandbox, by default on Linux only.",
+   "gate": "partly",
+   "asks": "Nix asks before it takes settings from a flake, and not about `shellHook`.",
+   "off": "Leave `accept-flake-config` off.",
+   "dependencies": "Yes: the inputs of a flake.",
+   "read": "`nix flake check --no-build`.",
+   "holds": "Nix 2.36 docs",
+   "cites": [
+    "nix2027flake",
+    "nix2027shell"
+   ],
+   "tested": "",
+   "sample": null
+  }
+ ]
+}

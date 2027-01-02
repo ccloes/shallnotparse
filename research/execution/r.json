@@ -1,0 +1,89 @@
+{
+ "title": "R",
+ "ways": [
+  {
+   "id": "r-profile",
+   "name": "R: files in the folder",
+   "files": [
+    ".Rprofile",
+    ".Renviron",
+    ".RData"
+   ],
+   "when": [
+    "open",
+    "look",
+    "run"
+   ],
+   "how": "R runs `.Rprofile` as it starts in the folder, **for `Rscript -e` as well**. RStudio starts R there when you open the project. `.RData` can hold a function that runs at the start.",
+   "gate": "partly",
+   "asks": "R asks nothing. RStudio's notes of November 2026 speak of a question about trust.",
+   "off": "`R --vanilla`.",
+   "dependencies": "No.",
+   "read": "`R --vanilla`.",
+   "holds": "R 4.7 docs",
+   "cites": [
+    "r2027startup",
+    "posit2027news"
+   ],
+   "tested": "R 4.3.3",
+   "sample": {
+    "files": {
+     ".Rprofile": "file.create('@RAN@')\n"
+    },
+    "needs": [
+     "R",
+     "Rscript"
+    ],
+    "ran": [
+     "Rscript -e 0",
+     "R -q -e 0"
+    ],
+    "did_not": [
+     "R --version",
+     "R --vanilla -q -e 0"
+    ]
+   }
+  },
+  {
+   "id": "r-install",
+   "name": "R packages",
+   "files": [
+    "configure",
+    "DESCRIPTION",
+    "R/*.R",
+    "src/Makevars",
+    "src/install.libs.R"
+   ],
+   "when": [
+    "install"
+   ],
+   "how": "Installing from source runs `configure`, and the code at the top level of every file in `R/`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--no-configure` for `configure` alone.",
+   "dependencies": "Yes, each one installed from source.",
+   "read": "`R CMD build` ran neither.",
+   "holds": "R docs read on Jan 2, 2027",
+   "cites": [
+    "r2027exts"
+   ],
+   "tested": "R 4.3.3",
+   "sample": {
+    "files": {
+     "DESCRIPTION": "Package: sample\nVersion: 1.0\nTitle: x\nDescription: x.\nLicense: MIT\n",
+     "NAMESPACE": "",
+     "R/a.R": "file.create('@RAN@')\n"
+    },
+    "needs": [
+     "R"
+    ],
+    "ran": [
+     "mkdir ../lib; R CMD INSTALL -l ../lib ."
+    ],
+    "did_not": [
+     "R CMD build ."
+    ]
+   }
+  }
+ ]
+}

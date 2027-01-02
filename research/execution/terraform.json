@@ -1,0 +1,31 @@
+{
+ "title": "Terraform and OpenTofu",
+ "ways": [
+  {
+   "id": "terraform",
+   "name": "Terraform and OpenTofu",
+   "files": [
+    "*.tf",
+    "terraform.d/plugins/*"
+   ],
+   "when": [
+    "look",
+    "run"
+   ],
+   "how": "`terraform plan` reads data sources, and `apply` runs `local-exec`. Providers are programs: `init` downloads them, and takes them from `terraform.d/plugins` in the folder.",
+   "gate": "partly",
+   "asks": "`apply` asks, but only after the plan.",
+   "off": "None.",
+   "dependencies": "Yes: modules and providers.",
+   "read": "`terraform validate` contacts no provider's service.",
+   "holds": "Terraform 1.17 docs. We couldn't open the page of the `external` data source, which is known for running a program during `plan`",
+   "cites": [
+    "hashicorp2027sources",
+    "hashicorp2027exec",
+    "hashicorp2027config"
+   ],
+   "tested": "",
+   "sample": null
+  }
+ ]
+}

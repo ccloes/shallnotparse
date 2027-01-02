@@ -9,6 +9,8 @@ Published work on prompt injection in source code: papers, reports, advisories, 
 | [People and groups](people-and-groups.md) | Who published what, from which university, company or public body |
 | [Tools](tools.md) | Tools and open source projects that work on this problem, compared |
 | [Sandboxing and isolation](isolation.md) | The known ways to contain an agent, what gets out of each, and when to pick it |
+| [How a repo runs code](execution.md) | For each language and tool: which file runs code, when, whether anything asks first, and how to look without setting it off |
+| [Manuals](manuals.md) | The pages from the makers of those tools that the map rests on |
 
 > **An AI assistant (Claude) collected these and read most of them through a tool that shortens pages, sometimes from a saved copy.** Each entry says when it was opened, how old the copy was, and whether only the abstract was read. Check the original before you quote a number in a publication.
 
@@ -31,19 +33,22 @@ To cite the collection itself, name this repo and the commit you used.
 
 ## The files
 
-Each fact is written in one place. The five pages above are made from these files, so don't edit the pages.
+Each fact is written in one place. The seven pages above are made from these files, so don't edit the pages.
 
 | File | Holds |
 |---|---|
 | `sources.bib` | The sources |
 | `tools.bib` | The tools |
 | `isolation.json` | The isolation approaches, the summary and the recipes |
+| `execution/` | The ways in which a repo runs code: one file for each language or tool, with a harmless sample where we could try it. `_about.json` has the text around them |
+| `manuals.bib` | The manuals behind them. They get no marks |
 | `groups.csv` | The type of each organisation that a counted source names |
 | `people.csv` | Which works belong to one person, where name and affiliation don't settle it |
 | `marks.csv` | Our marks, with a reason for each entry |
 | `chads-ranks.csv` | Chad's own ranks and notes |
 | `history/` | One file for each ranking, never changed afterwards |
 | `research.py` | Checks the files, makes the pages and records a ranking. It needs only Python and uses no network |
+| `try_execution.py` | Runs those samples again, and says where a tool no longer does what the map says |
 
 ```bash
 python3 -I research/research.py check             # is everything consistent?
@@ -89,7 +94,7 @@ GitHub runs the check with the tests on every pull request.
 |---|---|
 | `kind` | `peer-reviewed`, `workshop`, `preprint`, `guidance`, `advisory`, `vendor-report`, `independent-report`, `documentation`, `news` |
 | `topic` | `foundations`, `code`, `agents`, `ci`, `reviewers`, `skills`, `defences`, `surveys`, `guidance`, `incidents`, `advisories`, `isolation` |
-| `read` | `full`, `part` (the end was not reached), `abstract` (only the abstract or summary page) |
+| `read` | `full`, `part` (the end was not reached), `abstract` (only the abstract or summary page), `passages` (only what bears on the subject) |
 | `status` | `current`, `corrected`, `retracted`, `gone`. All but `current` need a `remark` |
 | `used` | The check or page in this repo that rests on it, `Background`, or `Lead` for something still to follow up. "Report of December 30, 2026" is this project's first report, which is not in the repo |
 
@@ -103,6 +108,18 @@ Some fields apply only at times:
 - **`[@key]`** in `shows`, `limits` or any other text of ours becomes a link to that entry.
 
 **A tool** goes into `tools.bib` as `@software`. It has `title`, `author`, `url`, `urldate`, `added`, `status` and `kind = {tool}`, and then `what`, `checks`, `misses`, `license`, `release`, `activity` (last activity, with its date), `sends` (does code leave your machine?), `tested` (did we run it, or only read about it?) and `relation` (to shallnotparse). **An isolation approach** goes into `isolation.json`. Copy an existing entry for either, and add marks with that list's criteria.
+
+## Add a way to run code
+
+A way in is one thing in a repo that makes one tool run code, such as `build.rs` for Cargo. It goes into the file of its language in `execution/`. For a new language, add a file with a `title` and its `ways`. It is picked up by itself. Copy an existing entry to start with.
+
+1. **Read the tool's own manual,** and add each page to `manuals.bib`. It takes the fields of a source, without `topic`, `limits` and `used`, and with `version` for the version that the page is about. A paper, a report or an advisory goes into `sources.bib`.
+2. **Fill in every part.** `when` takes words from `WHEN` in `research.py`. `holds` says for which version this is true, because package managers keep changing it.
+3. **Write a sample** that does nothing but make the file `@RAN@`. `@REPO@` is the folder of the sample. List the commands that run it under `ran`, and under `did_not` those that don't: they are the ways to look safely.
+4. **Try it:** `python3 -I research/try_execution.py your-id`. Put the versions into `tested`. Without the tool, leave `tested` empty and `sample` at `null`, and the page says "only read about".
+5. Run `build`, then `check`.
+
+Only ever run samples that you wrote yourself. Never try this with someone else's repo.
 
 ### Rules
 
@@ -146,9 +163,10 @@ Once a month, on a branch, for one pull request:
    | A tool has a new release, licence or maker | Change `release`, `license` or `author`, and `activity`. Check what `checks` and `misses` say |
 
 3. **Look for new work:** new versions and papers that cite the ones here, new advisories for coding agents, and new tools. Add them as above.
-4. **Go through `marks.csv`.** Mark the new entries. Where a mark changes, change its reason too, because the history records it. The command refuses a changed score with an old reason.
-5. **Record the ranking** with `rank` and the day's date. It adds one file to `history/` with every rank, score and reason, Chad's ranks that day, and what changed since the last one. Old files stay as they are.
-6. **Run `check`, then the tests,** and open the pull request. Say in it what moved and why, what is new, and what couldn't be opened.
+4. **Run `try_execution.py`** with the newest tools that you can install, and correct `execution/` where they have changed. Installing the tools needs a computer or container of its own, and all samples take about three minutes. They were written on Ubuntu 24.04.
+5. **Go through `marks.csv`.** Mark the new entries. Where a mark changes, change its reason too, because the history records it. The command refuses a changed score with an old reason.
+6. **Record the ranking** with `rank` and the day's date. It adds one file to `history/` with every rank, score and reason, Chad's ranks that day, and what changed since the last one. Old files stay as they are.
+7. **Run `check`, then the tests,** and open the pull request. Say in it what moved and why, what is new, and what couldn't be opened.
 
 The files in `history/` have the same columns, so together they are one table for a chart:
 

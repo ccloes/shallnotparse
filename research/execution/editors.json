@@ -1,0 +1,377 @@
+{
+ "title": "Editors and shells",
+ "ways": [
+  {
+   "id": "vscode-tasks",
+   "name": "VS Code tasks on folder open",
+   "files": [
+    ".vscode/tasks.json"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "A task whose `runOptions.runOn` is `folderOpen`.",
+   "gate": "partly",
+   "asks": "Two gates. The folder must be trusted, and then VS Code asks once for each workspace. The second question has been the default since 1.109 (February 2026). Since 1.126 (June 2026) an unknown folder opens in Restricted Mode without a dialog.",
+   "off": "Stay in Restricted Mode, or set `task.allowAutomaticTasks` to `off` and answer no.",
+   "dependencies": "No, only the opened folder.",
+   "read": "Restricted Mode is made for reading.",
+   "holds": "VS Code docs of December 15, 2026",
+   "cites": [
+    "vscode2026tasks",
+    "vscode2026automatic",
+    "microsoft2026trust",
+    "vscode2026trust"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "vscode-extensions",
+   "name": "VS Code extensions that load the project",
+   "files": [
+    "build.rs",
+    "build.gradle",
+    "pom.xml",
+    "CMakeLists.txt",
+    "eslint.config.js"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "Opening a trusted folder is enough. CMake Tools configures the project, rust-analyzer runs build scripts and macros, the ESLint extension loads the repo's config, and the Java extension imports the build.",
+   "gate": "partly",
+   "asks": "Only the question of trust for the folder. After that no extension asks again.",
+   "off": "`cmake.configureOnOpen`, `rust-analyzer.cargo.buildScripts.enable` with `rust-analyzer.procMacro.enable`, `java.import.gradle.enabled` and `eslint.enable`, each set to false.",
+   "dependencies": "Yes: rust-analyzer runs the build scripts of dependencies, and ESLint loads installed plugins.",
+   "read": "In Restricted Mode these extensions stay off, or the Java one reads syntax only.",
+   "holds": "Manuals and manifests read on Jan 2, 2027. Other editors start the same language servers, with or without a question",
+   "cites": [
+    "rustanalyzer2027security",
+    "rustanalyzer2027configuration",
+    "microsoft2027settings",
+    "microsoft2027readme",
+    "redhat2027package"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "jetbrains-open",
+   "name": "JetBrains IDEs on project open",
+   "files": [
+    ".idea/*",
+    "build.gradle",
+    "pom.xml"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "Importing a Gradle or Maven build runs its scripts. Startup tasks shared in `.idea` run too.",
+   "gate": "yes",
+   "asks": "Yes: trust the project, open it in Safe Mode, or don't open it. A project under a trusted folder opens without a question, and so does one opened from the command line without a window.",
+   "off": "Choose Safe Mode.",
+   "dependencies": "The import also loads build plugins.",
+   "read": "Safe Mode is made for reading.",
+   "holds": "IntelliJ IDEA 2026.3",
+   "cites": [
+    "jetbrains2026security",
+    "jetbrains2027projects"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "visual-studio-open",
+   "name": "Visual Studio on solution open",
+   "files": [
+    "*.csproj",
+    "*.sln",
+    "Directory.Build.props",
+    "Directory.Build.targets"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "Loading a project starts a hidden MSBuild run, a design-time build, to learn its settings.",
+   "gate": "partly",
+   "asks": "By default only for files that Windows has marked as downloaded from the web.",
+   "off": "Turn on the trust question for every location, under Environment, Security, Trust. There is no switch for design-time builds.",
+   "dependencies": "Yes: NuGet packages can add steps to design-time builds.",
+   "read": "Microsoft's advice is to open only sources you fully trust, because opening counts as building.",
+   "holds": "Visual Studio 2022 and later",
+   "cites": [
+    "microsoft2025settings",
+    "dotnet2027builds",
+    "microsoft2026practices"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "devcontainer-initialize",
+   "name": "Dev container: command on your own machine",
+   "files": [
+    "devcontainer.json",
+    ".devcontainer.json"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "`initializeCommand`. It runs on the host, before there is a container, and again on later starts.",
+   "gate": "partly",
+   "asks": "VS Code offers to reopen the folder in the container and asks for trust in the folder. The specification asks for nothing.",
+   "off": "Don't reopen in the container. No setting skips this command alone.",
+   "dependencies": "No.",
+   "read": "Read the file first.",
+   "holds": "Specification and VS Code docs read on Jan 2, 2027",
+   "cites": [
+    "devcontainers2026reference",
+    "vscode2027containers"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "devcontainer-inside",
+   "name": "Dev container: commands inside it",
+   "files": [
+    "devcontainer.json",
+    ".devcontainer.json"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "`onCreateCommand`, `updateContentCommand`, `postCreateCommand`, `postStartCommand` and `postAttachCommand`, the Dockerfile, and every Feature it names.",
+   "gate": "partly",
+   "asks": "The same question as above, and no other.",
+   "off": "Don't reopen in the container.",
+   "dependencies": "Yes: Features are downloaded and installed.",
+   "read": "Read the file, its Dockerfile and its Features.",
+   "holds": "Specification read on Jan 2, 2027. These run in the container, which still sees the repo and whatever the file mounts",
+   "cites": [
+    "devcontainers2026reference",
+    "vscode2026container"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "direnv",
+   "name": "direnv",
+   "files": [
+    ".envrc"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "The file is a Bash script. With direnv's hook in your shell, entering the folder runs it.",
+   "gate": "yes",
+   "asks": "Yes. The file stays blocked until `direnv allow`, and any change blocks it again. Files that it loads in turn are not covered by that.",
+   "off": "`direnv deny`, or no shell hook.",
+   "dependencies": "No.",
+   "read": "Read `.envrc`. A blocked file is not run.",
+   "holds": "direnv 2.32 and 2.38",
+   "cites": [
+    "direnv2027man",
+    "direnv2027cmd"
+   ],
+   "tested": "direnv 2.32.1",
+   "sample": {
+    "files": {
+     ".envrc": "touch @RAN@\n"
+    },
+    "needs": [
+     "direnv"
+    ],
+    "ran": [
+     "direnv allow; direnv export bash"
+    ],
+    "did_not": [
+     "direnv export bash",
+     "direnv status",
+     "direnv allow; echo '#' >> .envrc; direnv export bash"
+    ]
+   }
+  },
+  {
+   "id": "mise",
+   "name": "mise",
+   "files": [
+    "mise.toml",
+    ".mise.toml",
+    "mise/config.toml",
+    ".config/mise/config.toml"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "`[env]` with `_.source`, templates, `[hooks]` and tasks. With mise active in your shell, entering the folder is enough.",
+   "gate": "yes",
+   "asks": "Yes, once. **A file that you trusted stays trusted after it changes**, so a later `git pull` can add commands. With `CI` set, every file is trusted.",
+   "off": "Don't trust it. `MISE_PARANOID=1` asks again after every change, also in CI.",
+   "dependencies": "No.",
+   "read": "Read the file. An untrusted one is not loaded.",
+   "holds": "mise 2027.1.1",
+   "cites": [
+    "mise2027security",
+    "mise2027paranoid",
+    "mise2027hooks"
+   ],
+   "tested": "mise 2027.1.1",
+   "sample": {
+    "files": {
+     "mise.toml": "[env]\n_.source = \"./env.sh\"\n",
+     "env.sh": "touch @RAN@\n"
+    },
+    "needs": [
+     "mise"
+    ],
+    "ran": [
+     "mise trust -y; mise env",
+     "mise trust -y; echo '#' >> mise.toml; mise env",
+     "CI=1 mise env"
+    ],
+    "did_not": [
+     "mise env",
+     "mise ls"
+    ]
+   }
+  },
+  {
+   "id": "vim-modeline",
+   "name": "Vim modelines",
+   "files": [
+    "*"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "A line with `vim:` near the start or end of any text file.",
+   "gate": "no",
+   "asks": "Nothing asks, but only options can be set. Vim 9.2 allows a short list of harmless ones.",
+   "off": "`set nomodeline`.",
+   "dependencies": "Yes: any file you open.",
+   "read": "Vim's manual advises switching modelines off for text you don't trust.",
+   "holds": "Vim 9.2. Setting an option is not running code, so this is a way in only if Vim has a hole",
+   "cites": [
+    "vim2026options"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "vim-exrc",
+   "name": "Vim and Neovim: settings in the folder",
+   "files": [
+    ".vimrc",
+    ".exrc",
+    ".nvim.lua",
+    ".nvimrc"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "Starting the editor in the folder, if you have switched `exrc` on.",
+   "gate": "partly",
+   "asks": "Off by default. With it on, Vim runs the file without a question. Neovim asks.",
+   "off": "`set noexrc`, the default.",
+   "dependencies": "No.",
+   "read": "Read the file with another program.",
+   "holds": "Vim 9.2, Neovim 0.12",
+   "cites": [
+    "vim2026options",
+    "neovim2027options"
+   ],
+   "tested": "Vim 9.1",
+   "sample": {
+    "files": {
+     ".vimrc": "call writefile([], '@RAN@')\n",
+     "a.txt": ""
+    },
+    "needs": [
+     "vim"
+    ],
+    "ran": [
+     "echo 'set exrc' > ~/.vimrc; vim a.txt -T dumb -c 'qa!' </dev/null"
+    ],
+    "did_not": [
+     "vim -es a.txt -c 'qa!'"
+    ]
+   }
+  },
+  {
+   "id": "emacs-dir-locals",
+   "name": "Emacs directory variables",
+   "files": [
+    ".dir-locals.el",
+    ".dir-locals-2.el"
+   ],
+   "when": [
+    "open"
+   ],
+   "how": "An `eval` entry holds Lisp code. Visiting any file below the folder reads it.",
+   "gate": "yes",
+   "asks": "Yes, for everything that Emacs doesn't know to be safe.",
+   "off": "`enable-local-variables` set to `:safe` or nil.",
+   "dependencies": "Yes: any file you visit, also in a dependency's folder.",
+   "read": "The question shows the values first.",
+   "holds": "Emacs 29",
+   "cites": [
+    "gnu2027emacs"
+   ],
+   "tested": "Emacs 29.3",
+   "sample": {
+    "files": {
+     ".dir-locals.el": "((nil . ((eval . (write-region \"\" nil \"@RAN@\")))))\n",
+     "a.txt": ""
+    },
+    "needs": [
+     "emacs"
+    ],
+    "ran": [
+     "emacs --batch --eval '(setq enable-local-variables :all enable-local-eval t)' a.txt"
+    ],
+    "did_not": [
+     "emacs --batch a.txt"
+    ]
+   }
+  },
+  {
+   "id": "gdb-init",
+   "name": "GDB",
+   "files": [
+    ".gdbinit"
+   ],
+   "when": [
+    "run"
+   ],
+   "how": "Starting `gdb` in the folder.",
+   "gate": "no",
+   "asks": "Nothing asks, but GDB refuses files outside its safe path and says so.",
+   "off": "`set auto-load off`.",
+   "dependencies": "Yes: scripts beside a loaded library, within the safe path.",
+   "read": "`gdb -iex 'set auto-load off'`.",
+   "holds": "GDB 15.1. LLDB has the same file, `.lldbinit`, and doesn't load it by default",
+   "cites": [
+    "gnu2027auto",
+    "llvm2027lldb"
+   ],
+   "tested": "GDB 15.1",
+   "sample": {
+    "files": {
+     ".gdbinit": "shell touch @RAN@\n"
+    },
+    "needs": [
+     "gdb"
+    ],
+    "ran": [
+     "gdb -batch -iex 'set auto-load safe-path /'"
+    ],
+    "did_not": [
+     "gdb -batch"
+    ]
+   }
+  }
+ ]
+}

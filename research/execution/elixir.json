@@ -1,0 +1,58 @@
+{
+ "title": "Elixir",
+ "ways": [
+  {
+   "id": "elixir",
+   "name": "Elixir",
+   "files": [
+    "mix.exs",
+    ".formatter.exs",
+    ".iex.exs"
+   ],
+   "when": [
+    "look",
+    "install",
+    "build",
+    "test",
+    "run"
+   ],
+   "how": "`mix.exs` is a program, and **every Mix command in the folder runs it, `mix help` too**. `mix format --check-formatted` also runs `.formatter.exs`, and `iex` runs `.iex.exs`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found for `mix.exs`. `iex --dot-iex ''`.",
+   "dependencies": "Yes, each dependency is built with its own tool.",
+   "read": "Read the files.",
+   "holds": "Mix 1.20 docs",
+   "cites": [
+    "elixir2027mix",
+    "elixir2027format",
+    "elixir2027iex"
+   ],
+   "tested": "Mix 1.14.0",
+   "sample": {
+    "files": {
+     "mix.exs": "File.write!(\"@RAN@\", \"\")\ndefmodule X.MixProject do\n  use Mix.Project\n  def project, do: [app: :x, version: \"1.0.0\", deps: []]\nend\n",
+     "f/.formatter.exs": "File.write!(\"@RAN@\", \"\")\n[inputs: []]\n",
+     "f/.iex.exs": "File.write!(\"@RAN@\", \"\")\n"
+    },
+    "needs": [
+     "mix",
+     "iex"
+    ],
+    "ran": [
+     "mix help",
+     "mix deps",
+     "cd f; mix format --check-formatted",
+     "cd f; echo | iex"
+    ],
+    "did_not": [
+     "mix --version",
+     "cd f; echo | iex --dot-iex ''"
+    ],
+    "env": {
+     "LC_ALL": "C.UTF-8"
+    }
+   }
+  }
+ ]
+}

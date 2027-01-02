@@ -1,0 +1,52 @@
+{
+ "title": "Haskell",
+ "ways": [
+  {
+   "id": "haskell",
+   "name": "Haskell",
+   "files": [
+    "Setup.hs",
+    "*.cabal",
+    ".ghci",
+    "*.hs"
+   ],
+   "when": [
+    "look",
+    "build",
+    "run"
+   ],
+   "how": "Template Haskell runs code inside the compiler, **also when it only checks types**. `Setup.hs` runs when the package's build type is `Custom`. `ghci` runs `.ghci` from the folder.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`ghci -ignore-dot-ghci`. `-XSafe` turns Template Haskell off.",
+   "dependencies": "Yes.",
+   "read": "`cabal get` unpacks a package.",
+   "holds": "GHC 9.14 docs",
+   "cites": [
+    "ghc2027haskell",
+    "ghc2027safe",
+    "ghc2027ghci",
+    "cabal2027description"
+   ],
+   "tested": "GHC 9.4.7",
+   "sample": {
+    "files": {
+     "A.hs": "{-# LANGUAGE TemplateHaskell #-}\nmodule A where\nimport Language.Haskell.TH\n$(runIO (writeFile \"@RAN@\" \"\") >> pure [])\n",
+     "g/.ghci": ":!touch @RAN@\n"
+    },
+    "needs": [
+     "ghc",
+     "ghci"
+    ],
+    "ran": [
+     "ghc -fno-code A.hs",
+     "cd g; echo | ghci"
+    ],
+    "did_not": [
+     "ghc -XSafe A.hs",
+     "cd g; echo | ghci -ignore-dot-ghci"
+    ]
+   }
+  }
+ ]
+}

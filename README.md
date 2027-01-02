@@ -204,6 +204,7 @@ Each file in `shallnotparse/checks/` holds one group of checks, and a new file t
 - [People and groups](research/people-and-groups.md) who publish on it
 - [Other tools and open source projects](research/tools.md), compared
 - [Ways to sandbox and isolate](research/isolation.md) an agent, and what gets out of each
+- [How a repo runs code](research/execution.md) on your machine: a map of languages and tools, tried with harmless samples
 
 ## Tests
 

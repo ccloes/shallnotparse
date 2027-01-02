@@ -1,0 +1,56 @@
+{
+ "title": "Docker",
+ "ways": [
+  {
+   "id": "docker-build",
+   "name": "Dockerfile",
+   "files": [
+    "Dockerfile",
+    "*.Dockerfile",
+    "Containerfile"
+   ],
+   "when": [
+    "build"
+   ],
+   "how": "`RUN` lines run in the build container, not on your machine. A first line with `# syntax=` picks the program that reads the file.",
+   "gate": "no",
+   "asks": "Nothing asks, except for less isolation.",
+   "off": "None.",
+   "dependencies": "Base images.",
+   "read": "`docker buildx bake --print`.",
+   "holds": "Docker docs of November 19, 2026",
+   "cites": [
+    "docker2026dockerfile",
+    "docker2024frontend"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "docker-compose",
+   "name": "Docker Compose",
+   "files": [
+    "compose.yaml",
+    "compose.yml",
+    "docker-compose.yml",
+    "docker-compose.yaml"
+   ],
+   "when": [
+    "run"
+   ],
+   "how": "`docker compose up` gives the containers what the file asks for: folders of yours, `privileged`, the host's network. **A service with `provider` starts a program on your machine, outside any container.**",
+   "gate": "partly",
+   "asks": "Only for variables and remote files.",
+   "off": "None.",
+   "dependencies": "Files that it includes.",
+   "read": "`docker compose config` prints the whole result and starts nothing.",
+   "holds": "Docker docs of December 4, 2026",
+   "cites": [
+    "docker2026model",
+    "docker2026services"
+   ],
+   "tested": "",
+   "sample": null
+  }
+ ]
+}

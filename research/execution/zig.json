@@ -1,0 +1,41 @@
+{
+ "title": "Zig",
+ "ways": [
+  {
+   "id": "zig",
+   "name": "build.zig",
+   "files": [
+    "build.zig"
+   ],
+   "when": [
+    "look",
+    "build"
+   ],
+   "how": "`build.zig` is compiled and run, **for `zig build --help` too**, together with those of the dependencies.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "Yes.",
+   "read": "`zig fetch`.",
+   "holds": "Zig 0.17",
+   "cites": [
+    "zig2027build"
+   ],
+   "tested": "Zig 0.17.1",
+   "sample": {
+    "files": {
+     "build.zig": "const std = @import(\"std\");\npub fn build(b: *std.Build) void {\n    _ = b.run(&.{ \"touch\", \"@RAN@\" });\n}\n"
+    },
+    "needs": [
+     "python-zig"
+    ],
+    "ran": [
+     "python-zig build --help"
+    ],
+    "did_not": [
+     "python-zig version"
+    ]
+   }
+  }
+ ]
+}

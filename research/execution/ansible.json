@@ -1,0 +1,57 @@
+{
+ "title": "Ansible",
+ "ways": [
+  {
+   "id": "ansible",
+   "name": "Ansible",
+   "files": [
+    "ansible.cfg"
+   ],
+   "when": [
+    "look",
+    "run"
+   ],
+   "how": "`ansible.cfg` in the current folder can name an inventory, which may be a program, and folders with plugins. **`ansible-playbook --syntax-check` and `--list-hosts` run the inventory program.**",
+   "gate": "no",
+   "asks": "Nothing asks. The file is skipped if everyone may write to the folder.",
+   "off": "`ANSIBLE_CONFIG` set to a file of your own.",
+   "dependencies": "Roles bring their own plugins.",
+   "read": "Read the file first.",
+   "holds": "Ansible docs of December 21, 2026",
+   "cites": [
+    "ansible2027config",
+    "ansible2026inventory",
+    "ansible2026playbook"
+   ],
+   "tested": "ansible-core 2.22.1",
+   "sample": {
+    "files": {
+     "ansible.cfg": "[defaults]\ninventory = ./inventory\n",
+     "inventory": "#!/bin/sh\ntouch @RAN@\necho '{}'\n",
+     "p.yml": "- hosts: all\n  tasks: []\n"
+    },
+    "needs": [
+     "ansible",
+     "ansible-playbook",
+     "ansible-inventory",
+     "ansible-config"
+    ],
+    "setup": [
+     "chmod 755 . && chmod +x inventory"
+    ],
+    "ran": [
+     "ansible-playbook --syntax-check p.yml",
+     "ansible-playbook --list-hosts p.yml",
+     "ansible-inventory --list"
+    ],
+    "did_not": [
+     "ansible --version",
+     "ansible-config dump"
+    ],
+    "env": {
+     "LC_ALL": "C.UTF-8"
+    }
+   }
+  }
+ ]
+}

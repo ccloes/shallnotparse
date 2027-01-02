@@ -1,0 +1,187 @@
+{
+ "title": "Ruby",
+ "ways": [
+  {
+   "id": "gemfile",
+   "name": "Gemfile and gemspec",
+   "files": [
+    "Gemfile",
+    "*.gemspec",
+    "gems.rb"
+   ],
+   "when": [
+    "look",
+    "install",
+    "test",
+    "run"
+   ],
+   "how": "Both are Ruby programs. **`bundle list`, `bundle check`, `bundle outdated` and `bundle lock` run them**, and so does any program that loads `bundler/setup`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found. `BUNDLE_GEMFILE` points to another file.",
+   "dependencies": "Yes: a gem from Git or a path brings a gemspec. Plugins named in the Gemfile are installed and run.",
+   "read": "Read the files. Don't use Bundler to look.",
+   "holds": "Bundler 4.1 docs",
+   "cites": [
+    "rubygems2027gemfile",
+    "rubygems2027plugins",
+    "rubygems2027config"
+   ],
+   "tested": "Bundler 4.0.18",
+   "sample": {
+    "files": {
+     "Gemfile": "File.write('@RAN@', '')\ngem 'rake'\n"
+    },
+    "needs": [
+     "bundle",
+     "gem",
+     "rake"
+    ],
+    "ran": [
+     "bundle list",
+     "bundle check",
+     "bundle outdated",
+     "bundle lock",
+     "bundle exec rake --version"
+    ],
+    "did_not": [
+     "bundle --version",
+     "bundle config list",
+     "gem list"
+    ]
+   }
+  },
+  {
+   "id": "ruby-extensions",
+   "name": "Native extensions of gems",
+   "files": [
+    "extconf.rb"
+   ],
+   "when": [
+    "install"
+   ],
+   "how": "`extensions` in the gemspec names it. `gem install` and `bundle install` run it, and then `make`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--no-build-extension`, since RubyGems and Bundler 4.1 (November 2026). The default is still to build.",
+   "dependencies": "Yes, every gem.",
+   "read": "`gem fetch`, `gem unpack`.",
+   "holds": "RubyGems 4.1 docs",
+   "cites": [
+    "rubygems2026released",
+    "rubygems2027security"
+   ],
+   "tested": "RubyGems 3.5.22",
+   "sample": {
+    "files": {
+     "g/x.gemspec": "Gem::Specification.new { |s| s.name = 'x'; s.version = '1'; s.summary = 'x'; s.authors = ['x']; s.files = ['ext/extconf.rb']; s.extensions = ['ext/extconf.rb'] }\n",
+     "g/ext/extconf.rb": "File.write('@RAN@', '')\nFile.write('Makefile', \"all:\\ninstall:\\nclean:\\n\")\n"
+    },
+    "needs": [
+     "gem"
+    ],
+    "setup": [
+     "cd g && gem build x.gemspec -o ../x.gem"
+    ],
+    "ran": [
+     "gem install --local --install-dir t x.gem"
+    ],
+    "did_not": [
+     "gem unpack x.gem",
+     "gem spec x.gem"
+    ]
+   }
+  },
+  {
+   "id": "rakefile",
+   "name": "Rakefile",
+   "files": [
+    "Rakefile",
+    "*.rake"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "The file is Ruby. **`rake -T`, which lists the tasks, runs it**, and so does `rake -n`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "No.",
+   "read": "Read the file.",
+   "holds": "rake 13.1.0",
+   "cites": [
+    "rake2027rdoc"
+   ],
+   "tested": "rake 13.1.0",
+   "sample": {
+    "files": {
+     "Rakefile": "File.write('@RAN@', '')\ntask :a\n"
+    },
+    "needs": [
+     "rake"
+    ],
+    "ran": [
+     "rake -T",
+     "rake -P",
+     "rake -n a"
+    ],
+    "did_not": [
+     "rake --version"
+    ]
+   }
+  },
+  {
+   "id": "ruby-tools",
+   "name": "RuboCop, RSpec and IRB",
+   "files": [
+    ".rubocop.yml",
+    ".rspec",
+    ".irbrc"
+   ],
+   "when": [
+    "look",
+    "test",
+    "run"
+   ],
+   "how": "`.rubocop.yml` and `.rspec` are read through a template language that can hold Ruby, and both can load files. **`rubocop --version` and `rspec --version` run them.** IRB loads `.irbrc` from the current folder.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`rubocop --force-default-config`, `irb -f`.",
+   "dependencies": "Plugins and inherited settings come from gems. RuboCop can inherit from a web address.",
+   "read": "Read the files.",
+   "holds": "RuboCop 1.93, RSpec 3.13, IRB 1.13.1",
+   "cites": [
+    "rubocop2027configuration",
+    "rspec2027options",
+    "irb2027configurations"
+   ],
+   "tested": "RuboCop 1.93.0, RSpec 3.13, IRB 1.13.1",
+   "sample": {
+    "files": {
+     ".rubocop.yml": "<% File.write('@RAN@', '') %>\n",
+     ".rspec": "<% File.write('@RAN@', '') %>\n",
+     ".irbrc": "File.write('@RAN@', '')\n",
+     "a.rb": "1\n"
+    },
+    "needs": [
+     "rubocop",
+     "rspec",
+     "irb"
+    ],
+    "ran": [
+     "rubocop --version",
+     "rubocop a.rb",
+     "rspec --version",
+     "irb </dev/null"
+    ],
+    "did_not": [
+     "rubocop --force-default-config a.rb",
+     "irb -f </dev/null",
+     "irb --version"
+    ]
+   }
+  }
+ ]
+}

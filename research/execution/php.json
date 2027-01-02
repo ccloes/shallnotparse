@@ -1,0 +1,141 @@
+{
+ "title": "PHP",
+ "ways": [
+  {
+   "id": "composer-scripts",
+   "name": "Composer scripts",
+   "files": [
+    "composer.json"
+   ],
+   "when": [
+    "look",
+    "install"
+   ],
+   "how": "`scripts` such as `post-install-cmd` and `post-autoload-dump`. **`composer status`, which only reports changes, has them too.**",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--no-scripts`.",
+   "dependencies": "No: scripts of dependencies are ignored.",
+   "read": "`composer install --no-scripts --no-plugins`, `composer show`.",
+   "holds": "Composer 2.8.12",
+   "cites": [
+    "composer2027scripts",
+    "composer2027cli"
+   ],
+   "tested": "Composer 2.8.12",
+   "sample": {
+    "files": {
+     "composer.json": "{\"name\":\"a/a\",\"require\":{},\"scripts\":{\"post-install-cmd\":\"touch @RAN@\",\"post-autoload-dump\":\"touch @RAN@\",\"pre-status-cmd\":\"touch @RAN@\"}}\n"
+    },
+    "needs": [
+     "composer"
+    ],
+    "ran": [
+     "composer install",
+     "composer status",
+     "composer dump-autoload"
+    ],
+    "did_not": [
+     "composer install --dry-run",
+     "composer install --no-scripts",
+     "composer show",
+     "composer audit"
+    ],
+    "env": {
+     "COMPOSER_ALLOW_SUPERUSER": "1"
+    }
+   }
+  },
+  {
+   "id": "composer-plugins",
+   "name": "Composer plugins",
+   "files": [
+    "composer.json"
+   ],
+   "when": [
+    "look",
+    "install"
+   ],
+   "how": "A package of type `composer-plugin`. Once it is installed, **`composer show`, `validate` and `audit` load it as well**.",
+   "gate": "yes",
+   "asks": "Yes, unless `allow-plugins` in the repo's own `composer.json` already lists it.",
+   "off": "`--no-plugins`, on any command.",
+   "dependencies": "Yes, plugins are dependencies.",
+   "read": "`composer show --no-plugins`.",
+   "holds": "Composer 2.8.12. The question came with 2.2",
+   "cites": [
+    "composer2027plugins",
+    "composer2027config",
+    "composer2027safely"
+   ],
+   "tested": "Composer 2.8.12",
+   "sample": {
+    "files": {
+     "composer.json": "{\"name\":\"a/a\",\"repositories\":[{\"packagist.org\":false},{\"type\":\"path\",\"url\":\"p\",\"options\":{\"symlink\":false}}],\"require\":{\"a/p\":\"*\"},\"config\":{\"allow-plugins\":{\"a/p\":true}}}\n",
+     "p/composer.json": "{\"name\":\"a/p\",\"type\":\"composer-plugin\",\"version\":\"1.0.0\",\"require\":{\"composer-plugin-api\":\"^2\"},\"autoload\":{\"classmap\":[\"P.php\"]},\"extra\":{\"class\":\"P\"}}\n",
+     "p/P.php": "<?php class P implements Composer\\Plugin\\PluginInterface {\n  function activate($c, $i) { touch('@RAN@'); }\n  function deactivate($c, $i) {}\n  function uninstall($c, $i) {}\n}\n"
+    },
+    "needs": [
+     "composer"
+    ],
+    "setup": [
+     "composer install"
+    ],
+    "ran": [
+     "composer show",
+     "composer validate",
+     "composer audit"
+    ],
+    "did_not": [
+     "composer --version",
+     "composer show --no-plugins"
+    ],
+    "env": {
+     "COMPOSER_ALLOW_SUPERUSER": "1"
+    }
+   }
+  },
+  {
+   "id": "phpunit",
+   "name": "PHPUnit",
+   "files": [
+    "phpunit.xml",
+    "phpunit.xml.dist",
+    "phpunit.dist.xml"
+   ],
+   "when": [
+    "look",
+    "test"
+   ],
+   "how": "`bootstrap` names a PHP file that runs first, **for `phpunit --list-tests` too**.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--no-configuration`.",
+   "dependencies": "Files under `autoload.files` of every dependency run whenever a PHP program loads `vendor/autoload.php`.",
+   "read": "Read the files.",
+   "holds": "PHPUnit 13.4 docs",
+   "cites": [
+    "phpunit2027configuration",
+    "composer2027schema"
+   ],
+   "tested": "PHPUnit 9.6.17",
+   "sample": {
+    "files": {
+     "phpunit.xml": "<phpunit bootstrap=\"b.php\"><testsuites><testsuite name=\"a\"><directory>t</directory></testsuite></testsuites></phpunit>\n",
+     "b.php": "<?php touch('@RAN@');\n",
+     "t/ATest.php": "<?php\n"
+    },
+    "needs": [
+     "phpunit"
+    ],
+    "ran": [
+     "phpunit --list-tests"
+    ],
+    "did_not": [
+     "phpunit --version",
+     "phpunit --no-configuration --list-tests t"
+    ]
+   }
+  }
+ ]
+}
