@@ -94,7 +94,7 @@ GitHub runs the check with the tests on every pull request.
 |---|---|
 | `kind` | `peer-reviewed`, `workshop`, `preprint`, `guidance`, `advisory`, `vendor-report`, `independent-report`, `documentation`, `news` |
 | `topic` | `foundations`, `code`, `agents`, `ci`, `reviewers`, `skills`, `defences`, `surveys`, `guidance`, `incidents`, `advisories`, `isolation` |
-| `read` | `full`, `part` (the end was not reached), `abstract` (only the abstract or summary page) |
+| `read` | `full`, `part` (the end was not reached), `abstract` (only the abstract or summary page), `passages` (only what bears on the subject) |
 | `status` | `current`, `corrected`, `retracted`, `gone`. All but `current` need a `remark` |
 | `used` | The check or page in this repo that rests on it, `Background`, or `Lead` for something still to follow up. "Report of December 30, 2026" is this project's first report, which is not in the repo |
 

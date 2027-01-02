@@ -78,6 +78,7 @@ READ = {
     "full": "read in full",
     "part": "read except for the last part, which was not reached",
     "abstract": "**only the abstract or summary page was read**",
+    "passages": "only the passages on this subject were read",
 }
 STATUS = ("current", "corrected", "retracted", "gone")
 
