@@ -44,7 +44,7 @@ Checked in the providers' documentation in December 2026. Terms, prices and mode
 Prefer your normal AWS sign-in, such as SSO or a role. It leaves no lasting key in a file. Set `AWS_PROFILE` in `.env` (one that is only set in your shell doesn't switch Bedrock on), sign in as usual, and add the `aws` extra, which is `boto3`:
 
 ```bash
-uv tool install "shallnotparse[aws] @ git+https://github.com/ccloes/shallnotparse"
+uv tool install "shallnotparse[aws]"
 aws sso login --profile your-profile
 ai-review --check --reviewers bedrock
 ```

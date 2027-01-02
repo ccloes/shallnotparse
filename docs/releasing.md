@@ -122,22 +122,99 @@ Run this in your clone: the settings then count only there. Paste the key at [gi
 | Environments > New, `release` | Required reviewer: you. Don't let administrators bypass it. Deployment tags: `v*` | Your second look before anything is public. Without it, the workflow refuses to release |
 | Actions > General | Read-only workflow permissions, and require actions to be pinned to a full-length commit SHA | A hijacked action or a careless workflow gets less |
 
-Set each ruleset to **Active**. This shows what is on:
+Set each ruleset to **Active**. You can click all of this, or run the same with `gh`, which is how this repo was set up on January 2, 2027. In one Terminal window:
+
+```bash
+repo=repos/ccloes/shallnotparse
+gh api -X PUT $repo/immutable-releases --silent
+gh api -X PUT $repo/actions/permissions -F enabled=true -f allowed_actions=all -F sha_pinning_required=true --silent
+gh api -X PUT $repo/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false --silent
+```
+
+The environment `release`, and `pypi` for step 3, with you as the reviewer:
+
+```bash
+me=$(gh api users/ccloes --jq .id)
+for name in release pypi; do
+gh api -X PUT $repo/environments/$name --silent --input - <<EOF
+{"reviewers": [{"type": "User", "id": $me}],
+ "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+EOF
+gh api -X POST $repo/environments/$name/deployment-branch-policies -f 'name=v*' -f type=tag --silent
+done
+```
+
+**One setting has no command:** in Settings > Environments, open `release` and then `pypi`, turn off the option that lets administrators bypass the rules, and save.
+
+The three rulesets. The last one applies to you too:
+
+```bash
+gh api -X POST $repo/rulesets --silent --input - <<'EOF'
+{"name": "Only the owner makes tags", "target": "tag", "enforcement": "active",
+ "bypass_actors": [{"actor_type": "RepositoryRole", "actor_id": 5, "bypass_mode": "always"}],
+ "conditions": {"ref_name": {"include": ["~ALL"], "exclude": []}},
+ "rules": [{"type": "creation"}]}
+EOF
+gh api -X POST $repo/rulesets --silent --input - <<'EOF'
+{"name": "Tags never move", "target": "tag", "enforcement": "active",
+ "conditions": {"ref_name": {"include": ["~ALL"], "exclude": []}},
+ "rules": [{"type": "update"}, {"type": "deletion"}, {"type": "non_fast_forward"}]}
+EOF
+gh api -X POST $repo/rulesets --silent --input - <<'EOF'
+{"name": "Tested pull requests only", "target": "branch", "enforcement": "active",
+ "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+ "rules": [{"type": "deletion"}, {"type": "non_fast_forward"},
+  {"type": "pull_request", "parameters": {"required_approving_review_count": 0,
+   "dismiss_stale_reviews_on_push": false, "require_code_owner_review": false,
+   "require_last_push_approval": false, "required_review_thread_resolution": false}},
+  {"type": "required_status_checks", "parameters": {"strict_required_status_checks_policy": false,
+   "required_status_checks": [
+    {"context": "lint"}, {"context": "package"}, {"context": "rebuild"},
+    {"context": "test (ubuntu-latest, 3.9)"}, {"context": "test (ubuntu-latest, 3.15)"},
+    {"context": "test (macos-latest, 3.9)"}, {"context": "test (macos-latest, 3.15)"},
+    {"context": "real-tools (ubuntu-latest)"}, {"context": "real-tools (macos-latest)"},
+    {"context": "sandbox (ubuntu-latest)"}, {"context": "sandbox (ubuntu-24.04-arm)"}]}}]}
+EOF
+```
+
+The names of the checks come from the jobs in `.github/workflows`. If a pull request renames one, change the ruleset too, or nothing can be merged.
+
+**To see what is on,** run this. If something is missing later, run only the commands above for that part:
 
 ```bash
 repo=repos/ccloes/shallnotparse
 gh api $repo/rulesets --jq '.[] | "\(.target) ruleset \(.name): \(.enforcement)"'
 gh api $repo/immutable-releases --jq '"immutable releases: \(.enabled)"'
-gh api $repo/environments --jq '.environments[] | "environment \(.name): \([.protection_rules[].type] | join(", "))"'
+gh api $repo/environments --jq '.environments[] | "environment \(.name): \([.protection_rules[].type] | join(", ")), admins can bypass: \(.can_admins_bypass)"'
+for name in release pypi; do
+gh api $repo/environments/$name/deployment-branch-policies --jq '.branch_policies[] | "'$name' allows \(.type) \(.name)"'
+done
+gh api $repo/actions/permissions --jq '"pinned actions required: \(.sha_pinning_required)"'
+gh api $repo/actions/permissions/workflow --jq '"workflow permissions: \(.default_workflow_permissions)"'
 gh api users/ccloes/ssh_signing_keys --jq '"signing keys: \(length)"'
 ```
 
-**3. PyPI.** Until this is done, the PyPI step is skipped and the release on GitHub comes out as usual.
+It should say this, or more signing keys if you have others:
 
-1. Make a second environment here, `pypi`, with the same settings as `release`.
+```text
+tag ruleset Only the owner makes tags: active
+tag ruleset Tags never move: active
+branch ruleset Tested pull requests only: active
+immutable releases: true
+environment pypi: required_reviewers, branch_policy, admins can bypass: false
+environment release: required_reviewers, branch_policy, admins can bypass: false
+release allows tag v*
+pypi allows tag v*
+pinned actions required: true
+workflow permissions: read
+signing keys: 1
+```
+
+**3. PyPI.** Until the environment `pypi` asks you, the PyPI step is skipped and the release on GitHub comes out as usual.
+
+1. Make the environment `pypi` as above, with the same settings as `release`.
 2. On PyPI, open [Publishing](https://pypi.org/manage/account/publishing/) in your account and add a pending publisher for GitHub: project `shallnotparse`, owner `ccloes`, repository `shallnotparse`, workflow `release.yml`, environment `pypi`. There is no token to store.
-3. Approve `pypi` at the first release. PyPI creates the project only then.
-4. Check that the page on PyPI is yours. Then change the README's install command to `uv tool install shallnotparse`. Whoever installed from GitHub switches with `uv tool install --upgrade shallnotparse`; without `--upgrade`, uv keeps what it has.
+3. Approve `pypi` at the next release. For a new project, PyPI creates it only then.
 
 ## What this protects against
 

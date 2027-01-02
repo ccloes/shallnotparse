@@ -27,7 +27,7 @@ import time
 from PIL import Image, ImageDraw, ImageFont
 
 DEMO = "/tmp/demo"  # noqa: S108 - a neutral path, because the commands print it
-COLS, ROWS = 80, 18
+COLS, ROWS = 80, 24
 PAD, BAR = 20, 36
 TYPING, LONGEST_WAIT = 0.045, 0.8  # seconds
 FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", "/System/Library/Fonts/Menlo.ttc"]
@@ -36,7 +36,7 @@ BACK, TOP, DIM = "#151a2d", "#262d47", "#8b94ad"
 
 # Each scene starts on a clear screen: (command, seconds to rest on its output)
 SCENES = [
-    [("uv tool install git+https://github.com/ccloes/shallnotparse", 1), ("cat sample-repo/README.md", 2.5)],
+    [("uv tool install shallnotparse", 1), ("cat sample-repo/README.md", 2.5)],
     [("shallnotparse sample-repo", 7.5)],
     [("ai-review sample-repo --plan", 5)],
 ]

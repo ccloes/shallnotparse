@@ -25,13 +25,15 @@ Requires Python 3.9+ on macOS or Linux.
 [uv](https://docs.astral.sh/uv/) gives you a `shallnotparse` command that works in any folder:
 
 ```bash
-uv tool install git+https://github.com/ccloes/shallnotparse
+uv tool install shallnotparse
 shallnotparse /path/to/repo
 ```
 
 This also installs `ai-review`, the [AI review](#ai-review-optional). Update both with `uv tool upgrade shallnotparse`.
 
-That command follows `main`. From 0.2.0 on, the [releases page](https://github.com/ccloes/shallnotparse/releases) has fixed versions, each with its own install command and a way to [check it](docs/releasing.md#check-a-release). `shallnotparse --version` shows what you have, every report names it, and the [changelog](CHANGELOG.md) says which versions change grades.
+It comes from [PyPI](https://pypi.org/project/shallnotparse/), which has the same files as the [releases on GitHub](https://github.com/ccloes/shallnotparse/releases). A release is a tested version that never changes, and you can [check it](docs/releasing.md#check-a-release) first. `shallnotparse --version` shows which one you have, every report names it, and the [changelog](CHANGELOG.md) says which versions change grades.
+
+If you installed it from GitHub before, run `uv tool install --upgrade shallnotparse` once to switch. For unreleased code from `main`, use `uv tool install git+https://github.com/ccloes/shallnotparse`.
 
 It doesn't install the scanners behind `--secrets`, `--malware` and `--deps`. They are separate programs, and the normal scan doesn't need them. See how to install them for [secrets and malware](#secrets-and-malware-optional) and for [dependencies](#dependencies-optional).
 
