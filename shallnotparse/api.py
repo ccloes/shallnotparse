@@ -22,6 +22,7 @@ from .util import as_dict, as_list, clean, line_at, rx  # noqa: F401  (for check
 MAX_HITS = 5  # per rule, per file
 
 TEXT, JSON, SYMLINK, GIT, BINARY = "text", "json", "symlink", "git", "binary"
+text_rules = {}  # rule -> TextRule
 _checks = {TEXT: [], JSON: [], SYMLINK: [], GIT: [], BINARY: []}  # kind -> [(function, patterns)]
 
 
@@ -80,7 +81,7 @@ def text_rule(rule, agent, elsewhere, message, pattern, hints, lower_in_docs=Tru
         raise ValueError("%s: hints must be groups, like ((\"curl\", \"wget\"), (\"sh\",))" % rule)
     if any(hint != hint.lower() for group in hints for hint in group):
         raise ValueError("%s: hints must be lowercase" % rule)
-    text_rule = TextRule(hidden, message, rx(pattern), hints, confirm)
+    text_rule = text_rules[rule] = TextRule(hidden, message, rx(pattern), hints, confirm)
     in_docs = SEVERITIES[max(1, SEVERITIES.index(elsewhere) - 1)] if lower_in_docs else elsewhere
 
     def run(file):

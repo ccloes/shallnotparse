@@ -3,11 +3,13 @@
 """The report as text for people or JSON for programs."""
 import json
 
+from .execution import WHEN, lower_first
 from .scoring import COST, SEVERITIES, grade_for, score_findings
 from .util import clean
 
 MAX_FILES, MAX_VALUES = 10, 5  # agent files, and commands or addresses of each, without --all
 MAX_PACKAGES = 10  # dependencies, without --all
+MAX_WAYS, MAX_HANDOFFS = 12, 5  # in the section on how the repo runs code, without --all
 
 
 def worst_first(findings):
@@ -17,7 +19,7 @@ def worst_first(findings):
 def build_report(scanner, statuses=(), leaks=(), dependencies=()):
     score = score_findings(scanner.findings)
     grade, advice = grade_for(score)
-    return {"repo": scanner.root, "score": score, "grade": grade, "advice": advice,
+    return {"repo": scanner.root, "score": score, "grade": grade, "advice": advice, "runs_code": scanner.execution.report(),
             "files_scanned": scanner.scanned, "agent_files": scanner.agent_files, "findings": worst_first(scanner.findings),
             "unscanned": scanner.unscanned, "scanners": list(statuses), "secrets": worst_first(leaks),
             "dependencies": list(dependencies)}
@@ -59,6 +61,60 @@ def print_agent_files(files, findings, show_all):
         print("\n%d more agent file(s) not listed; use --all." % (len(files) - MAX_FILES))
 
 
+def grouped(lines, *keys):
+    """Lines that say the same about different files, in one list each. The order stays."""
+    groups = {}
+    for line in lines:
+        groups.setdefault(tuple(line[key] for key in keys), []).append(line)
+    return list(groups.values())
+
+
+def place(group):
+    first, files = group[0], {line["file"] for line in group}
+    return first["file"] + (":%d" % first["line"] if first["line"] else "") + (" and %d more" % (len(files) - 1) if len(files) > 1 else "")
+
+
+def print_runs_code(runs_code, show_all):
+    """How the repo can run code on your machine, riskiest first."""
+    groups = grouped(runs_code["ways"], "when", "way", "what")
+    if not groups:
+        print("\nHow this repo runs code: no way that this scan knows. Starting the program itself isn't counted.")
+    else:
+        print("\nHow this repo runs code, riskiest first:")
+    for when, title in WHEN.items():
+        shown = [group for group in (groups if show_all else groups[:MAX_WAYS]) if group[0]["when"] == when]
+        if shown:
+            print("\n  %s" % title)
+        if show_all:
+            shown = [[line] for group in shown for line in group]
+        for group in shown:
+            first = group[0]
+            print("    - %s: %s%s" % (place(group), first["what"], ". `%s` is enough" % first["quiet"] if first["quiet"] else ""))
+            if first["command"]:
+                print("      > %s" % (first["command"] if show_all or len(first["command"]) <= 100 else first["command"][:100] + "..."))
+    if len(groups) > MAX_WAYS and not show_all:
+        print("\n  %d more kinds not listed; use --all." % (len(groups) - MAX_WAYS))
+    programs = {line["file"] for line in runs_code["ways"] if line["program"]}
+    if programs:
+        count = "1 of these files is a program or names" if len(programs) == 1 else "%d of these files are programs or name" % len(programs)
+        print("\n  %s one in the repo. This scan can't judge what those do, so read them before you run anything." % count)
+    print_handoffs(runs_code, show_all)
+
+
+def print_handoffs(runs_code, show_all):
+    """Languages of the repo, and where one starts another."""
+    if len(runs_code["languages"]) > 1:
+        print("\n  Languages: %s" % ", ".join("%s %d%%" % item for item in runs_code["languages"].items()))
+    groups = sorted(grouped(runs_code["handoffs"], "normal", "from", "to", "when"), key=lambda group: group[0]["normal"])
+    for group in groups if show_all else groups[:MAX_HANDOFFS]:
+        first = group[0]
+        print("    - %s%s hands off to %s, %s: %s" % ("" if first["normal"] else "UNUSUAL: ", first["from"], first["to"], lower_first(WHEN[first["when"]]), place(group)))
+        if show_all or not first["normal"]:
+            print("      > %s" % first["command"])
+    if len(groups) > MAX_HANDOFFS and not show_all:
+        print("    - and %d more; use --all." % (len(groups) - MAX_HANDOFFS))
+
+
 def print_dependencies(packages, show_all):
     """Those with something to look at, worst first."""
     shown = [p for p in packages if p["findings"] and (show_all or p["grade"] not in "AB")]
@@ -80,12 +136,13 @@ def print_text(report, show_all=False):
     print("Advice: %s" % report["advice"])
     counts = ["%d %s" % (sum(f["severity"] == s for f in findings), s) for s in reversed(SEVERITIES)]
     print("Found:  %s in %d files" % (", ".join(counts), report["files_scanned"]))
+    print_runs_code(report["runs_code"], show_all)
     if not show_all:  # the section on agent files covers these
         findings = [f for f in findings if f["rule"] != "agent-file"]
     shown = findings if show_all else [f for f in findings if f["severity"] != "info"][:40]
     name_tool = bool(report["scanners"])  # without other tools, all findings are our own
     if shown:
-        print()
+        print("\nFindings:\n")
         print_findings(shown, name_tool)
     if len(shown) < len(findings):
         print("\n%d more finding(s) not shown; use --all." % (len(findings) - len(shown)))

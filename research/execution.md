@@ -47,7 +47,7 @@ From the least expected moment to the most. A way in can count in several rows.
 | **Install** | You install the project or its dependencies | 27 |
 | **Build** | You build or compile it | 37 |
 | **Test** | You run its tests | 35 |
-| **Run** | You start the program, or a task by name | 29 |
+| **Run** | You start the program, or a task by name | 30 |
 | **Git** | You commit, check out or merge | 7 |
 
 **Open:** [vscode-tasks](#vscode-tasks), [vscode-extensions](#vscode-extensions), [jetbrains-open](#jetbrains-open), [visual-studio-open](#visual-studio-open), [devcontainer-initialize](#devcontainer-initialize), [devcontainer-inside](#devcontainer-inside), [direnv](#direnv), [mise](#mise), [vim-modeline](#vim-modeline), [vim-exrc](#vim-exrc), [emacs-dir-locals](#emacs-dir-locals), [git-config](#git-config), [git-bare-inside](#git-bare-inside), [make](#make), [r-profile](#r-profile)
@@ -1238,7 +1238,7 @@ From the least expected moment to the most. A way in can count in several rows.
 | [.pth files and sitecustomize](#python-pth) | `*.pth`, `sitecustomize.py`, `usercustomize.py` | Look, Test, Run | No | Yes |
 | [Modules in the current folder](#python-path) | `*.py` | Look, Test, Run | No | Yes |
 | [pytest](#pytest) | `conftest.py`, `pytest.ini` | Look, Test | No | Yes |
-| [tox, Nox, Invoke, Sphinx](#python-runners) | `toxfile.py`, `noxfile.py`, `tasks.py`, `conf.py` | Look, Build, Test | No | Yes |
+| [tox, Nox, Invoke, Sphinx](#python-runners) | `toxfile.py`, `noxfile.py`, `tasks.py`, `conf.py` | Look, Build, Test, Run | No | Yes |
 | [Linters and type checkers with plugins](#python-linters) | `mypy.ini`, `.mypy.ini`, `.pylintrc`, `pylintrc`, `.flake8`, `setup.cfg`, `pyproject.toml` | Look | No | Yes |
 | [Jupyter notebooks](#jupyter) | `*.ipynb` | Run | Yes | Yes |
 

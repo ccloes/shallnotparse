@@ -9,7 +9,7 @@
 Each sample is ours and does one harmless thing: it makes an empty file. Every command gets a fresh copy of it
 in a temporary folder, with an empty home folder. The map says whether the file must be there afterwards.
 
-Commands whose tool isn't installed are skipped. Some tools download what they need, such as Maven its plugins.
+Commands whose tool isn't installed, or is too old, are skipped. Some tools download what they need, such as Maven its plugins.
 Needs Bash. This never touches another repo.
 """
 import contextlib
@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 from pathlib import Path
 
 FOLDER = Path(__file__).resolve().parent / "execution"
@@ -72,9 +73,24 @@ def attempt(sample, command, shared):
 
 
 def missing(sample, command):
-    """The first tool that the command or the set-up needs and that isn't installed."""
+    """The first thing that the command or the set-up needs and that isn't here, such as "yarn 2": that version or a newer one."""
     words = re.findall(r"[\w./-]+", " ".join([*sample.get("setup", []), command]))
-    return next((tool for tool in sample["needs"] if tool in words and not shutil.which(tool)), None)
+    return next((need for need in sample["needs"] if need.split()[0] in words and not present(*need.split())), None)
+
+
+@lru_cache(maxsize=None)
+def present(tool, least="0"):
+    """True if this file exists, or this tool is installed in that major version or a newer one."""
+    if tool.startswith("/"):
+        return os.path.exists(tool)
+    if not shutil.which(tool):
+        return False
+    if least == "0":
+        return True
+    with temporary("try-version-") as folder:  # away from any repo, which could answer in the tool's place
+        printed = subprocess.run([tool, "--version"], cwd=folder, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout
+    version = re.search(rb"\d+", printed)
+    return bool(version) and int(version.group()) >= int(least)
 
 
 def try_way(way, shared):

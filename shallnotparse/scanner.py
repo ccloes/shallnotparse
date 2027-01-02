@@ -6,6 +6,7 @@ import stat
 
 from . import ScanError, api
 from .agent_files import summary
+from .execution import Execution
 from .files import DOC_EXT, NOT_FOLLOWED, GitFolder, RepoFile, Symlink, link_target
 from .util import clean
 
@@ -21,6 +22,7 @@ class Scanner:
         self.include_deps = include_deps
         try:
             self.checks = api.load_checks()
+            self.execution = Execution()
         except Exception as err:  # a grade without the broken check would be too good
             raise ScanError("could not load the checks: %s: %s" % (type(err).__name__, clean(err, 300))) from err
         self.findings = []
@@ -39,6 +41,8 @@ class Scanner:
         folders = [self.root]
         while folders:  # one folder at a time: before Python 3.12, os.walk crashes on about 1,000 levels
             base, dirs, files = next(os.walk(folders.pop(), onerror=on_error), ("", [], []))
+            if {"objects", "refs"} <= set(dirs) and "HEAD" in files:  # a Git repo without the name .git, which Git uses all the same
+                self.apply(api.GIT, GitFolder(os.path.relpath(base, self.root), base, self))
             keep = []
             for name in sorted(dirs):
                 full = os.path.join(base, name)
@@ -59,6 +63,7 @@ class Scanner:
                     self.scan_file(full, rel)
                 except OSError as err:
                     self.skip(rel, type(err).__name__)
+        self.findings = self.execution.finish(self.findings)
         if not self.scanned:
             raise ScanError("no readable files found, so no grade given")
 
@@ -81,6 +86,7 @@ class Scanner:
         by_name = file.is_agent or file.is_code or file.is_data or file.name.endswith(DOC_EXT)
         if is_executable(data):
             self.apply(api.BINARY, file)
+            self.execution.binaries.add(file.name)
             if not by_name:
                 return
         text, has_nul = decode(data[:MAX_BYTES])
@@ -88,6 +94,7 @@ class Scanner:
             return
         file = RepoFile(rel, text, cut=len(data) > MAX_BYTES, has_nul=has_nul)
         self.apply(api.TEXT, file)
+        self.call(self.execution.look, file)
         if file.is_instructions:
             self.agent_files.append(summary(file))
         if self.wanted(api.JSON, file):
@@ -117,14 +124,17 @@ class Scanner:
 
     def apply(self, kind, item, *extra):
         for function in self.wanted(kind, item):
-            try:
-                for finding in function(item, *extra) or ():
-                    self.findings.append(finding)
-            except (OSError, RecursionError) as err:  # hostile input, such as very deep JSON
-                self.skip(item.path, type(err).__name__)
-            except Exception as err:  # a bug in the check: again, no grade
-                raise ScanError("check %s failed on %s: %s: %s" % (
-                    function.__name__, clean(item.path, 300), type(err).__name__, clean(err))) from err
+            self.call(function, item, *extra)
+
+    def call(self, function, item, *extra):
+        try:
+            for finding in function(item, *extra) or ():
+                self.findings.append(finding)
+        except (OSError, RecursionError) as err:  # hostile input, such as very deep JSON
+            self.skip(item.path, type(err).__name__)
+        except Exception as err:  # a bug in the check: again, no grade
+            raise ScanError("check %s failed on %s: %s: %s" % (
+                function.__name__, clean(item.path, 300), type(err).__name__, clean(err))) from err
 
 
 def is_executable(data):

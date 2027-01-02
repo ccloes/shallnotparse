@@ -129,7 +129,7 @@
      "src/dotnet.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><UseAppHost>false</UseAppHost></PropertyGroup></Project>\n"
     },
     "needs": [
-     "dotnet"
+     "dotnet 10"
     ],
     "setup": [
      "mv src ../src; cd ../src; dotnet build -o @REPO@/sdk-in-repo/sdk/99.0.100",

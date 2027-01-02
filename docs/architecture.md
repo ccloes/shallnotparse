@@ -42,7 +42,7 @@ The AI review is a command of its own. It reads the repo itself, and runs the st
 
 | Part | What it catches | What gets through anyway | Code |
 |---|---|---|---|
-| Static scan | Known patterns: injection text, hidden text, settings and scripts that run by themselves, risky agent settings | Reworded or new attacks, and anything inside binary files. It lists most of what it didn't read, such as the rest of a file over 20 MB | `shallnotparse/` |
+| Static scan | Known patterns: injection text, hidden text, settings and scripts that run by themselves, risky agent settings. It also lists [how the repo runs code](code-execution.md) | Reworded or new attacks, anything inside binary files, and what a build file that is a program really does. It lists most of what it didn't read, such as the rest of a file over 20 MB | `shallnotparse/` |
 | Betterleaks (`--secrets`) | Leaked keys and passwords | They don't change the grade, and Git history isn't searched | `shallnotparse/external.py` |
 | ClamAV and OSV-Scanner (`--malware`) | Malware and malicious packages that somebody has already reported | New or purpose-made malware | `shallnotparse/external.py` |
 | Dependencies (`--deps`) | The same patterns as the static scan in the source of each locked package, and code that GuardDog suspects | Lockfiles it can't read and packages from elsewhere. It lists them | `shallnotparse/dependencies.py`, `shallnotparse/fetch_deps.py` |

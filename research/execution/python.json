@@ -246,7 +246,8 @@
    "when": [
     "look",
     "build",
-    "test"
+    "test",
+    "run"
    ],
    "how": "Each of these files is a program. **`tox --version`, `nox --list` and `invoke --list` run it**, and so does a build of the docs with Sphinx.",
    "gate": "no",

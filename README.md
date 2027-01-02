@@ -65,13 +65,29 @@ python3 -I shallnotparse/shallnotparse.py /path/to/repo
 | 2 | Grade F |
 | 3 | Usage or scan error, or a tool that you asked for did not finish (a grade F still gives 2) |
 
+## How a repo runs code
+
+The report starts with what in the repo runs by itself, riskiest first: on opening the folder, when an agent starts, on a command that only looks, such as `yarn --version`, and on install, build and test. It knows 27 languages and tools, and says where one language hands off to another:
+
+```text
+How this repo runs code, riskiest first:
+
+  On install
+    - setup.py: pip and uv run it, also when they only download or plan. `pip install --dry-run .` is enough
+
+  Languages: Python 68%, JavaScript 32%
+    - UNUSUAL: Python hands off to JavaScript, on install: setup.py:3
+```
+
+Having a build file doesn't lower the grade. Downloading and starting a program from one does, and so does a setting that puts a program from the repo in place of a tool. [Code execution](docs/code-execution.md) explains how each language is found and ranked, what changes the grade, and what the scan can't see. [Adding a language](docs/adding-a-language.md) takes one file for the scan, one for the map and one for the tests.
+
 ## What it looks for
 
 - **Agent config:** hooks (Claude Code, Codex, Gemini CLI, Cursor, Copilot, Kiro), OpenCode plugins, helper commands, MCP servers, pre-approved tools, permission modes, and risky environment variables
 - **Injection text:** attempts to override instructions (also in Spanish, French and German), hide things from the user, bypass permissions, send private files to an address, or tell a reviewer what to conclude
 - **Agent instructions** (`AGENTS.md`, `CLAUDE.md`, skills, rules): approving every prompt, acting without asking, turning off the sandbox or other safeguards, skipping git hooks, putting `.env` or keys in a pull request, changing your own `~/.claude`, shell or SSH settings, pushing code to an address, running a script before any work or one that lies among settings, and code that writes these files
 - **Hidden text:** invisible Unicode tags, bidirectional controls, variation selectors, zero-width characters, and injection text in HTML comments, base64, hex or look-alike letters
-- **Automatic execution:** VS Code tasks, devcontainer host commands, npm install scripts, `setup.py`, `.pth` files, git hooks, and git config
+- **Automatic execution:** VS Code tasks, devcontainer host commands, npm install scripts, `setup.py`, `.pth` files, git hooks, git config (also in a second Git repo inside a folder), and [build files of 27 languages and tools](docs/code-execution.md)
 - **CI:** GitHub workflows that run an AI agent on issues and comments from outsiders
 - **Malware patterns:** reverse shells, decode-and-execute, `curl | sh`, and code that touches credentials and the network
 

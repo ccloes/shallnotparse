@@ -115,9 +115,10 @@ A way in is one thing in a repo that makes one tool run code, such as `build.rs`
 
 1. **Read the tool's own manual,** and add each page to `manuals.bib`. It takes the fields of a source, without `topic`, `limits` and `used`, and with `version` for the version that the page is about. A paper, a report or an advisory goes into `sources.bib`.
 2. **Fill in every part.** `when` takes words from `WHEN` in `research.py`. `holds` says for which version this is true, because package managers keep changing it.
-3. **Write a sample** that does nothing but make the file `@RAN@`. `@REPO@` is the folder of the sample. List the commands that run it under `ran`, and under `did_not` those that don't: they are the ways to look safely.
+3. **Write a sample** that does nothing but make the file `@RAN@`. `@REPO@` is the folder of the sample. List the commands that run it under `ran`, and under `did_not` those that don't: they are the ways to look safely. `needs` names the tools, such as `npm`, `yarn 2` for that version or a newer one, or a file with its full path. Without them, a command is skipped.
 4. **Try it:** `python3 -I research/try_execution.py your-id`. Put the versions into `tested`. Without the tool, leave `tested` empty and `sample` at `null`, and the page says "only read about".
 5. Run `build`, then `check`.
+6. **Give it a line in the scanner's report,** or a reason why it has none: [Adding a language](../docs/adding-a-language.md). A test fails until you do.
 
 Only ever run samples that you wrote yourself. Never try this with someone else's repo.
 
