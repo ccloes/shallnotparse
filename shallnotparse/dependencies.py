@@ -19,6 +19,8 @@ from .util import clean
 
 WORKERS = min(8, (os.cpu_count() or 1) + 2)
 BATCH = 24  # packages on disk at the same time
+# A plain install can fail on Python 3.14 and newer, where pygit2, one of its parts, has to be built. The README has the same command.
+INSTALL_GUARDDOG = "uv tool install --python 3.13 guarddog"
 
 
 def run_dependencies(scanner, progress=lambda done, total: None):
@@ -61,7 +63,7 @@ def run_dependencies(scanner, progress=lambda done, total: None):
                 "detail": "%d left out or not fully scanned, see the list of what was not scanned" % left_out if left_out else ""}
     status, detail = COMPLETE, ""
     if not program:
-        status, detail = NOT_RUN, "not installed, see the README"
+        status, detail = NOT_RUN, "not installed. Install it with: " + INSTALL_GUARDDOG
     elif unchecked:
         status, detail = INCOMPLETE, "%d package(s) not checked, such as %s" % (len(unchecked), clean(unchecked[0], 300))
     guard = {"name": "guarddog", "looks_for": "dependencies that act like malware", "status": status, "detail": detail}
