@@ -93,6 +93,55 @@
    }
   },
   {
+   "id": "rubygems-plugin",
+   "name": "Plugins of RubyGems",
+   "files": [
+    "rubygems_plugin.rb"
+   ],
+   "when": [
+    "look",
+    "install"
+   ],
+   "how": "RubyGems loads this file from each installed gem when it starts: once during the install, **and then with every `gem` command, also `gem list` and `gem --version`**. Bundler and Ruby itself don't load it.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`gem install --no-install-plugin`, since RubyGems 4.1 (November 2026). The default is still to install it.",
+   "dependencies": "Yes, every gem. Of about 1,000 popular gems, Aikido found two with such a file.",
+   "read": "`gem fetch`, `gem unpack`.",
+   "holds": "RubyGems 4.1 docs",
+   "cites": [
+    "rubygems2027guides",
+    "rubygems2026released",
+    "schwartz2026gem"
+   ],
+   "tested": "RubyGems 3.5.22",
+   "sample": {
+    "files": {
+     "g/x.gemspec": "Gem::Specification.new { |s| s.name = 'x'; s.version = '1'; s.summary = 'x'; s.authors = ['x']; s.files = ['lib/rubygems_plugin.rb'] }\n",
+     "g/lib/rubygems_plugin.rb": "File.write('@RAN@', '')\n"
+    },
+    "needs": [
+     "gem",
+     "bundle",
+     "ruby"
+    ],
+    "setup": [
+     "cd g && gem build x.gemspec -o ../x.gem && gem install --local ../x.gem"
+    ],
+    "ran": [
+     "gem list",
+     "gem --version"
+    ],
+    "did_not": [
+     "ruby -e 0",
+     "bundle --version"
+    ],
+    "env": {
+     "GEM_HOME": "@REPO@/t"
+    }
+   }
+  },
+  {
    "id": "rakefile",
    "name": "Rakefile",
    "files": [

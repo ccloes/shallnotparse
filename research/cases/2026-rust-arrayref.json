@@ -1,0 +1,15 @@
+{
+ "title": "A popular Rust crate with a bad build script",
+ "date": "2026-08-20",
+ "ways": [
+  "cargo-build-script"
+ ],
+ "reached": "An attacker published new versions of crates in their author's name. They depended on a crate that held the bad code.",
+ "did": "Its build script fetched a program during the build.",
+ "found": "Nextron Systems reported it, and the Rust team removed it. Each version was up for one and a half to two hours.",
+ "stops": "Build with `--locked`, so that no new version comes in by itself, and wait some days before you take one.",
+ "unsure": "The author's computer or sign-in was probably hacked. The Rust team doesn't say what the program did.",
+ "cites": [
+  "goregaokar2026arrayref"
+ ]
+}

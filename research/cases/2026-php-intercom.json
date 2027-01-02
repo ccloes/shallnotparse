@@ -1,0 +1,15 @@
+{
+ "title": "A PHP package that became a Composer plugin",
+ "date": "2026-04-30",
+ "ways": [
+  "composer-plugins"
+ ],
+ "reached": "Attackers replaced an existing version of a well-known company's package on Packagist.",
+ "did": "As a plugin, it ran during the install. It fetched a JavaScript program to run in, and took keys and tokens.",
+ "found": "The report doesn't say who saw it first.",
+ "stops": "Allow Composer plugins by name only, and look twice when a package suddenly asks to be one. `--no-plugins` switches them off.",
+ "unsure": "How the attackers got in and how many installed it isn't given.",
+ "cites": [
+  "delancey2026intercom"
+ ]
+}

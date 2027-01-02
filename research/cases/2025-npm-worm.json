@@ -1,0 +1,16 @@
+{
+ "title": "The npm worm of November 2025",
+ "date": "2025-11-25",
+ "ways": [
+  "npm-dependency-scripts"
+ ],
+ "reached": "It spread by itself: with each npm key that it found, it published infected versions of that person's packages. 796 packages in all. An earlier wave in September hit over 500.",
+ "did": "Before the install it fetched another JavaScript program to run in, took keys from the computer and the cloud, and published them in public repos. If it could do neither, it tried to delete the home folder.",
+ "found": "The community noticed it on November 24, 2025, when stolen keys showed up in many public repos.",
+ "stops": "Block install scripts, which npm 12 does for dependencies, and keep publishing keys off your own computer.",
+ "unsure": "The number of victims is a lower bound: over 500 people and 150 organisations.",
+ "cites": [
+  "tafani2025shaihulud",
+  "cisa2025npm"
+ ]
+}

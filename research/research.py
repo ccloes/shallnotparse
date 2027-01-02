@@ -93,6 +93,28 @@ TOOL_NEEDS = {"title", "author", "url", "urldate", "kind", "added", "status", "w
 TOOL_FIELDS = COMMON | TOOL_NEEDS
 MANUAL_NEEDS = {"title", "author", "url", "urldate", "kind", "added", "status", "read", "shows"}  # they get no marks
 MANUAL_FIELDS = COMMON | MANUAL_NEEDS | {"version"}
+REPORT_NEEDS = MANUAL_NEEDS - {"shows"}  # the case says what a report shows
+REPORT_FIELDS = COMMON | REPORT_NEEDS
+
+# What keeps this collection from becoming a source of attacks. "Stay safe" in README.md has the rules in words.
+NAME = re.compile(r"[\w@.*/-]{1,60}")  # what may stand in backticks in a case: a file, a setting, a switch
+NOT_IN_A_CASE = {
+    "a command that downloads or runs something": re.compile(r"\b(?:curl|wget|iwr|eval|base64)\b|\|[ \t]{0,5}(?:ba|z)?sh\b|\$\(|&&"),
+}
+NOWHERE = {  # in any text of ours
+    "an address made harmless, such as with [.]": re.compile(r"\bhxxp|\[\.\]|\[dot\]|\(dot\)", re.I),
+    "an IP address": re.compile(r"\b(?!127\.0\.0\.1\b)\d{1,3}(?:\.\d{1,3}){3}\b"),
+    "a fingerprint of a file": re.compile(r"\b[0-9a-f]{32,}\b", re.I),
+    "a long block of encoded text": re.compile(r"[A-Za-z0-9+]{60,}"),
+}
+LIVE = re.compile(r"//(?:raw\.githubusercontent|gist\.|pastebin|transfer\.sh|registry\.|files\.pythonhosted|static\.crates)|/releases/download/|"
+                  r"\.(?:zip|tgz|gz|xz|7z|exe|dll|msi|dmg|pkg|jar|whl|gem|crate|nupkg|sh|ps1|bat|js|py)$", re.I)  # where a program itself could be
+NOT_IN_A_SAMPLE = {
+    "a program that uses the network": re.compile(r"\b(?:curl|wget|nc|ncat|ssh|scp|ftp|telnet|iwr|invoke-webrequest)\b", re.I),
+    "more rights": re.compile(r"\b(?:sudo|doas|setuid|chown)\b"),
+    "a place where keys are kept": re.compile(r"/\.(?:ssh|aws|gnupg|netrc)\b|credential|keychain|wallet|/etc/", re.I),
+    "encoded text": re.compile(r"base64|\batob\b|fromCharCode|\\x[0-9a-f]{2}", re.I),
+}
 
 # When a repo's code runs, most surprising first. The ways in execution/ use these words.
 WHEN = {
@@ -107,6 +129,8 @@ WHEN = {
 }
 ASKS = {"yes": "Yes", "no": "No", "partly": "In some cases"}
 WAY_PARTS = {"id", "name", "files", "when", "how", "gate", "asks", "off", "dependencies", "read", "holds", "cites", "tested", "sample"}
+CASE_TEXT = ("title", "reached", "did", "found", "stops", "unsure")
+CASE_PARTS = {*CASE_TEXT, "date", "ways", "cites"}
 SAMPLE_PARTS = {"files", "needs", "setup", "ran", "did_not", "env"}
 
 HISTORY_HEADER = ["date", "list", "id", "rank", "score", "marks", "chads_rank", "change", "reason"]
@@ -188,6 +212,10 @@ class Collection:
         self.sources = load_bib(self.folder / "sources.bib")
         self.tools = load_bib(self.folder / "tools.bib")
         self.manuals = load_bib(self.folder / "manuals.bib")
+        self.reports = load_bib(self.folder / "reports.bib")
+        # {"2024-xz": {"title": "The backdoor in xz", ...}}: one file for each case
+        self.cases = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in sorted((self.folder / "cases").glob("*.json"))}
+        self.lessons = self.cases.pop("_about")
         self.isolation = json.loads((self.folder / "isolation.json").read_text(encoding="utf-8"))
         # {"rust": {"title": "Rust", "ways": [...]}, ...}: one file for each language or tool
         self.execution = {path.stem: json.loads(path.read_text(encoding="utf-8"))
@@ -442,6 +470,55 @@ def check_manual(entry):
         yield "read must be one of: %s" % ", ".join(READ)
 
 
+def check_report(entry):
+    fields = entry["fields"]
+    yield from check_entry(entry, REPORT_NEEDS, REPORT_FIELDS)
+    if fields.get("kind") not in KINDS or fields.get("kind") == "tool":
+        yield "kind must be one of: %s" % ", ".join(kind for kind in KINDS if kind != "tool")
+    if fields.get("read") not in READ:
+        yield "read must be one of: %s" % ", ".join(READ)
+    if fields.get("kind") in ("vendor-report", "news") and "interest" not in fields:
+        yield "say in interest what the publisher sells or gains"
+
+
+def all_text(value):
+    """Every text in a sample, as it is written to a file or run."""
+    if isinstance(value, dict):
+        value = [part for item in value.items() for part in item]
+    return value if isinstance(value, str) else "\n".join(map(all_text, value))
+
+
+def unsafe(text, rules):
+    """What a text holds that must not be in this collection."""
+    return [name for name, pattern in rules.items() if pattern.search(text)]
+
+
+def check_cases(collection, known):
+    ways = {way.get("id") for way in collection.ways()}
+    for name, case in collection.cases.items():
+        where = "cases/%s.json" % name
+        if set(case) != CASE_PARTS or not all(case.values()):
+            yield "%s has a missing, empty or unknown part: it needs %s" % (where, ", ".join(sorted(CASE_PARTS)))
+            continue
+        if not re.fullmatch(r"\d{4}-[a-z0-9-]+", name) or not case["date"].startswith(name[:4]):
+            yield "%s: the name must be the year of its date and a few plain words" % where
+        if not re.fullmatch(r"\d{4}-\d{2}(?:-\d{2})?", case["date"]):
+            yield "%s: date must be like 2026-12 or 2026-12-31" % where
+        yield from ("%s names %s, which is not a way in the map" % (where, way) for way in case["ways"] if way not in ways)
+        yield from ("%s cites %s, which is not in the collection" % (where, key) for key in case["cites"] if key not in known)
+        for part in CASE_TEXT:
+            yield from ("%s: %s holds %s" % (where, part, fault) for fault in unsafe(case[part], {**NOT_IN_A_CASE, **NOWHERE}))
+            if not all(NAME.fullmatch(text) for text in case[part].split("`")[1::2]):
+                yield "%s: %s holds code or a command. Only name files, settings and switches" % (where, part)
+            if len(case[part]) > 400:
+                yield "%s: %s is longer than 400 characters. Tell what happened, not each step" % (where, part)
+            if "://" in case[part]:
+                yield "%s: %s holds an address. Cite the report instead" % (where, part)
+    yield from ("cases/_about.json: lessons name %s, which is not a case" % key for _, keys in collection.lessons["lessons"] for key in keys if key not in collection.cases)
+    used = {key for case in collection.cases.values() for key in case.get("cites", ())} | {key for way in collection.ways() for key in way.get("cites", ())}
+    yield from ("reports.bib: nothing cites %s" % key for key in collection.ids("reports") if key not in used)
+
+
 def check_execution(collection, known):
     ways = collection.ways()
     yield from ("execution/: %s is used twice as an id" % key for key, count in Counter(way.get("id") for way in ways).items() if count > 1)
@@ -475,6 +552,7 @@ def check_way(way, known):
         sample = way["sample"]
         if not {"files", "needs", "ran"} <= set(sample) <= SAMPLE_PARTS or not sample["ran"]:
             yield "has a sample with a missing or unknown part"
+        yield from ("has a sample with %s. A sample only makes the file @RAN@" % fault for fault in unsafe(all_text(sample), NOT_IN_A_SAMPLE))
         if "@RAN@" not in json.dumps(sample):
             yield "has a sample that never makes the file @RAN@"
 
@@ -490,14 +568,22 @@ def check(collection, pages=True):
                 faults.append("%s: a key has only lowercase letters, digits and hyphens" % entry["where"])
     for entry in collection.manuals:
         faults += ["%s: %s: %s" % (entry["where"], entry["id"], fault) for fault in check_manual(entry)]
-    everything = [key for name in (*MARKED, "manuals") for key in collection.ids(name)]
+    for entry in collection.reports:
+        faults += ["%s: %s: %s" % (entry["where"], entry["id"], fault) for fault in check_report(entry)]
+    written = collection.sources + collection.tools + collection.manuals + collection.reports
+    for entry in written:
+        text = " ".join(value for name, value in entry["fields"].items() if name not in {*AS_THEY_ARE, "title", "version"})
+        faults += ["%s: %s holds %s" % (entry["where"], entry["id"], fault) for fault in unsafe(text, NOWHERE)]
+        if entry in collection.reports and LIVE.search(entry["fields"].get("url", "")):
+            faults.append("%s: %s links to a file or a place for files. Link the report about it" % (entry["where"], entry["id"]))
+    everything = [key for name in (*MARKED, "manuals", "reports") for key in collection.ids(name)]
     faults += ["%s is used twice as a key" % key for key, count in Counter(everything).items() if count > 1]
-    links = Counter(entry["fields"].get("url") for entry in collection.sources + collection.tools + collection.manuals)
+    links = Counter(entry["fields"].get("url") for entry in written)
     faults += ["%s is listed twice" % link for link, count in links.items() if count > 1]
     if faults:
         return faults
 
-    known = set(collection.ids("sources")) | set(collection.ids("tools")) | set(collection.ids("manuals"))
+    known = set(collection.ids("sources")) | set(collection.ids("tools")) | set(collection.ids("manuals")) | set(collection.ids("reports"))
     for approach in collection.isolation["approaches"]:
         faults += ["isolation.json: %s cites %s, which is not in sources.bib or tools.bib" % (approach["id"], key)
                    for key in cited(json.dumps(approach)) | set(approach["cites"]) if key not in known]
@@ -506,8 +592,9 @@ def check(collection, pages=True):
     faults += ["isolation.json cites %s, which is not in sources.bib or tools.bib" % key
                for key in cited(json.dumps(collection.isolation)) if key not in known]
     faults += ["%s: %s cites %s, which is not in the collection" % (entry["where"], entry["id"], key)
-               for entry in collection.sources + collection.tools + collection.manuals for key in sorted(cited(" ".join(entry["fields"].values()))) if key not in known]
+               for entry in written for key in sorted(cited(" ".join(entry["fields"].values()))) if key not in known]
     faults += check_execution(collection, known)
+    faults += check_cases(collection, known)
     named = set(group_works(collection))
     faults += ["groups.csv: %s is missing" % name for name in sorted(named - set(collection.groups))]
     faults += ["groups.csv: no source names %s" % name for name in sorted(set(collection.groups) - named)]
@@ -597,7 +684,7 @@ def table(header, rows):
 
 
 def link(collection, key):
-    page = next((name + ".md" for name in ("tools", "isolation", "manuals") if key in collection.ids(name)), "sources.md")
+    page = next((name + ".md" for name in ("tools", "isolation", "manuals", "reports") if key in collection.ids(name)), "sources.md")
     return "[%s](%s#%s)" % (key, page, key)
 
 
@@ -776,9 +863,58 @@ def execution_page(collection):
                 lines.append("- **Tried with:** %s, on %s" % (way["tested"], data["tried"]))
             else:
                 lines.append("- **Not tried,** only read about")
+            happened = [name for name, case in collection.cases.items() if way["id"] in case["ways"]]
+            if happened:
+                lines.append("- **Used in real attacks:** %s" % ", ".join("[%s](cases.md#%s)" % (collection.cases[name]["title"], name) for name in reversed(happened)))
             lines += ["- **Holds for:** %s" % text(way["holds"]), "- **Sources:** %s" % ", ".join(link(collection, key) for key in way["cites"])]
             out.append("\n".join(lines) + "\n")
     out += ["## Left out\n", "\n".join("- %s" % text(part) for part in data["left_out"]) + "\n"]
+    return "\n".join(out)
+
+
+def cases_page(collection):
+    """The attacks that really happened, newest first, each linked to its ways in."""
+    title = {way["id"]: collection.execution[name]["title"] for name in collection.languages() for way in collection.execution[name]["ways"]}
+    cases = sorted(collection.cases.items(), key=lambda item: item[1]["date"], reverse=True)
+    jump = lambda keys: ", ".join("[%s](execution.md#%s)" % (key, key) for key in keys)  # noqa: E731
+    used, ways = {way for case in collection.cases.values() for way in case["ways"]}, collection.ways()
+    out = [GENERATED, "# Real attacks\n", "\n\n".join(with_links(collection, part) for part in collection.lessons["summary"]) + "\n",
+           "## What they have in common\n", "\n".join("- %s (%s)" % (with_links(collection, text), ", ".join("[%s](#%s)" % (key, key) for key in keys))
+                                                      for text, keys in collection.lessons["lessons"]) + "\n",
+           "## All of them\n", table(["Date", "Case", "Language or tool", "Way in"], [
+               (case["date"], "[%s](#%s)" % (case["title"], name), ", ".join(dict.fromkeys(title[way] for way in case["ways"])), jump(case["ways"])) for name, case in cases])]
+    for name, case in cases:
+        out.append("\n".join([
+            "### %s\n" % name, "**%s** (%s)\n" % (case["title"], case["date"]), "- **Way in:** %s" % jump(case["ways"]), "- **How it reached people:** %s" % case["reached"],
+            "- **What it did:** %s" % case["did"], "- **How it was found:** %s" % case["found"], "- **What stops it:** %s" % case["stops"],
+            "- **Not known:** %s" % case["unsure"], "- **Reports:** %s" % ", ".join(link(collection, key) for key in case["cites"])]) + "\n")
+    out += ["## Ways in without a case\n", "%d of the %d ways in the map have a case here. For the others we haven't found a first-hand report yet, and that doesn't mean that there was no attack.\n" % (
+        len(used), len(ways))]
+    return "\n".join(out)
+
+
+def reports_page(collection):
+    used = {}
+    for name, case in collection.cases.items():
+        for key in case["cites"]:
+            used.setdefault(key, []).append("[%s](cases.md#%s)" % (name, name))
+    for way in collection.ways():
+        for key in way["cites"]:
+            used.setdefault(key, []).append("[%s](execution.md#%s)" % (way["id"], way["id"]))
+    out = [GENERATED, "# Reports\n", "%d first-hand reports behind [the real attacks](cases.md), by those who found or stopped them. Others are in [sources.md](sources.md), because "
+           "they also bear on AI agents. The data is in [reports.bib](reports.bib). They are not ranked.\n\n"
+           "**These pages describe attacks in more detail than we do.** Read them, and run nothing that they show.\n" % len(collection.reports)]
+    for entry in collection.reports:
+        fields = entry["fields"]
+        lines = ["### %s\n" % entry["id"], '%s. ["%s"](%s).\n' % (" and ".join(authors(entry)), plain(fields["title"]), fields["url"]),
+                 "- **Kind:** %s%s" % (KINDS[fields["kind"]], ". " + prose(collection, fields["interest"]) if "interest" in fields else ""),
+                 "- **Used for:** %s" % ", ".join(used[entry["id"]])]
+        if "date" in fields:
+            lines.append("- **Date on the page:** %s" % fields["date"])
+        lines.append("- **Checked:** opened %s, %s" % (opened(fields), READ[fields["read"]]))
+        if "remark" in fields:
+            lines.append("- **Remark:** %s" % prose(collection, fields["remark"]))
+        out.append("\n".join(lines) + "\n")
     return "\n".join(out)
 
 
@@ -866,7 +1002,8 @@ def rankings_page(collection):
 def build(collection):
     return {"sources.md": sources_page(collection), "tools.md": tools_page(collection), "isolation.md": isolation_page(collection),
             "people-and-groups.md": people_page(collection), "rankings.md": rankings_page(collection),
-            "execution.md": execution_page(collection), "manuals.md": manuals_page(collection)}
+            "execution.md": execution_page(collection), "manuals.md": manuals_page(collection),
+            "cases.md": cases_page(collection), "reports.md": reports_page(collection)}
 
 
 def main(arguments, folder=None):

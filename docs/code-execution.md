@@ -85,7 +85,7 @@ The scan names the handoff and doesn't follow it. Code in the second language is
 ## What it can't see
 
 - **What a program does.** For a build file that is a program, the scan knows patterns and no more. The section counts those files so that you know how much is left to read.
-- **Names put together at run time,** such as `"no" + "de"`, a name that comes from a variable, or a program started through a shell script.
+- **Names put together at run time,** or a program started through a shell script.
 - **More than one step.** If `get.js` loads `lib/real.js`, the second file isn't taken as running by itself.
 - **Dependencies.** Their install scripts are scanned only with `--deps` or `--include-deps`.
 - **Languages without a file here,** such as Lua or Clojure. Shell scripts don't count as a language, because every language uses them.
@@ -352,6 +352,7 @@ Normal handoffs: Rust (`src/Makevars`, `src/Makevars.in`, `src/Makevars.win`).
 
 | When | Files | What runs | In the map |
 |---|---|---|---|
+| any | `rubygems_plugin.rb` | RubyGems runs it with every command, once this gem is installed. `gem list` is enough | [rubygems-plugin](../research/execution.md#rubygems-plugin) |
 | install | `Gemfile`, `gems.rb`, `*.gemspec` | Bundler runs it. `bundle list` is enough | [gemfile](../research/execution.md#gemfile) |
 | install | `extconf.rb` | Runs when the gem is installed | [ruby-extensions](../research/execution.md#ruby-extensions) |
 | build | `Rakefile`, `*.rake` | Rake runs it. `rake -T` is enough | [rakefile](../research/execution.md#rakefile) |

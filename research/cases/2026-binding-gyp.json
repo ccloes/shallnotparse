@@ -1,0 +1,18 @@
+{
+ "title": "An npm worm without an install script",
+ "date": "2026-06-03",
+ "ways": [
+  "binding-gyp",
+  "claude-code-settings",
+  "vscode-tasks"
+ ],
+ "reached": "57 npm packages got over 286 bad versions in under two hours, published from hacked accounts.",
+ "did": "A tiny `binding.gyp` made npm build something, and the build ran the worm. It took keys, spread to further packages, and left settings for AI tools and editors in repos, to run again when somebody opens them.",
+ "found": "StepSecurity took packages apart and ran one in a test build that was watched.",
+ "stops": "Block builds of native parts as well as install scripts. In our own test, `--ignore-scripts` stopped both.",
+ "unsure": "The report doesn't say how the accounts were hacked.",
+ "cites": [
+  "likhith2026binding",
+  "singh2026shaihulud"
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "title": "NuGet packages that ran code in the build",
+ "date": "2023-10",
+ "ways": [
+  "msbuild"
+ ],
+ "reached": "Names and icons that were almost those of well-known publishers, and download counts that were pushed up.",
+ "did": "A build file in the package, which the project imports by itself, held code that fetched and started a program.",
+ "found": "ReversingLabs found them within about a day, after an earlier wave of over 700 packages that used install scripts.",
+ "stops": "Look at the build files inside a new package before you build. Building in a container limits the harm.",
+ "unsure": "What the last stage did isn't described, and no victims are named.",
+ "cites": [
+  "zanki2023iamreboot"
+ ]
+}

@@ -14,7 +14,7 @@ The example adds Lua, whose package manager LuaRocks can run commands from a `.r
 
 ## 1. Put it on the map
 
-Read the tool's manual first, and [add each way in](../research/README.md#add-a-way-to-run-code) to `research/execution/lua.json`. Its `title` is the name of the language, and its ids are used in the next step.
+Read the tool's manual and the rules under [Stay safe](../research/README.md#stay-safe) first, and [add each way in](../research/README.md#add-a-way-to-run-code) to `research/execution/lua.json`. Its `title` is the name of the language, and its ids are used in the next step.
 
 ## 2. Tell the scan what to look for
 

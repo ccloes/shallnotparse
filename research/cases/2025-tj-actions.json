@@ -1,0 +1,15 @@
+{
+ "title": "A GitHub Action that gave away secrets",
+ "date": "2025-03-18",
+ "ways": [
+  "github-actions"
+ ],
+ "reached": "Workflows that used a popular Action by its version name got a changed one. Another hacked Action probably opened the way.",
+ "did": "It gave away keys and tokens of the builds that used it.",
+ "found": "The alert doesn't say who found it.",
+ "stops": "Name an Action by its full commit, which can't be moved, and give each workflow as few rights as it needs.",
+ "unsure": "The alert gives no number of affected repos.",
+ "cites": [
+  "cisa2025actions"
+ ]
+}

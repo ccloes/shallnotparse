@@ -1,0 +1,15 @@
+{
+ "title": "Git hooks in fake job interviews",
+ "date": "2026-05-06",
+ "ways": [
+  "git-hooks"
+ ],
+ "reached": "Again a repo as a test for a job. Git doesn't switch on hooks from a clone, but people who followed the setup steps could do so without noticing.",
+ "did": "The hook ran at the next commit or change of branch, fetched a program for stealing wallets and sign-ins, and let the commit look normal.",
+ "found": "OpenSourceMalware found the same hook in several repos.",
+ "stops": "Before you follow a repo's setup steps, look at its folder of hooks and at what sets `core.hooksPath`.",
+ "unsure": "The report doesn't say for any victim how the hooks were switched on, and gives no numbers.",
+ "cites": [
+  "opensourcemalware2026lazarus"
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "title": "Malware that spreads through Xcode projects",
+ "date": "2025-03-11",
+ "ways": [
+  "swift-xcode",
+  "git-hooks"
+ ],
+ "reached": "It puts itself into the Xcode projects on an infected Mac. Whoever gets such a project and builds it is next.",
+ "did": "A build step in the project file starts it. It also adds itself to Git hooks, and takes files, notes and data of crypto wallets.",
+ "found": "Microsoft found it in a routine search. It is the first new version of this malware that they saw since 2022.",
+ "stops": "Look through the build phases of a project from others before you build it.",
+ "unsure": "Microsoft speaks of limited attacks. How the first project reached people isn't known.",
+ "cites": [
+  "microsoft2025xcsset"
+ ]
+}

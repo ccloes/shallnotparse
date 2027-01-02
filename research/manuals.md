@@ -2,7 +2,7 @@
 
 # Manuals
 
-200 pages from the makers of the tools, which [the map of how a repo runs code](execution.md) rests on. The data is in [manuals.bib](manuals.bib). They are not ranked: a tool's own manual is the first place to ask what the tool does.
+201 pages from the makers of the tools, which [the map of how a repo runs code](execution.md) rests on. The data is in [manuals.bib](manuals.bib). They are not ranked: a tool's own manual is the first place to ask what the tool does.
 
 ### ansible2026inventory
 
@@ -1452,7 +1452,7 @@ RuboCop. ["Configuration :: RuboCop Docs"](https://docs.rubocop.org/rubocop/late
 RubyGems. ["4.1.0 Released - RubyGems Blog"](https://blog.rubygems.org/2026/11/16/4.1.0-released.html).
 
 - **What it covers:** Lists new plugin hooks for Gemfile evaluation. Names the release that added the switches.
-- **Used for:** [ruby-extensions](execution.md#ruby-extensions)
+- **Used for:** [ruby-extensions](execution.md#ruby-extensions), [rubygems-plugin](execution.md#rubygems-plugin)
 - **Version:** RubyGems and Bundler 4.1.0
 - **Date on the page:** 2026-11-16
 - **Checked:** opened 2027-01-02, only the passages on this subject were read
@@ -1481,6 +1481,14 @@ RubyGems. ["How to write a Bundler plugin - RubyGems Guides"](https://guides.rub
 - **What it covers:** Bundle install installs plugins declared in the Gemfile and runs plugins.rb at that moment.
 - **Used for:** [gemfile](execution.md#gemfile)
 - **Checked:** opened 2027-01-02, only the passages on this subject were read
+
+### rubygems2027guides
+
+RubyGems. ["Plugins - RubyGems Guides"](https://guides.rubygems.org/plugins.md).
+
+- **What it covers:** RubyGems loads plugins on boot, from the newest version of each installed gem and from the load path. Names no way to switch that off.
+- **Used for:** [rubygems-plugin](execution.md#rubygems-plugin)
+- **Checked:** opened 2027-01-02, read in full
 
 ### rubygems2027security
 

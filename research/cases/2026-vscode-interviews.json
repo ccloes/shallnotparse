@@ -1,0 +1,15 @@
+{
+ "title": "VS Code tasks in fake job interviews",
+ "date": "2026-01-20",
+ "ways": [
+  "vscode-tasks"
+ ],
+ "reached": "The repo came as a test in what looked like a job application. People opened it and trusted its author, as the editor asked.",
+ "did": "A task started with the folder, and fetched a program that gives the attackers control and stays after the editor is closed.",
+ "found": "Jamf has watched such repos since late 2025, and ties them to North Korea.",
+ "stops": "Open a stranger's repo in restricted mode, and read `tasks.json` before you trust it. Do job tests in a throwaway machine.",
+ "unsure": "No number of victims is given.",
+ "cites": [
+  "xhaflaire2026threat"
+ ]
+}

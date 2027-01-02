@@ -1,0 +1,15 @@
+{
+ "title": "Six PyPI packages that stole passwords on install",
+ "date": "2023-07-11",
+ "ways": [
+  "python-build"
+ ],
+ "reached": "Accounts that had uploaded nothing else put one package each on PyPI. Each had about 140 to 240 downloads.",
+ "did": "`setup.py` fetched a program that took passwords and cookies from browsers.",
+ "found": "Palo Alto Networks' scanner flagged the packages in March 2023, and PyPI removed them.",
+ "stops": "Install ready-made packages only, so that `setup.py` doesn't run, and check who publishes a package that you don't know.",
+ "unsure": "Downloads aren't victims. How many people were infected isn't known.",
+ "cites": [
+  "benhai2023malicious"
+ ]
+}

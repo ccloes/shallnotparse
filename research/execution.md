@@ -12,7 +12,7 @@ Three things come back in every language:
 
 Having one of these files says nothing bad about a repo, because nearly every repo has some. What counts is what they do.
 
-The map has 93 ways in. We tried 67 with harmless samples of our own, and only read about the other 26. The manuals are in [manuals.md](manuals.md).
+The map has 94 ways in. We tried 68 with harmless samples of our own, and only read about the other 26. The manuals are in [manuals.md](manuals.md).
 
 ## What may surprise you
 
@@ -43,8 +43,8 @@ From the least expected moment to the most. A way in can count in several rows.
 |---|---|---|
 | **Open** | You open the folder in an editor, or enter it in a shell | 15 |
 | **Agent** | A coding agent starts in the folder | 5 |
-| **Look** | A command that seems to only list, check or print something | 49 |
-| **Install** | You install the project or its dependencies | 27 |
+| **Look** | A command that seems to only list, check or print something | 50 |
+| **Install** | You install the project or its dependencies | 28 |
 | **Build** | You build or compile it | 37 |
 | **Test** | You run its tests | 35 |
 | **Run** | You start the program, or a task by name | 30 |
@@ -54,7 +54,7 @@ From the least expected moment to the most. A way in can count in several rows.
 
 **Agent:** [claude-code-settings](#claude-code-settings), [agent-mcp-servers](#agent-mcp-servers), [codex-hooks](#codex-hooks), [gemini-settings](#gemini-settings), [other-agent-hooks](#other-agent-hooks)
 
-**Look:** [git-config](#git-config), [git-bare-inside](#git-bare-inside), [ansible](#ansible), [make](#make), [autotools-meson-ninja](#autotools-meson-ninja), [bazel](#bazel), [task-runners](#task-runners), [scons-conan](#scons-conan), [elixir](#elixir), [go-test](#go-test), [go-toolchain](#go-toolchain), [haskell](#haskell), [gradle-scripts](#gradle-scripts), [gradle-properties](#gradle-properties), [build-wrappers](#build-wrappers), [maven-folder](#maven-folder), [sbt-ant](#sbt-ant), [npm-root-scripts](#npm-root-scripts), [npm-extension](#npm-extension), [pnpmfile](#pnpmfile), [yarn-path](#yarn-path), [corepack](#corepack), [js-config](#js-config), [msbuild](#msbuild), [msbuild-folder](#msbuild-folder), [dotnet-sdk-path](#dotnet-sdk-path), [nim](#nim), [composer-scripts](#composer-scripts), [composer-plugins](#composer-plugins), [phpunit](#phpunit), [python-build](#python-build), [uv-project](#uv-project), [python-pth](#python-pth), [python-path](#python-path), [pytest](#pytest), [python-runners](#python-runners), [python-linters](#python-linters), [r-profile](#r-profile), [gemfile](#gemfile), [rakefile](#rakefile), [ruby-tools](#ruby-tools), [cargo-build-script](#cargo-build-script), [cargo-proc-macro](#cargo-proc-macro), [cargo-config](#cargo-config), [rust-toolchain](#rust-toolchain), [swift-xcode](#swift-xcode), [terraform](#terraform), [vagrant](#vagrant), [zig](#zig)
+**Look:** [git-config](#git-config), [git-bare-inside](#git-bare-inside), [ansible](#ansible), [make](#make), [autotools-meson-ninja](#autotools-meson-ninja), [bazel](#bazel), [task-runners](#task-runners), [scons-conan](#scons-conan), [elixir](#elixir), [go-test](#go-test), [go-toolchain](#go-toolchain), [haskell](#haskell), [gradle-scripts](#gradle-scripts), [gradle-properties](#gradle-properties), [build-wrappers](#build-wrappers), [maven-folder](#maven-folder), [sbt-ant](#sbt-ant), [npm-root-scripts](#npm-root-scripts), [npm-extension](#npm-extension), [pnpmfile](#pnpmfile), [yarn-path](#yarn-path), [corepack](#corepack), [js-config](#js-config), [msbuild](#msbuild), [msbuild-folder](#msbuild-folder), [dotnet-sdk-path](#dotnet-sdk-path), [nim](#nim), [composer-scripts](#composer-scripts), [composer-plugins](#composer-plugins), [phpunit](#phpunit), [python-build](#python-build), [uv-project](#uv-project), [python-pth](#python-pth), [python-path](#python-path), [pytest](#pytest), [python-runners](#python-runners), [python-linters](#python-linters), [r-profile](#r-profile), [gemfile](#gemfile), [rubygems-plugin](#rubygems-plugin), [rakefile](#rakefile), [ruby-tools](#ruby-tools), [cargo-build-script](#cargo-build-script), [cargo-proc-macro](#cargo-proc-macro), [cargo-config](#cargo-config), [rust-toolchain](#rust-toolchain), [swift-xcode](#swift-xcode), [terraform](#terraform), [vagrant](#vagrant), [zig](#zig)
 
 ## By language and tool
 
@@ -87,6 +87,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **From a dependency?** No, only the opened folder.
 - **Look safely:** Restricted Mode is made for reading.
 - **Not tried,** only read about
+- **Used in real attacks:** [VS Code tasks in fake job interviews](cases.md#2026-vscode-interviews), [A worm that waits in the folder](cases.md#2026-chaindrop), [An npm worm without an install script](cases.md#2026-binding-gyp), [42 hijacked repos, armed for AI tools](cases.md#2026-armed-repos), [Hooks for AI agents in about 400 repos](cases.md#2026-ai-hulud)
 - **Holds for:** VS Code docs of December 15, 2026
 - **Sources:** [vscode2026tasks](manuals.md#vscode2026tasks), [vscode2026automatic](manuals.md#vscode2026automatic), [microsoft2026trust](sources.md#microsoft2026trust), [vscode2026trust](manuals.md#vscode2026trust)
 
@@ -263,6 +264,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **From a dependency?** No, only the repo.
 - **Look safely:** `--setting-sources user`, or read the file first.
 - **Not tried,** only read about
+- **Used in real attacks:** [A Ruby gem that infects on install](cases.md#2026-ruby-gem), [A worm that waits in the folder](cases.md#2026-chaindrop), [An npm worm without an install script](cases.md#2026-binding-gyp), [42 hijacked repos, armed for AI tools](cases.md#2026-armed-repos), [Hooks for AI agents in about 400 repos](cases.md#2026-ai-hulud)
 - **Holds for:** Docs read on Jan 2, 2027
 - **Sources:** [anthropic2027permissions](manuals.md#anthropic2027permissions), [anthropic2027headless](manuals.md#anthropic2027headless)
 
@@ -276,6 +278,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **From a dependency?** The command often downloads a package, with npx or uvx.
 - **Look safely:** `claude mcp list` shows servers without starting them.
 - **Not tried,** only read about
+- **Used in real attacks:** [A Ruby gem that infects on install](cases.md#2026-ruby-gem)
 - **Holds for:** Docs read on Jan 2, 2027. Cursor's file was not confirmed in its current docs
 - **Sources:** [anthropic2027mcp](manuals.md#anthropic2027mcp), [openai2027advanced](manuals.md#openai2027advanced), [google2027configuration](manuals.md#google2027configuration)
 
@@ -302,6 +305,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **From a dependency?** No.
 - **Look safely:** The dialog lists the repo's commands first.
 - **Not tried,** only read about
+- **Used in real attacks:** [42 hijacked repos, armed for AI tools](cases.md#2026-armed-repos), [Hooks for AI agents in about 400 repos](cases.md#2026-ai-hulud)
 - **Holds for:** Docs read on Jan 2, 2027
 - **Sources:** [google2027folders](manuals.md#google2027folders), [google2027configuration](manuals.md#google2027configuration)
 
@@ -315,6 +319,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **From a dependency?** OpenCode also downloads packages that its config names.
 - **Look safely:** Read the files first.
 - **Not tried,** only read about
+- **Used in real attacks:** [42 hijacked repos, armed for AI tools](cases.md#2026-armed-repos)
 - **Holds for:** Docs read on Jan 2, 2027. Cursor's docs now stand under the name Grok Build
 - **Sources:** [github2027hooks](manuals.md#github2027hooks), [xai2027hooks](manuals.md#xai2027hooks), [kiro2027headless](manuals.md#kiro2027headless), [opencode2027plugins](manuals.md#opencode2027plugins)
 
@@ -342,6 +347,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Our sample ran with:** `git checkout -q -b b`
 - **It didn't run with:** `git status`, `git clone -q . ../copy`, `git -c core.hooksPath=/dev/null checkout -q -b b`
 - **Tried with:** Git 2.43.0, on January 2, 2027
+- **Used in real attacks:** [Git hooks in fake job interviews](cases.md#2026-git-hooks-interviews), [Malware that spreads through Xcode projects](cases.md#2025-xcode)
 - **Holds for:** Git 2.98 docs
 - **Sources:** [git2026githooks](manuals.md#git2026githooks), [git2027manual](manuals.md#git2027manual)
 
@@ -428,6 +434,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **From a dependency?** Yes: every action that a workflow uses.
 - **Look safely:** Read the workflows before you approve a run.
 - **Not tried,** only read about
+- **Used in real attacks:** [A GitHub Action that gave away secrets](cases.md#2025-tj-actions)
 - **Holds for:** GitHub docs read on Jan 2, 2027
 - **Sources:** [github2027workflows](manuals.md#github2027workflows), [github2027forks](manuals.md#github2027forks)
 
@@ -505,6 +512,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Our sample ran with:** `./configure --help`, `autoconf -o out.sh`, `meson setup b`, `ninja`
 - **It didn't run with:** `meson introspect --targets meson.build`, `ninja -t targets`, `ninja -n`
 - **Tried with:** Autoconf 2.71, Meson 1.3.2, Ninja 1.11.1, on January 2, 2027
+- **Used in real attacks:** [The backdoor in xz](cases.md#2024-xz)
 - **Holds for:** Meson and Autoconf docs read on Jan 2, 2027
 - **Sources:** [meson2027run](manuals.md#meson2027run), [gnu2027invocation](manuals.md#gnu2027invocation)
 
@@ -766,6 +774,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Our sample ran with:** `./gradlew --version`
 - **It didn't run with:** `gradle --version`
 - **Tried with:** Gradle 8.14.9, on January 2, 2027
+- **Used in real attacks:** [Changed Gradle wrappers in Minecraft projects](cases.md#2023-gradle-wrapper)
 - **Holds for:** Gradle 9.9 and Maven Wrapper 3.4 docs
 - **Sources:** [gradle2027wrapper](manuals.md#gradle2027wrapper), [maven2026wrapper](manuals.md#maven2026wrapper)
 
@@ -857,6 +866,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Our sample ran with:** `npm install`, `npm install --dry-run`, `npm install --package-lock-only`, `npm pack --dry-run`, `npm publish --dry-run`, `pnpm install`, `bun install`, `yarn install`
 - **It didn't run with:** `npm ls`, `npm outdated`, `npm install --ignore-scripts`, `pnpm install --ignore-scripts`, `pnpm install --dry-run`, `bun install --dry-run`, `bun install --ignore-scripts`, `yarn install --mode=skip-build`, `deno install`
 - **Tried with:** npm 12.2.3, pnpm 12.31.0, Yarn 4.19.0, Bun 1.5.0, Deno 2.9.10, on January 2, 2027
+- **Used in real attacks:** [PHP projects with a bad npm script](cases.md#2026-php-npm-hook)
 - **Holds for:** npm 12.2.3, Jan 2, 2027
 - **Sources:** [npm2027scripts](manuals.md#npm2027scripts), [pnpm2027scripts](manuals.md#pnpm2027scripts), [bun2027lifecycle](manuals.md#bun2027lifecycle), [yarn2027scripts](manuals.md#yarn2027scripts)
 
@@ -872,6 +882,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Our sample ran with:** `cd allowed; npm install`, `cd allowed; pnpm install`, `cd allowed; yarn install`, `cd allowed; bun install`
 - **It didn't run with:** `npm install`, `pnpm install`, `yarn install`, `bun install`, `deno install`, `cd allowed; npm install-scripts ls`, `cd allowed; npm install --ignore-scripts`
 - **Tried with:** npm 12.2.3, pnpm 12.31.0, Yarn 4.19.0, Bun 1.5.0, Deno 2.9.10, on January 2, 2027
+- **Used in real attacks:** [Nx: a popular build tool, hacked for four hours](cases.md#2025-nx), [The npm worm of November 2025](cases.md#2025-npm-worm)
 - **Holds for:** npm 12.2.3, pnpm 12.31.0, Yarn 4.19.0
 - **Sources:** [npm2027install](manuals.md#npm2027install), [github2026npm](sources.md#github2026npm), [pnpm2027build](manuals.md#pnpm2027build), [yarn2027blog](manuals.md#yarn2027blog), [bun2027install](manuals.md#bun2027install), [deno2027tutorial](manuals.md#deno2027tutorial)
 
@@ -887,6 +898,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Our sample ran with:** `npm install`, `pnpm install`, `bun install`
 - **It didn't run with:** `npm install --ignore-scripts`, `npm ls`
 - **Tried with:** npm 12.2.3, pnpm 12.31.0, Bun 1.5.0, on January 2, 2027
+- **Used in real attacks:** [An npm worm without an install script](cases.md#2026-binding-gyp)
 - **Holds for:** npm 12.2.3
 - **Sources:** [npm2027scripts](manuals.md#npm2027scripts), [gyp2027inputformatreference](manuals.md#gyp2027inputformatreference)
 
@@ -1063,6 +1075,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Our sample ran with:** `dotnet restore`, `dotnet list package`, `dotnet clean`, `dotnet build`
 - **It didn't run with:** `dotnet --version`, `dotnet msbuild -getProperty:OutputPath`, `dotnet msbuild -preprocess:out.xml`
 - **Tried with:** .NET SDK 10.0.116, on January 2, 2027
+- **Used in real attacks:** [NuGet packages that ran code in the build](cases.md#2023-nuget-build), [A Visual Studio project for security researchers](cases.md#2021-security-researchers)
 - **Holds for:** .NET 10
 - **Sources:** [microsoft2026order](manuals.md#microsoft2026order), [microsoft2023targets](manuals.md#microsoft2023targets), [microsoft2026format](manuals.md#microsoft2026format), [microsoft2026line](manuals.md#microsoft2026line)
 
@@ -1211,6 +1224,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Our sample ran with:** `composer show`, `composer validate`, `composer audit`
 - **It didn't run with:** `composer --version`, `composer show --no-plugins`
 - **Tried with:** Composer 2.8.12, on January 2, 2027
+- **Used in real attacks:** [A PHP package that became a Composer plugin](cases.md#2026-php-intercom)
 - **Holds for:** Composer 2.8.12. The question came with 2.2
 - **Sources:** [composer2027plugins](manuals.md#composer2027plugins), [composer2027config](manuals.md#composer2027config), [composer2027safely](manuals.md#composer2027safely)
 
@@ -1254,6 +1268,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Our sample ran with:** `pip install --dry-run --no-build-isolation .`, `pip install --dry-run --no-build-isolation -r requirements.txt`, `pip download --no-build-isolation --no-deps -d t .`, `pip install --no-build-isolation --only-binary :all: --target t .`, `uv pip compile setup.py`
 - **It didn't run with:** `pip --version`, `pip list`
 - **Tried with:** pip 26.3.1, uv 0.14.0, on January 2, 2027
+- **Used in real attacks:** [Six PyPI packages that stole passwords on install](cases.md#2023-pypi-setup)
 - **Holds for:** pip 26.3.1, uv 0.14.0
 - **Sources:** [pip2027system](manuals.md#pip2027system), [pip2027installs](manuals.md#pip2027installs), [pip2027download](manuals.md#pip2027download), [python2015pep](manuals.md#python2015pep)
 
@@ -1284,6 +1299,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Our sample ran with:** `v/bin/python -c 0`, `v/bin/python -I -c 0`
 - **It didn't run with:** `v/bin/python --version`, `v/bin/python -S -c 0`
 - **Tried with:** Python 3.13, on January 2, 2027
+- **Used in real attacks:** [LiteLLM, hacked twice in one year](cases.md#2026-litellm)
 - **Holds for:** Python 3.15.3 docs
 - **Sources:** [python2027site](manuals.md#python2027site)
 
@@ -1405,6 +1421,7 @@ From the least expected moment to the most. A way in can count in several rows.
 |---|---|---|---|---|
 | [Gemfile and gemspec](#gemfile) | `Gemfile`, `*.gemspec`, `gems.rb` | Look, Install, Test, Run | No | Yes |
 | [Native extensions of gems](#ruby-extensions) | `extconf.rb` | Install | No | Yes |
+| [Plugins of RubyGems](#rubygems-plugin) | `rubygems_plugin.rb` | Look, Install | No | Yes |
 | [Rakefile](#rakefile) | `Rakefile`, `*.rake` | Look, Build, Test | No | Yes |
 | [RuboCop, RSpec and IRB](#ruby-tools) | `.rubocop.yml`, `.rspec`, `.irbrc` | Look, Test, Run | No | Yes |
 
@@ -1435,8 +1452,24 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Our sample ran with:** `gem install --local --install-dir t x.gem`
 - **It didn't run with:** `gem unpack x.gem`, `gem spec x.gem`
 - **Tried with:** RubyGems 3.5.22, on January 2, 2027
+- **Used in real attacks:** [A Ruby gem that infects on install](cases.md#2026-ruby-gem)
 - **Holds for:** RubyGems 4.1 docs
 - **Sources:** [rubygems2026released](manuals.md#rubygems2026released), [rubygems2027security](manuals.md#rubygems2027security)
+
+### rubygems-plugin
+
+**Plugins of RubyGems.** RubyGems loads this file from each installed gem when it starts: once during the install, **and then with every `gem` command, also `gem list` and `gem --version`**. Bundler and Ruby itself don't load it.
+
+- **Files:** `rubygems_plugin.rb`
+- **Asks first?** Nothing asks.
+- **Switch it off:** `gem install --no-install-plugin`, since RubyGems 4.1 (November 2026). The default is still to install it.
+- **From a dependency?** Yes, every gem. Of about 1,000 popular gems, Aikido found two with such a file.
+- **Look safely:** `gem fetch`, `gem unpack`.
+- **Our sample ran with:** `gem list`, `gem --version`
+- **It didn't run with:** `ruby -e 0`, `bundle --version`
+- **Tried with:** RubyGems 3.5.22, on January 2, 2027
+- **Holds for:** RubyGems 4.1 docs
+- **Sources:** [rubygems2027guides](manuals.md#rubygems2027guides), [rubygems2026released](manuals.md#rubygems2026released), [schwartz2026gem](reports.md#schwartz2026gem)
 
 ### rakefile
 
@@ -1489,6 +1522,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Our sample ran with:** `cargo check`, `cargo clippy`, `cargo doc`, `cargo test --no-run`, `cargo package --allow-dirty`
 - **It didn't run with:** `cargo metadata --format-version 1`, `cargo tree`, `cargo fetch`, `cargo vendor`, `cargo fmt`
 - **Tried with:** Cargo 1.100.1, on January 2, 2027
+- **Used in real attacks:** [A popular Rust crate with a bad build script](cases.md#2026-rust-arrayref)
 - **Holds for:** Cargo 1.100.1
 - **Sources:** [rust2027scripts](manuals.md#rust2027scripts), [rust2027check](manuals.md#rust2027check), [rust2027fetch](manuals.md#rust2027fetch)
 
@@ -1554,6 +1588,7 @@ From the least expected moment to the most. A way in can count in several rows.
 - **From a dependency?** Yes, for all but the script phases.
 - **Look safely:** Read the files.
 - **Not tried,** only read about
+- **Used in real attacks:** [Malware that spreads through Xcode projects](cases.md#2025-xcode)
 - **Holds for:** Swift sources and Apple docs read on Jan 2, 2027. We found no page on whether the sandbox exists on Linux
 - **Sources:** [swift2027manifestloader](manuals.md#swift2027manifestloader), [swift2027tools](manuals.md#swift2027tools), [apple2027build](manuals.md#apple2027build)
 

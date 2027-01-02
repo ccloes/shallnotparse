@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Samples for shallnotparse/languages/ruby.py."""
 SHOWN = [
+    ("rubygems-plugin", "any", {"lib/rubygems_plugin.rb": "Gem.post_install { |x| puts x }\n"}),
     ("ruby-tools", "test", {".rspec": "--require ./spec/x\n"}),
 ]
 WARNS = [

@@ -1,0 +1,17 @@
+{
+ "title": "A Ruby gem that infects on install",
+ "date": "2026-11-06",
+ "ways": [
+  "ruby-extensions",
+  "claude-code-settings",
+  "agent-mcp-servers"
+ ],
+ "reached": "A new gem on RubyGems, first a clean version and two hours later a bad one. It was up for about five hours.",
+ "did": "The build step of the gem fetched a JavaScript program to run in. That took keys, and added hooks and MCP servers to the settings of AI tools.",
+ "found": "Socket's scanner flagged it about a minute after it was published.",
+ "stops": "`--no-build-extension` in RubyGems 4.1 or newer, and no new gems on the day they appear.",
+ "unsure": "No victim is confirmed, and no other package was found infected by it.",
+ "cites": [
+  "pandya2026shaihulud"
+ ]
+}

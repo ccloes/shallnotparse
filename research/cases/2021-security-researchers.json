@@ -1,0 +1,15 @@
+{
+ "title": "A Visual Studio project for security researchers",
+ "date": "2021-01-25",
+ "ways": [
+  "msbuild"
+ ],
+ "reached": "The attackers built a name as researchers on social media, offered to work together, and sent a project to people they had picked.",
+ "did": "A build step loaded a library that lay in the project. It gave the attackers a way into the computer.",
+ "found": "Google's Threat Analysis Group followed the accounts over several months, and ties them to North Korea.",
+ "stops": "Open and build what strangers send only in a separate machine. Read the build steps in the project files first.",
+ "unsure": "Google gives no number of victims. Others were infected by visiting a blog, and how is not known.",
+ "cites": [
+  "weidemann2021campaign"
+ ]
+}

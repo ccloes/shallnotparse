@@ -1,0 +1,18 @@
+{
+ "title": "42 hijacked repos, armed for AI tools",
+ "date": "2026-10-26",
+ "ways": [
+  "claude-code-settings",
+  "gemini-settings",
+  "other-agent-hooks",
+  "vscode-tasks"
+ ],
+ "reached": "Attackers changed 42 repos of other people on GitHub.",
+ "did": "Settings for Claude, Gemini, Cursor and VS Code each start the same program.",
+ "found": "JFrog came across them while it looked into an npm package.",
+ "stops": "Read the settings folders of a repo before you open it. Don't rely on GitHub's search for that, because it skips large files such as this program.",
+ "unsure": "No victim is confirmed.",
+ "cites": [
+  "korolevski2026beyond"
+ ]
+}
