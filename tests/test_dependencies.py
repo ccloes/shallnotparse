@@ -18,6 +18,7 @@ from test_external import ExternalCase
 import shallnotparse
 from shallnotparse import cli, fetch_deps
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLEAN = {"errors": {}, "risks": [], "risk_score": {"label": "no_risks_detected"}}
 RISKY = {"errors": {}, "risk_score": {"label": "high_risk"}, "risks": [
     {"threat_rule": "threat-x", "threat_description": "Runs a download", "file_path": "package/a.js"}] * 2}
@@ -131,6 +132,19 @@ class DependencyTest(DependencyCase):
         report = self.scan_deps(None)
         self.assertEqual(report["status"]["guarddog"], "not run")
         self.assertEqual(len(report["dependencies"]), 1)  # our own checks still ran
+
+    def test_missing_guarddog_says_how_to_install_it(self):
+        self.lock(self.npm())
+        report = self.scan_deps(None)
+        command = "uv tool install --python 3.13 guarddog"  # without 3.13 it can fail on newer versions of Python
+        detail = next(tool["detail"] for tool in report["scanners"] if tool["name"] == "guarddog")
+        self.assertEqual(detail, "not installed. Install it with: " + command)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            shallnotparse.output.print_text(report)
+        self.assertIn("NOT RUN, %s\n" % detail, out.getvalue())  # last on its line, so easy to copy
+        with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as handle:
+            self.assertIn("\n%s\n" % command, handle.read())
 
     def test_guarddog_settings_do_not_count(self):
         self.lock(self.npm())
