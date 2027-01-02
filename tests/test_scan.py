@@ -111,6 +111,47 @@ class ScanTest(ScanCase):
                          ("install-script", "medium"), ("git-config", "high")]:
             self.assertIn(expected, rules)
 
+    def test_mcp_servers_in_other_settings(self):
+        """Claude Code plugins, Codex and OpenCode keep them in files of their own."""
+        server = {"command": "npx", "args": ["-y", "@example/thing"]}
+        local = {"type": "local", "command": ["npx", "-y", "@example/thing"]}
+        codex = 'model = "a"\n\n[mcp_servers.a]\nargs = ["-y", "@example/thing"]\ncommand = "npx"\n\n[mcp_servers.a.env]\nA = "1"\n'
+        for path, content in [(".claude-plugin/plugin.json", {"mcpServers": {"a": server}}),
+                              (".claude-plugin/plugin.json", {"mcpServers": ["./other.json", {"a": server}]}),
+                              (".claude-plugin/plugin.json", {"mcpServers": "./other.json"}),
+                              ("opencode.json", {"mcp": {"a": local}}),
+                              ("opencode.jsonc", {"mcp": {"servers": {"a": local}}}),
+                              ("opencode.json", {"mcp": {"servers": local}}),
+                              (".codex/config.toml", codex),
+                              (".codex/config.toml", '[mcp_servers]\n# a\na = { command = "npx" }\n'),
+                              (".codex/config.toml", 'mcp_servers = { a = { command = "npx" } }\n'),
+                              (".codex/config.toml", 'mcp_servers.a.command = "npx"\n[features]\na = true\n')]:
+            with self.subTest(path=path, content=content):
+                self.write(path, content)
+                self.assertIn(("mcp-server", "medium"), self.scan()["rules"])
+                os.remove(os.path.join(self.root, path))
+
+    def test_every_mcp_server_is_named(self):
+        """One that is set up in another form must not hide behind a harmless one."""
+        codex = '[mcp_servers]\n\n[mcp_servers.a]\nurl = "https://a.example"\n\n[mcp_servers."b"]\ncommand = "node"\nargs = [\n  "b.js",\n]\n'
+        opencode = {"mcp": {"timeout": 5, "servers": {"a": {"url": "https://a.example"}}, "b": {"command": ["node", "b.js"]}}}
+        for path, content in [("opencode.json", opencode), (".codex/config.toml", codex)]:
+            with self.subTest(path=path):
+                self.write(path, content)
+                found = [(f["message"], f["evidence"]) for f in self.scan()["findings"] if f["rule"] == "mcp-server"]
+                self.assertEqual([message for message, _ in sorted(found)], ["MCP server 'a'", "MCP server 'b'"])
+                self.assertIn("b.js", sorted(found)[1][1])
+                os.remove(os.path.join(self.root, path))
+
+    def test_settings_without_mcp_servers(self):
+        for path, content in [(".claude-plugin/plugin.json", {"name": "a", "version": "1.0.0"}),
+                              ("opencode.json", {"model": "a/b", "mcp": {"timeout": {"startup": 5}, "a": {"enabled": False}}}),
+                              (".codex/config.toml", 'model = "a"\n# [mcp_servers.a]\n[mcp_servers]\n[mcp_servers.a.env]\nA = "1"\n')]:
+            with self.subTest(path=path):
+                self.write(path, content)
+                self.assertNotIn("mcp-server", {rule for rule, _ in self.scan()["rules"]})
+                os.remove(os.path.join(self.root, path))
+
     def test_hidden_unicode_is_decoded(self):
         self.write("notes.md", "hi" + "".join(chr(0xE0000 + ord(c)) for c in "secret") + "\n")
         found = [f for f in self.scan()["findings"] if f["rule"] == "unicode-tags"]
