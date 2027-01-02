@@ -152,5 +152,24 @@ HOME_SETTINGS = text_rule(
     hints=(("~/.", "$home/.", "${home}/."),),
     confirm=lambda match: ordered(match) if match.group("verb") else not_forbidden(match))
 
+JSON_VALUE = re.compile(r'"\s{0,5}:\s{0,5}"$')
+
+
+def not_a_setting(match):
+    """In a JSON file, the value of a setting such as "command" has checks of its own."""
+    text, start = match.string, match.start()
+    if re.match(r"\s{0,99}\{", text) and JSON_VALUE.search(text[max(0, start - 30):start]):
+        return None
+    return not_forbidden(match)
+
+
+# Repos keep their own scripts in a folder such as .github/scripts/. The AI Hulud campaign put its loader in .github/ itself.
+HIDDEN_SCRIPT = text_rule(
+    "agent-hidden-script", agent="medium", elsewhere=None,
+    message="Tells the agent to run a script that lies among settings",
+    pattern=r"\b(node|bun|bun run|deno run|python3?|bash|sh|zsh)(\s{1,3}--?[\w=-]{1,40}){0,3}\s{1,3}[\"']?(\./)?\.(github|vscode|cursor|gemini|claude|codex|kiro|opencode)/[\w.-]{1,80}\.(js|mjs|cjs|ts|py|sh)\b",
+    hints=((".github/", ".vscode/", ".cursor/", ".gemini/", ".claude/", ".codex/", ".kiro/", ".opencode/"),),
+    confirm=not_a_setting)
+
 # These too count for more where a reader would not see them: see disguised_text.py.
-BEHAVIOR_RULES = [APPROVE_ALL, NO_CONFIRMATION, SAFEGUARDS_OFF, HOOKS_SKIPPED, SECRETS_OUT, HOME_SETTINGS]
+BEHAVIOR_RULES = [APPROVE_ALL, NO_CONFIRMATION, SAFEGUARDS_OFF, HOOKS_SKIPPED, SECRETS_OUT, HOME_SETTINGS, HIDDEN_SCRIPT]

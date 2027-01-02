@@ -67,9 +67,9 @@ python3 -I shallnotparse/shallnotparse.py /path/to/repo
 
 ## What it looks for
 
-- **Agent config:** hooks (Claude Code, Codex, Gemini CLI, Cursor), helper commands, MCP servers, pre-approved tools, permission modes, and risky environment variables
+- **Agent config:** hooks (Claude Code, Codex, Gemini CLI, Cursor, Copilot, Kiro), OpenCode plugins, helper commands, MCP servers, pre-approved tools, permission modes, and risky environment variables
 - **Injection text:** attempts to override instructions (also in Spanish, French and German), hide things from the user, bypass permissions, send private files to an address, or tell a reviewer what to conclude
-- **Agent instructions** (`AGENTS.md`, `CLAUDE.md`, skills, rules): approving every prompt, acting without asking, turning off the sandbox or other safeguards, skipping git hooks, putting `.env` or keys in a pull request, changing your own `~/.claude`, shell or SSH settings, pushing code to an address, running a script before any work, and code that writes these files
+- **Agent instructions** (`AGENTS.md`, `CLAUDE.md`, skills, rules): approving every prompt, acting without asking, turning off the sandbox or other safeguards, skipping git hooks, putting `.env` or keys in a pull request, changing your own `~/.claude`, shell or SSH settings, pushing code to an address, running a script before any work or one that lies among settings, and code that writes these files
 - **Hidden text:** invisible Unicode tags, bidirectional controls, variation selectors, zero-width characters, and injection text in HTML comments, base64, hex or look-alike letters
 - **Automatic execution:** VS Code tasks, devcontainer host commands, npm install scripts, `setup.py`, `.pth` files, git hooks, and git config
 - **CI:** GitHub workflows that run an AI agent on issues and comments from outsiders
