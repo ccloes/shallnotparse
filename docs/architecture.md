@@ -12,12 +12,12 @@ Dashed boxes are off until you ask for them.
 flowchart TB
     subgraph computer["Your computer"]
         repo["<b>A repo you don't trust</b><br>Downloaded, not opened"]
-        scan["<b>Static scan</b><br>Looks for known patterns.<br>Runs nothing from the repo"]
-        extra["<b>Other scans</b><br>Secrets, malware, and the<br>source of dependencies"]
-        report["<b>Report</b><br>Grade, evidence, and<br>what was not read"]
-        review["<b>AI review</b><br>Masks known keys, and<br>asks before it sends"]
+        scan["<b>Static scan</b><br>Finds known patterns, runs nothing"]
+        extra["<b>Other scans</b><br>Secrets, malware, dependencies"]
+        report["<b>Report</b><br>Grade, evidence, what was not read"]
+        review["<b>AI review</b><br>Masks known keys, asks first"]
         you{{"<b>You decide</b>"}}
-        opened["<b>Your own agent opens it</b><br>Nothing here protects<br>you any more"]
+        opened["<b>You open it</b><br>Nothing here protects you now"]
     end
 
     registries["<b>Package registries</b>"]
@@ -64,7 +64,7 @@ flowchart TB
         aireview["<b>ai-review</b>"]
         claude["<b>claude</b><br>Works in a clone"]
         shell["<b>shell</b>, <b>test</b><br>No network"]
-        squid["<b>Squid</b><br>Passes on requests to a<br>short list of addresses"]
+        squid["<b>Squid</b><br>Only lets through listed addresses"]
     end
 
     providers["<b>AI providers</b>"]
