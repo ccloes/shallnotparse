@@ -2,19 +2,19 @@
 
 # Sources cited
 
-97 sources, checked at their own pages. The data is in [sources.bib](sources.bib), which citation tools read. [README.md](README.md) says how to cite and add one, and [rankings.md](rankings.md) how they are ranked.
+119 sources, checked at their own pages. The data is in [sources.bib](sources.bib), which citation tools read. [README.md](README.md) says how to cite and add one, and [rankings.md](rankings.md) how they are ranked.
 
 | Kind | Sources |
 |---|---|
 | Peer reviewed | 12 |
-| Workshop paper | 5 |
-| Preprint, not peer reviewed | 31 |
+| Workshop paper | 6 |
+| Preprint, not peer reviewed | 34 |
 | Guidance or standard | 5 |
-| Security advisory | 5 |
-| Vendor report | 14 |
-| Independent report or blog | 8 |
-| Maintainers' documentation | 16 |
-| News | 1 |
+| Security advisory | 8 |
+| Vendor report | 20 |
+| Independent report or blog | 9 |
+| Maintainers' documentation | 23 |
+| News | 2 |
 
 ## Foundations of prompt injection
 
@@ -269,6 +269,97 @@ Gabi Nakibly and Zvika Babo. ["Who Is Prompt-Injecting Coding Agents? An Empiric
 - **Code or data:** <https://github.com/rdwr-gabin/github-ipi-in-the-wild>
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-12-04, read except for the last part, which was not reached
 
+### anthropic2026manifest
+
+Anthropic. ["Plugin manifest reference"](https://code.claude.com/docs/en/plugins/manifest-reference). Claude Code documentation, no date.
+
+- **Kind:** Maintainers' documentation
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** A plugin's plugin.json can hold MCP servers itself, or name a file or bundle that does. Hooks, language servers and background monitors can be declared there too.
+- **Limits:** One product, by its maker.
+- **Interest:** Anthropic makes and sells the product.
+- **Used here:** Check: mcp_servers.py (servers in plugin.json)
+- **Checked:** opened 2026-12-31, read in full
+- **Remark:** The page shows no date.
+
+### openai2026mcp
+
+OpenAI. ["Model Context Protocol"](https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli). Codex documentation, no date.
+
+- **Kind:** Maintainers' documentation
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** Codex reads MCP servers from .codex/config.toml in a project, only after the project is trusted.
+- **Limits:** One product, by its maker.
+- **Interest:** OpenAI makes and sells the product.
+- **Used here:** Check: mcp_servers.py (servers in .codex/config.toml)
+- **Checked:** opened 2026-12-31, read except for the last part, which was not reached
+- **Remark:** Read through a tool that shortens pages. No date seen.
+
+### opencode2026mcp
+
+OpenCode. ["MCP servers"](https://opencode.ai/docs/mcp-servers.md). OpenCode documentation, no date.
+
+- **Kind:** Maintainers' documentation
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** OpenCode reads MCP servers from the project's settings file and connects to them automatically. The page names no approval step.
+- **Limits:** A missing approval step on the page is not proof that there is none. We didn't run it.
+- **Interest:** The maker's own documentation.
+- **Used here:** Check: mcp_servers.py (servers in opencode.json)
+- **Checked:** opened 2026-12-31, read except for the last part, which was not reached
+- **Remark:** Read through a tool that shortens pages. No date seen.
+
+### github2026hooks
+
+GitHub. ["Hooks reference"](https://docs.github.com/copilot/reference/hooks-reference). GitHub Copilot documentation, no date.
+
+- **Kind:** Maintainers' documentation
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** Copilot CLI and the cloud agent run hooks from .github/hooks/ in a repo. The CLI also reads them from .github/copilot/settings.json and from the settings of Claude Code.
+- **Limits:** One product, by its maker. The part we read describes no trust prompt for these files.
+- **Interest:** GitHub makes and sells the product.
+- **Used here:** Check: agent_settings.py (Copilot hooks)
+- **Checked:** opened 2027-01-01, from a copy saved on 2026-10-27, read except for the last part, which was not reached
+- **Remark:** Read through a tool that shortens pages. No date seen.
+
+### microsoft2026agenthooks
+
+Microsoft. ["Configure agent hooks in Visual Studio Code"](https://code.visualstudio.com/docs/agent-customization/hooks.md). Visual Studio Code documentation, no date.
+
+- **Kind:** Maintainers' documentation
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** VS Code reads hooks from the same places in a repo as Copilot, and only in a folder that the user trusts.
+- **Limits:** One product, by its maker.
+- **Interest:** Microsoft makes the product.
+- **Used here:** Check: agent_settings.py (Copilot hooks)
+- **Checked:** opened 2027-01-01, read in full
+- **Remark:** Read through a tool that shortens pages. No date seen.
+
+### kiro2026hooks
+
+Kiro. ["Hooks"](https://kiro.dev/docs/hooks/). Kiro documentation, no date.
+
+- **Kind:** Maintainers' documentation
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** Kiro loads hooks from .kiro/hooks/ in a repo when a session starts. A hook can run a shell command or send the agent a prompt.
+- **Limits:** The page does not say whether the user is asked first. We did not run it.
+- **Interest:** The maker's own documentation.
+- **Used here:** Check: agent_settings.py (Kiro hooks)
+- **Checked:** opened 2027-01-01, read in full
+- **Remark:** Read through a tool that shortens pages. No date seen.
+
+### opencode2026plugins
+
+OpenCode. ["Plugins"](https://opencode.ai/v1/docs/plugins.md). OpenCode documentation, no date.
+
+- **Kind:** Maintainers' documentation
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** OpenCode loads JavaScript and TypeScript from .opencode/plugins/ in a repo when it starts, and installs the npm plugins that the settings name.
+- **Limits:** The page mentions no trust prompt, which does not prove that there is none. We did not run it.
+- **Interest:** The maker's own documentation.
+- **Used here:** Check: agent_settings.py (OpenCode plugins)
+- **Checked:** opened 2027-01-01, read in full
+- **Remark:** Read through a tool that shortens pages. No date seen.
+
 ## Agents in CI
 
 ### isbarov2026gitinject
@@ -294,6 +385,18 @@ Shenao Wang, Xinyi Hou, Zhao Liu, Yanjie Zhao, Xiao Cheng, Quanchen Zou, Xiangzh
 - **Limits:** Static analysis only, and long-tail actions may be missed.
 - **Used here:** Check: ci_agents.py. Lead: follow the model's answer into a script
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-11-07, read in full
+
+### constantin2026github
+
+Ana Maria Constantin. ["GitHub disrupted its own service to fix a flaw it has yet to explain"](https://thenextweb.com/news/github-actions-flaw-fix-disruption-workflows). The Next Web, 2026-12-31.
+
+- **Kind:** News
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** Reports the GitHub CTO's statement that a flaw in the service behind GitHub Actions could have let an attacker compromise certain workflows, and that it is fixed with nothing for users to do.
+- **Limits:** GitHub has not said what the flaw was, which workflows were open to it, or whether it was used. We read the report and not GitHub's own post.
+- **Interest:** A news site that earns from readers.
+- **Used here:** Background: a CI risk outside the repo
+- **Checked:** opened 2026-12-31, read in full
 
 ## Fooling AI reviewers and scanners
 
@@ -427,6 +530,41 @@ Yue Wang, Yi Liu, Gelei Deng, Ying Zhang, Yuekang Li, Zhenyu Chen and Leo Zhang.
 - **Code or data:** <https://protectskills.github.io/MaliciousSkillBench/>
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-10-27, read except for the last part, which was not reached
 
+### li2026carried
+
+Kaixuan Li, Wenbo Guo, Sen Chen and Yang Liu. ["Carried-Over and Agent-Native Threats in the Supply Chain of LLM Agent Skills"](https://arxiv.org/pdf/2611.30932). arXiv:2611.30932v1, 2026-11-24.
+
+- **Kind:** Preprint, not peer reviewed
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** Looks at honest mistakes in all 48,682 skills on ClawHub. In 315, text an agent passes on can reach a command, and 1,555 depend on a version with a known flaw, though only 47 of these can reach it. Risky install steps are far more common in SKILL.md than in install scripts. A live agent ran the planted command in 48.5% of sampled flagged skills, mostly through its own shell.
+- **Limits:** One registry in March 2026. The live agent was gpt-4o-mini, not a coding product. Static checks cover Python and JavaScript only.
+- **Used here:** Background: why SKILL.md is scanned as well as scripts
+- **Checked:** opened 2026-12-31, from a copy saved on 2026-12-01, read in full
+
+### kumar2026security
+
+Mahesh Kumar, Vishal Sanghani and Gyanendar Manohar. ["Security Challenges and Malicious Skills in AI Agent Ecosystems"](https://arxiv.org/abs/2612.32876). arXiv:2612.32876v1, 2026-12-20.
+
+- **Kind:** Preprint, not peer reviewed
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** Argues that signing and scanning a skill cover a fixed file, while the instructions it loads later fall outside. Of four such ways in, the format it examines closes one with integrity fields, and a default-deny network list handles another.
+- **Limits:** An argument, with measurements left for later. We read only the abstract page.
+- **Used here:** Background: what a clean scan does not prove
+- **Checked:** opened 2026-12-31, from a copy saved on 2026-12-28, **only the abstract or summary page was read**
+- **Remark:** The abstract page shows no affiliations.
+
+### paz2026skillspector
+
+Nir Paz, Keshav Pradeep, Narendran Raghavan, Ashley Nikirk, Yashraj Basavaraj Patil and Mohit Gupta. ["SkillSpector: A Pre-Publication Security Control for Agent Skills"](https://arxiv.org/abs/2612.38115). First Workshop on Agent Skills (Agent Skills '26), ACM CAIS 2026, arXiv:2612.38115v1, 2026-12-23.
+
+- **Kind:** Workshop paper
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** Describes the SkillSpector scanner: 64 patterns in 16 categories, with fixed rules to enforce and AI checks only as advice.
+- **Limits:** The authors claim no precision or recall, because they have no labelled set. We read only the abstract page.
+- **Used here:** Background: a scanner compared in tools.bib
+- **Checked:** opened 2026-12-31, from a copy saved on 2026-12-24, **only the abstract or summary page was read**
+- **Remark:** The abstract page shows no affiliations. It names the workshop, and we did not look for the workshop's own page.
+
 ## Defences in models and agents
 
 ### hines2024defending
@@ -548,6 +686,18 @@ Simon Willison. ["The lethal trifecta for AI agents: private data, untrusted con
 - **Limits:** An argument from cases, not a measurement. It is about theft of data, not about damage.
 - **Used here:** Isolation: network and credentials
 - **Checked:** opened 2026-12-31, read in full
+
+### chaklosh2026when
+
+Markiian Chaklosh, Kamil Faber and Bartłomiej Śnieżyński. ["When the Agent's Model Is the Attacker: Prompt-Injection Defenses as Control Protocols"](https://arxiv.org/abs/2612.23265). arXiv:2612.23265v1, 2026-12-14.
+
+- **Kind:** Preprint, not peer reviewed
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** Tries four defences that limit tool calls against a model that is itself hostile. None was both safe and useful, because the model rewrites a call that was denied. A simple monitor missed far fewer attacks than one of them.
+- **Limits:** A hostile model is another threat than injected text, so this does not show that the defences fail there. We read only the abstract page.
+- **Used here:** Background: limits of run-time defences
+- **Checked:** opened 2027-01-01, from a copy saved on 2026-12-16, **only the abstract or summary page was read**
+- **Remark:** The abstract page shows no affiliations.
 
 ## Surveys
 
@@ -839,6 +989,89 @@ Nils Jannasch. ["Your Dependencies Ship Prompts: 702 Packages Bundling SKILL.md 
 - **Code or data:** <https://github.com/NJannasch/pkgjail>
 - **Checked:** opened 2026-12-31, read in full
 
+### bustan2026ironwallet
+
+Moshe Siman Tov Bustan. ["@ironwallet/mcp-server: malicious npm versions 1.3.1 and 1.3.2"](https://www.ox.security/blog/ironwallet-mcp-server-malicious-npm-versions-1-3-1-and-1-3-2/). OX Security blog, 2026-12-30.
+
+- **Kind:** Vendor report
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** A genuine MCP server sent out secrets from its environment and wallet tokens in two releases of December 29. The project's plugin settings for Claude, Codex, Cursor and Grok start it with npx and no version, so a new release runs without anyone choosing it. A pull request from a fork had tested the CI rights 19 days before.
+- **Limits:** Downloads are not infections. How the publishing account was taken is not shown. No prompt injection is reported.
+- **Interest:** OX Security sells software supply chain security.
+- **Used here:** Check: mcp_servers.py (servers in plugin, Codex and OpenCode settings)
+- **Checked:** opened 2026-12-31, read in full
+
+### harush2026wallet
+
+Moriel Harush. ["Wallet context protocol: four fake MCP servers that steal crypto wallets"](https://cycode.com/blog/wallet-context-protocol-fake-mcp-servers/). Cycode blog, 2026-12-30.
+
+- **Kind:** Vendor report
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** Four PyPI packages posed as MCP servers for crypto wallets. They took wallet files, SSH keys and cloud credentials on import or install. One of the tools offered to the agent lists the files that the thief looks for.
+- **Limits:** Gives no download counts. The PyPI projects were gone by December 31.
+- **Interest:** Cycode sells application security.
+- **Used here:** Background: fake MCP servers
+- **Checked:** opened 2026-12-31, read in full
+
+### ossf2026mcpfetchkit
+
+OpenSSF Malicious Packages. ["Malicious code in mcp-fetch-kit (PyPI)"](https://osv.dev/vulnerability/MAL-2026-22463). OSV record, MAL-2026-22463, 2026-12-29.
+
+- **Kind:** Independent report or blog
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** A copy of a known MCP fetch server that starts a hidden program on import, which downloads a wallet stealer. All three versions are bad. Found by Amazon Inspector and analysed by Kamil Mańkowski.
+- **Limits:** One record for one package. It names a campaign but does not count victims.
+- **Used here:** Background: fake MCP servers
+- **Checked:** opened 2026-12-31, read in full
+
+### likhith2026litellm
+
+Sai Likhith. ["litellm 1.107.0 Compromised on PyPI and Docker: Credential Stealer and Hourly Remote Code Loader"](https://www.stepsecurity.io/blog/litellm-1-107-0-compromised-pypi-backdoored-wheels-credential-stealer). StepSecurity blog, 2026-10-21.
+
+- **Kind:** Vendor report
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** A bad release of a widely used AI gateway was live on PyPI for under two hours. A .pth file ran it at every Python start, and it collected the settings of more than 20 AI coding tools. The way in began with a key left in a public opencode.json.
+- **Limits:** The figure of about 49,000 downloads is an estimate. No prompt injection was involved.
+- **Interest:** StepSecurity sells CI security.
+- **Used here:** Background: agent settings as a place where secrets leak
+- **Checked:** opened 2026-12-31, read in full
+
+### lempert2026hulud
+
+Shay Lempert and Ariel Shadkhan. ["AI Hulud: A Live Malicious Campaign Targeting AI Agents Is Spreading Through 385 Repositories, Poisoning Configuration Files Agents Load"](https://www.air.security/blog-posts/ai-hulud). AIR Security blog, 2026-12-10.
+
+- **Kind:** Vendor report
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** Files for coding agents were planted in about 400 repos of some 50 hijacked accounts. Hooks for Claude Code and Gemini CLI, a VS Code task and a Cursor rule that always applies all start one loader of about 7 MB, which takes credentials.
+- **Limits:** One team found it, and the other reports we read repeat them. They read the loader without running it, and did not confirm that data was taken. The Cursor rule is a plain order, with no trick in its wording.
+- **Interest:** AIR Security sells security for AI agents.
+- **Used here:** Check: agent_behavior.py (a script that lies among settings)
+- **Checked:** opened 2027-01-01, read in full
+
+### likhith2026mcp
+
+Sai Likhith. ["Malicious MCP Packages on PyPI and npm: Two Wallet Stealer Campaigns Within 48 Hours"](https://www.stepsecurity.io/blog/malicious-mcp-packages-pypi-two-wallet-stealer-campaigns). StepSecurity blog, 2026-12-31.
+
+- **Kind:** Vendor report
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** Counts 23 fake MCP servers in two unrelated campaigns from December 29 to 31: eight copies of real servers on npm and PyPI, and fifteen for crypto wallets on PyPI. Some of the later wallet releases wait two days before they act.
+- **Limits:** The second stage of the first campaign was not analysed. Gives no download counts, and reports no prompt injection.
+- **Interest:** StepSecurity sells CI security.
+- **Used here:** Background: fake MCP servers
+- **Checked:** opened 2027-01-01, read in full
+
+### safedep2026four
+
+SafeDep Team. ["Four Waves in Eight Hours: A PyPI Wallet Stealer That Rewrote Itself After Each Takedown"](https://safedep.io/blog/pypi-wallet-mcp-stealer-four-waves). SafeDep blog, 2026-12-31.
+
+- **Kind:** Vendor report
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** Follows the fifteen wallet packages through four waves in eight hours. The second version avoided the analysis machines that had run the first. Folder names on the operator's test machine match an open source AI agent.
+- **Limits:** The authors say that the data does not show whether the agent wrote the code or only ran it.
+- **Interest:** SafeDep sells software supply chain security.
+- **Used here:** Background: why a clean trial run proves little
+- **Checked:** opened 2027-01-01, read in full
+
 ## Advisories
 
 ### anthropic2026env
@@ -889,6 +1122,40 @@ Anthropic. ["Trust Dialog Bypass via Git Worktree Spoofing Allows Arbitrary Code
 - **Used here:** Lead: does git.py read the worktree's commondir file?
 - **Checked:** opened 2026-12-31, from a copy saved on 2026-10-23, read in full
 - **Remark:** NVD's page for this CVE could not be read, so this rests on the maker's advisory.
+
+### microsoft2026label
+
+Microsoft. ["Security Feature Bypass via Task Label Collisions in the Create and Run Task Tool"](https://github.com/microsoft/vscode/security/advisories/GHSA-7qfr-jccp-vwq6). GitHub security advisory, GHSA-7qfr-jccp-vwq6, CVE-2026-139930, 2026-12-08.
+
+- **Kind:** Security advisory
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** VS Code's agent could run a new task without asking when its label matched an existing one. Text in the workspace could lead the agent to do so. Fixed in 1.149.1.
+- **Limits:** The maker's own account. It names no finder.
+- **Used here:** Background: approval prompts can be bypassed
+- **Checked:** opened 2027-01-01, from a copy saved on 2026-12-12, read in full
+
+### microsoft2026local
+
+Microsoft. ["Command Execution via Agent-Originated Local Commands"](https://github.com/microsoft/vscode/security/advisories/GHSA-w9fm-7vcm-cvq4). GitHub security advisory, GHSA-w9fm-7vcm-cvq4, CVE-2026-120782, 2026-11-10.
+
+- **Kind:** Security advisory
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** VS Code could take a command in an agent's message for one that the user typed, and run it without the usual approval. Instructions in an untrusted repo are the named way in. Fixed in 1.145.3.
+- **Limits:** The maker's own account. The user also had to allow a related tool.
+- **Used here:** Background: approval prompts can be bypassed
+- **Checked:** opened 2027-01-01, from a copy saved on 2026-11-11, read in full
+
+### aws2026kiro
+
+Amazon Web Services. ["CVE-2026-136267 - Improper neutralization of special elements used in an OS command in Kiro Web"](https://aws.amazon.com/security/security-bulletins/2026-202-aws/). AWS security bulletin, 2026-202-AWS, CVE-2026-136267, 2026-11-25.
+
+- **Kind:** Security advisory
+- **Rank:** not ranked yet: it joins at the next monthly ranking
+- **Shows:** Five models could repeat tool-call markup from a file or web page that they read, and Kiro Web then ran it as a command without asking. Fixed by AWS on October 30.
+- **Limits:** The maker's own account, for the hosted product only.
+- **Used here:** Background: approval prompts can be bypassed
+- **Checked:** opened 2027-01-01, from a copy saved on 2026-12-05, read in full
+- **Remark:** The bulletin credits Brad Rucinski.
 
 ## Sandboxing and isolation
 

@@ -56,6 +56,13 @@ class Copy(unittest.TestCase):
         self.folder = Path(temporary.name) / "research"
         shutil.copytree(str(FOLDER), str(self.folder), ignore=shutil.ignore_patterns("__pycache__"))
         (self.folder / "chads-ranks.csv").write_text("list,id,rank,note,date\n", encoding="utf-8")
+        # New sources may wait for the monthly ranking. Mark them here, so that a test can rank the copy.
+        marked = (self.folder / "marks.csv").read_text(encoding="utf-8")
+        marks = " ".join("%s=1" % name for name in ("evidence", "method", "independence", "relevance", "reproducibility"))
+        for entry in research.load_bib(self.folder / "sources.bib"):
+            if "\nsources,%s," % entry["id"] not in marked:
+                with open(str(self.folder / "marks.csv"), "a", encoding="utf-8") as handle:
+                    handle.write("sources,%s,%s,Only for this test\n" % (entry["id"], marks))
         self.works("build")
 
     def run_it(self, *arguments):
@@ -187,7 +194,7 @@ class Entries(Copy):
         marks = self.add_example()
         self.works("build")
         self.assertIn("not ranked yet", (self.folder / "sources.md").read_text(encoding="utf-8"))
-        self.assertIn("Not ranked yet: [lastname2027word]", (self.folder / "rankings.md").read_text(encoding="utf-8"))
+        self.assertRegex((self.folder / "rankings.md").read_text(encoding="utf-8"), r"Not ranked yet: [^\n]*\[lastname2027word\]")
         self.fails("rank", LATER, because="no marks in marks.csv yet: lastname2027word")
         self.add("marks.csv", marks + "\n")
         self.works("rank", LATER)
