@@ -10,7 +10,7 @@ Scan a repository for red flags **before** you open it with an AI coding agent s
 
 It is plain Python with no dependencies. It is read-only: it runs nothing from the target repo (not even `git`, because a hostile `.git/config` can execute commands), follows no symlinks, and makes no network calls. The optional [secrets and malware scans](#secrets-and-malware-optional) and the [scan of dependencies](#dependencies-optional) use other tools.
 
-> **A good grade is not proof that a repo is safe.** This finds known patterns only. For code from unknown authors, still use a VM or container with no credentials in it. This repo [has one](docs/sandbox.md).
+> **A good grade is not proof that a repo is safe.** This finds known patterns only. For code from unknown authors, still use a VM or container of your own with no credentials in it. The [sandbox](docs/sandbox.md) in this repo can scan or AI-review another repo, but you can't work in that repo there.
 
 ![Terminal recording: uv installs shallnotparse, a scan of a small sample repo finds a redirected AI address and hidden text and gives it an F, and ai-review --plan shows the cost without sending anything](docs/images/demo.gif)
 
