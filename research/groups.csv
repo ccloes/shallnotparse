@@ -3,6 +3,7 @@ name,type
 "AI and Media Analysis Lab, Berlin",research lab
 AI Sequrity Company,company
 Aikido Security,company
+AIR Research Lab,company
 Amazon Web Services,company
 Anthropic,company
 AppliedAI Institute for Europe,research lab
@@ -15,6 +16,7 @@ Colorado State University,university or research institute
 Columbia University,university or research institute
 Cornell Tech,university or research institute
 Cornell University,university or research institute
+Cycode,company
 DIGIDATIONS,company
 Duke University,university or research institute
 EPFL,university or research institute
@@ -36,6 +38,7 @@ Meta,company
 Microsoft,company
 Monash University,university or research institute
 Nanjing University,university or research institute
+Nankai University,university or research institute
 Nanyang Technological University,university or research institute
 National Cybersecurity Authority of Greece,public body
 National Infrastructures for Research and Technology,public body
@@ -44,6 +47,7 @@ Northeastern University,university or research institute
 NVIDIA,company
 OpenAI,company
 OWASP,non-profit
+OX Security,company
 Palo Alto Networks,company
 Peking University,university or research institute
 Pennsylvania State University,university or research institute
@@ -63,6 +67,7 @@ Socket,company
 Southern Cross University,university or research institute
 Southern University of Science and Technology,university or research institute
 Stanford University,university or research institute
+StepSecurity,company
 Stevens Institute of Technology,university or research institute
 Swisscom,company
 Technion,university or research institute

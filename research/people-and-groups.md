@@ -10,7 +10,7 @@ The points are the score of the strongest work, plus a tenth of the score of eac
 
 | Rank | Points | Group | Type | Works here |
 |---|---|---|---|---|
-| 1 | 130 | Nanyang Technological University | university or research institute | [liu2023prompt](sources.md#liu2023prompt), [liu2026agentskills](sources.md#liu2026agentskills), [liu2026donot](sources.md#liu2026donot), [guo2026malskillbench](sources.md#guo2026malskillbench), [wang2026maliciousskillbench](sources.md#wang2026maliciousskillbench), [wang2026landscape](sources.md#wang2026landscape) |
+| 1 | 130 | Nanyang Technological University | university or research institute | [liu2023prompt](sources.md#liu2023prompt), [liu2026agentskills](sources.md#liu2026agentskills), [liu2026donot](sources.md#liu2026donot), [guo2026malskillbench](sources.md#guo2026malskillbench), [wang2026maliciousskillbench](sources.md#wang2026maliciousskillbench), [wang2026landscape](sources.md#wang2026landscape), [li2026carried](sources.md#li2026carried) |
 | 2 | 115 | Griffith University | university or research institute | [liu2023prompt](sources.md#liu2023prompt), [liu2026agentskills](sources.md#liu2026agentskills), [liu2026donot](sources.md#liu2026donot), [wang2026maliciousskillbench](sources.md#wang2026maliciousskillbench) |
 | 2 | 115 | University of New South Wales | university or research institute | [liu2023prompt](sources.md#liu2023prompt), [liu2026agentskills](sources.md#liu2026agentskills), [liu2026donot](sources.md#liu2026donot), [wang2026maliciousskillbench](sources.md#wang2026maliciousskillbench) |
 | 4 | 108 | Tsinghua University | university or research institute | [xie2025queryipi](sources.md#xie2025queryipi), [zhu2026beyond](sources.md#zhu2026beyond) |
@@ -128,7 +128,7 @@ First authors, and everyone with two or more works here. All other authors are i
 | 14 | 92 | Adnan Khan | not stated | [khan2026clinejection](sources.md#khan2026clinejection) |
 | 14 | 92 | Johann Rehberger | not stated | [rehberger2024ascii](sources.md#rehberger2024ascii), [rehberger2025copilot](sources.md#rehberger2025copilot) |
 | 14 | 92 | Neil Zhenqiang Gong | Duke University | [liu2024formalizing](sources.md#liu2024formalizing), [wang2026package](sources.md#wang2026package) |
-| 14 | 92 | Yang Liu | Nanyang Technological University | [liu2023prompt](sources.md#liu2023prompt), [guo2026malskillbench](sources.md#guo2026malskillbench) |
+| 14 | 92 | Yang Liu | Nanyang Technological University | [liu2023prompt](sources.md#liu2023prompt), [guo2026malskillbench](sources.md#guo2026malskillbench), [li2026carried](sources.md#li2026carried) |
 | 18 | 90 | Shuai Wang | Hong Kong University of Science and Technology | [xie2025queryipi](sources.md#xie2025queryipi), [ji2026cloak](sources.md#ji2026cloak) |
 | 18 | 90 | Yibo Peng | Carnegie Mellon University | [peng2026when](sources.md#peng2026when) |
 | 18 | 90 | Zongjie Li | Hong Kong University of Science and Technology | [xie2025queryipi](sources.md#xie2025queryipi), [ji2026cloak](sources.md#ji2026cloak) |
@@ -137,7 +137,7 @@ First authors, and everyone with two or more works here. All other authors are i
 | 23 | 88 | Yue Liu | Singapore Management University | [liu2025your](sources.md#liu2025your) |
 | 24 | 87 | Marc Fischer | ETH Zurich, Invariant Labs | [debenedetti2024agentdojo](sources.md#debenedetti2024agentdojo), [beurerkellner2025design](sources.md#beurerkellner2025design) |
 | 25 | 86 | Georgios Alexopoulos | University of Athens, National Infrastructures for Research and Technology | [alexopoulos2026when](sources.md#alexopoulos2026when) |
-| 25 | 86 | Wenbo Guo | Nanyang Technological University | [guo2026malskillbench](sources.md#guo2026malskillbench) |
+| 25 | 86 | Wenbo Guo | Nanyang Technological University | [guo2026malskillbench](sources.md#guo2026malskillbench), [li2026carried](sources.md#li2026carried) |
 | 27 | 85 | Aonan Guan | not stated | [guan2026second](sources.md#guan2026second) |
 | 27 | 85 | George Andronchik | not stated | [andronchik2026sandboxes](sources.md#andronchik2026sandboxes) |
 | 27 | 85 | Shenao Wang | Huazhong University of Science and Technology | [wang2026demystifying](sources.md#wang2026demystifying) |
