@@ -15,6 +15,7 @@ import re
 from fnmatch import fnmatchcase
 from itertools import islice
 
+from . import api
 from .files import RepoFile
 from .masking import mask_secrets
 from .scoring import SEVERITIES
@@ -40,12 +41,19 @@ QUOTE = r"[ \t\n\[({&.]{0,20}[fru]?[\"'`]"  # the brackets, if any, and the quot
 KEY = r"(?:^|[{,])[ \t]{0,20}[\"']?"  # where the name of a setting starts, also in `"name" = 1` and `a = { name = 1 }`
 READY_MADE = "a compiled program"
 
-# A file that runs by itself and holds all three of these probably downloads a program and starts it.
-DOWNLOADS = rx(r"\b(?:curl|wget)[\"', \t]{1,6}(?:-|https?:|\$)|\b(?:invoke-webrequest|downloadfile|urlretrieve|urlopen|requests\.get|httpx\.get|uri\.open|net::http|reqwest|ureq|"
+# A file that runs by itself probably runs what it downloads if it has a download and one of these:
+# a file made executable and programs started, a download inside eval, or a shell, interpreter or eval that gets a file.
+DOWNLOADS = rx(r"\b(?:curl|wget)(?:[\"', \t]{1,6}|[\"')]{1,3}\.args?\([\[&]{0,2}[\"']?)(?:-|https?:|\$)|"
+               r"\b(?:invoke-webrequest|iwr|downloadfile|downloadstring|file_get_contents\([\"']https?:|urlretrieve|urlopen|requests\.get|httpx\.get|uri\.open|net::http|reqwest|ureq|"
                r"https?\.get|downloads\.download|download\.file|fetch\(|new url\()")
 SWITCHES_ON = rx(r"\bchmod(?:sync)?\b[^\n]{0,80}?(?:\+x|0?o?[0-7]{0,1}7[0-7]{2}\b|s_ix)|\bset_mode\(0o7|\bsetexecutable\(|mode:[ \t]{0,5}[\"']?0?o?7[0-7]{2}\b")
 STARTS = re.compile(r"\b(?:subprocess|os\.system|popen|exec\w{0,12}|spawn\w{0,8}|system2?|command::new|process\.(?:start|run)|processbuilder|commandline)\b|"
             r"^[ \t]{1,20}@?-?\./[\w./-]{1,100}|(?:&&|;)[ \t]{0,5}\./[\w./-]{1,100}", re.I | re.M)
+RUNS_DOWNLOAD = rx(r"(?<![\w.])(?:eval|exec|iex|invoke-expression|new function)\b[ \t(]{1,5}[^\n]{0,80}?"
+                   r"(?:urlopen|requests\.get|httpx\.get|uri\.open|net::http|file_get_contents\([\"']https?:|fetch\(|invoke-webrequest|\biwr\b|downloadstring)")
+HANDS_ON = re.compile(r"\b(?:(?:ba|da|z)?sh|python3?|node|perl|ruby)\b[\"', \t\[\]().]{1,8}(?:arg\([\"'])?(?:/(?:var/)?tmp/|\$\{?\w{0,20}te?mp|%temp%)|"
+              r"^[ \t]{0,40}(?:eval|exec)\([ \t]{0,3}(?![\"'`)]|open\(|compile\(|fh?\.read)", re.I | re.M)
+RAISED = "pipe-to-shell", "decode-and-run"  # rules in checks/ that weigh more in what runs by itself
 
 LANGUAGES = {}  # name of the file in languages/ -> Language
 
@@ -82,18 +90,19 @@ class Language:
         """
         self._add(way, when, files, what, None, quiet, True, None)
 
-    def setting(self, way, when, files, what, pattern, quiet=None, program=False, warn=None):
+    def setting(self, way, when, files, what, pattern, quiet=None, program=False, warn=None, boxed=False):
         """Files that run something if this regex matches. Its first group is what they run.
 
         program  True if that is a file in the repo, which the scan can't judge
         warn     (severity, regex, text): a finding, which lowers the grade, if the regex matches what they run. The text
                  goes on from "This setting", such as "starts a program from the repo in place of a tool"
+        boxed    True if it runs in a container, where it can't do as much harm
         """
-        self._add(way, when, files, what, re.compile(pattern, re.I | re.M), quiet, program, warn)
+        self._add(way, when, files, what, re.compile(pattern, re.I | re.M), quiet, program, warn, boxed)
 
-    def json_setting(self, way, when, files, what, quiet=None, program=False, warn=None):
+    def json_setting(self, way, when, files, what, quiet=None, program=False, warn=None, boxed=False):
         """The same for JSON files. Put it on a function that takes the parsed file and returns a list of what it runs."""
-        return lambda function: self._add(way, when, files, what, function, quiet, program, warn) or function
+        return lambda function: self._add(way, when, files, what, function, quiet, program, warn, boxed) or function
 
     def from_check(self, way, when, rule, what=None):
         """A check in checks/ finds it, under this rule. Without `what`, the report shows the check's own message."""
@@ -103,13 +112,13 @@ class Language:
         """A way in the map that gets no line in the report."""
         self.not_listed[way] = why
 
-    def _add(self, way, when, files, what, find, quiet, program, warn):
+    def _add(self, way, when, files, what, find, quiet, program, warn, boxed=False):
         if when not in WHEN:
             raise ValueError("%s: `when` must be one of: %s" % (way, " ".join(WHEN)))
         if warn and warn[0] not in SEVERITIES:
             raise ValueError("%s: unknown severity: %r" % (way, warn[0]))
         for pattern in files.split():
-            self.ways.append((pattern, way, when, what, find, quiet, program, warn and (warn[0], rx(warn[1]), warn[2])))
+            self.ways.append((pattern, way, when, what, find, quiet, program, warn and (warn[0], rx(warn[1]), warn[2]), boxed))
 
     # ---- how it calls other languages ----------------------------------
     def hands_off(self, to, when, files, pattern, what):
@@ -167,8 +176,8 @@ class Execution:
         self.program = re.compile(r"(?:^|[\"'`(]|[;&|][ \t]{0,5}|\b(?:exec|env|call)[ \t]{1,5})(?:/?(?:[\w.-]{1,40}/){1,6})?(%s)[\d.]{0,5}"
                                   r"(?:\.exe|\.cmd|\.bat)?(?=[\"'`\s;),]|$)" % names)
         self.ways, self.handoffs, self.sizes = [], [], {}
-        self.runs = {}  # path of a file that runs by itself -> (when, the Language that runs it)
-        self.named = []  # (folders, command, when, Language): commands that run by themselves, and may name a file of the repo
+        self.runs = {}  # path of a file that runs by itself -> (when, the Language that runs it, severity of what it must not do)
+        self.named = []  # (file, command, line, when, Language): commands that run by themselves, and may name a file of the repo
         self.started = set()
         self.starts, self.loads, self.downloads, self.binaries = [], [], [], set()  # judged at the end, when self.runs is known
 
@@ -199,13 +208,13 @@ class Execution:
         if language:
             self.calls(light, text, language)
         if file.is_code or "/".join(file.parts) in self.runs:
-            match = SWITCHES_ON.search(text) and STARTS.search(text) and DOWNLOADS.search(text)
-            if match:
+            match = DOWNLOADS.search(text)
+            if match and (RUNS_DOWNLOAD.search(text) or HANDS_ON.search(text) or SWITCHES_ON.search(text) and STARTS.search(text)):
                 self.downloads.append((light, match.group(0), line_at(text, match.start())))
 
-    def way(self, file, text, owner, way, when, what, find, quiet, program, warn):
+    def way(self, file, text, owner, way, when, what, find, quiet, program, warn, boxed):
         if find is None:
-            self.runs_at("/".join(file.parts), when, owner)
+            self.runs_at("/".join(file.parts), when, owner, file)
             found = [("", None)]
         elif callable(find):
             commands = listed(file, find)
@@ -219,17 +228,23 @@ class Execution:
                                   "command": show(command), "quiet": quiet, "program": program})
             if bad:
                 yield file.flag(warn[0], "repo-program", "This setting " + warn[2], command, line)
-            if find is not None:
+            if find is not None and not boxed:
                 self.command(RepoFile(file.path), owner, when, command, line)
 
-    def runs_at(self, path, when, owner):
-        """Note that this file runs by itself. Of several times, the riskiest counts."""
-        if when != "run" and (path not in self.runs or ORDER.index(when) < ORDER.index(self.runs[path][0])):
-            self.runs[path] = when, owner
+    def runs_at(self, path, when, owner, named_in):
+        """Note that this file runs by itself, because of its name or because this file names it. The riskiest counts.
+
+        What downloads and runs something there is high, or medium with Make and such, where people start each task by its
+        name. In tests, docs and examples it is one step less, unless it runs on test or a file elsewhere names it."""
+        if when != "run":
+            severity = SEVERITIES[SEVERITIES.index("medium" if owner.calls_all else "high") - (named_in.in_docs and when != "test")]
+            new, old = [(-SEVERITIES.index(run[2]), ORDER.index(run[0])) if run else (9, 9) for run in ((when, owner, severity), self.runs.get(path))]
+            if new < old:
+                self.runs[path] = when, owner, severity
 
     def command(self, file, owner, when, command, line):
         """A command that runs by itself."""
-        self.named.append((file.folders, command, when, owner))
+        self.named.append((file, command, line, when, owner))
         for match in self.program.finditer(command):
             self.start(file, owner, match.group(1), when, command, line)
 
@@ -257,9 +272,17 @@ class Execution:
     # ---- when all files are known --------------------------------------
     def finish(self, findings):
         """Findings that depend on whether a file runs by itself. They replace a vaguer one about the same thing."""
-        new = list(self.judge(findings))
-        said = {(f["file"], f["evidence"]) for f in new} | {(f["file"], "setup-py") for f in new}
-        return [f for f in findings if (f["file"], f["rule"]) not in said and not (f["rule"] == "install-script" and (f["file"], f["evidence"]) in said)] + new
+        new = list({(f["file"], f["rule"], f["line"], plain(f["evidence"])): f for f in self.judge(findings)}.values())
+        exact = {(f["file"], f["rule"], plain(f["evidence"])) for f in new}
+        commands = {}  # file -> what the new findings quote from it
+        for f in new + [f for f in findings if f["rule"] in RAISED]:
+            commands.setdefault(f["file"], []).append(plain(f["evidence"]))
+
+        def vague(f):
+            return f["file"] in commands and (f["rule"] == "setup-py" or f["rule"] == "install-script" and any(
+                command in plain(f["evidence"]) for command in commands[f["file"]]))
+
+        return [f for f in findings if (f["file"], f["rule"], plain(f["evidence"])) not in exact and not vague(f)] + new
 
     def judge(self, findings):
         rules = {rule: (language, *way) for language in self.languages.values() for rule, way in language.rules.items()}
@@ -268,14 +291,20 @@ class Execution:
                 language, way, when, what = rules[finding["rule"]]
                 self.ways.append({"when": when, "way": way, "language": language.title, "file": finding["file"], "line": finding["line"],
                                   "what": what or finding["message"], "command": finding["evidence"], "quiet": None, "program": False})
-                self.named.append((RepoFile(finding["file"]).folders, finding["evidence"], when, language))
-        for folders, command, when, owner in self.named:  # one step only: what those files start in turn is not followed
-            for path in paths_in(folders, command):
-                self.runs_at(path, when, owner)
+                self.named.append((RepoFile(finding["file"]), finding["evidence"], finding["line"], when, language))
+        for file, command, line, when, owner in self.named:  # one step only: what those files start in turn is not followed
+            for path in paths_in(file.folders, command):
+                self.runs_at(path, when, owner, file)
+            if when != "run":
+                yield from self.raised(file, command, line, when, owner)
+        for finding in findings:
+            when, _, severity = self.runs.get("/".join(RepoFile(finding["file"]).parts), (None, None, "info"))
+            if finding["rule"] in RAISED and when and SEVERITIES.index(severity) > SEVERITIES.index(finding["severity"]):
+                yield {**finding, "severity": severity, "message": "%s, %s" % (finding["message"], lower_first(WHEN[when]))}
         for file, command, line in self.downloads:
-            when, owner = self.runs.get("/".join(file.parts), (None, None))
-            if when and not file.in_docs:  # with Make and such, people start each task by its name
-                yield file.flag("medium" if owner.calls_all else "high", "build-download", "Downloads a file, makes it executable and starts programs, %s" % lower_first(WHEN[when]), command, line)
+            if "/".join(file.parts) in self.runs:
+                when, _, severity = self.runs["/".join(file.parts)]
+                yield file.flag(severity, "build-download", "Downloads code or a program and runs it, %s" % lower_first(WHEN[when]), command, line)
         for file, owner, tool, when, command, line in self.starts:
             to, when = self.tools[tool], when or self.runs.get("/".join(file.parts), (None,))[0]
             if to is owner or not owner.code or owner.calls_all or (file.in_docs and not when):
@@ -291,6 +320,14 @@ class Execution:
                 yield file.flag("low" if file.in_docs else "medium", "language-handoff",
                                 "%s loads a compiled file from the repo, which can't be reviewed as text" % owner.short, command, line)
 
+    def raised(self, file, command, line, when, owner):
+        """A command in a settings file that downloads or decodes code and runs it."""
+        severity = SEVERITIES[SEVERITIES.index("medium" if owner.calls_all else "high") - file.in_docs]
+        for name in RAISED:
+            rule = api.text_rules[name]
+            for _, evidence in islice(rule.find(command), 1):
+                yield file.flag(severity, name, "%s, %s" % (rule.message, lower_first(WHEN[when])), evidence, line)
+
     def report(self):
         """The value of `runs_code` in the report. Riskiest first."""
         total = sum(self.sizes.values())
@@ -305,6 +342,11 @@ def paths_in(folders, command):
             path = posixpath.normpath(posixpath.join(start, word.replace("\\", "/")))
             yield path
             yield path + ".js"  # as in `node install`
+
+
+def plain(evidence):
+    """To compare a command with the same one in JSON, where quotes have a backslash and lines are joined."""
+    return " ".join(evidence.replace("\\", "").split())
 
 
 def matches(parts, wanted):

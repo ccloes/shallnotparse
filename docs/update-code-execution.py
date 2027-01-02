@@ -25,7 +25,7 @@ def spelled(files):
 
 def table(language):
     rows = []
-    for wanted, way, when, what, _, quiet, _, warn in language.ways:
+    for wanted, way, when, what, _, quiet, _, warn, _ in language.ways:
         notes = (["`%s` is enough" % quiet] if quiet else []) + (["A `repo-program` finding (%s) if it %s" % (warn[0], warn[2])] if warn else [])
         rows.append((when, way, wanted, what + "".join(". " + note for note in notes)))
     rows += [(when, way, "rule:" + rule, what or "What the check says") for rule, (way, when, what) in language.rules.items()]

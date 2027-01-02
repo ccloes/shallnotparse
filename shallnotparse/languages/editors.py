@@ -11,7 +11,7 @@ EDITORS.from_check("devcontainer-initialize", "open", "devcontainer-host", "Runs
 EDITORS.from_check("direnv", "open", "direnv", "direnv runs it, once you allow it")
 
 
-@EDITORS.json_setting("devcontainer-inside", "open", "devcontainer.json .devcontainer.json", "Runs inside the dev container")
+@EDITORS.json_setting("devcontainer-inside", "open", "devcontainer.json .devcontainer.json", "Runs inside the dev container", boxed=True)
 def devcontainer_inside(config):
     return [config[key] for key in INSIDE if config.get(key)]
 

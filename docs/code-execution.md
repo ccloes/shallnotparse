@@ -51,15 +51,26 @@ Within each, files nearest to the top of the repo come first.
 
 | Finding | Severity | What it means |
 |---|---|---|
-| `build-download` | high, or medium for Make and other general build tools | A file that runs by itself downloads something, makes it executable and starts programs. The scan sees all three in one file, not that they belong together |
+| `pipe-to-shell`, `decode-and-run` | high, or medium for Make and other general build tools | What runs by itself pipes a download into a shell, or decodes hidden text and runs it. Elsewhere, `pipe-to-shell` is only medium |
+| `build-download` | the same | A file that runs by itself downloads a program or code and runs it in another way: it makes it executable, hands it to an interpreter or to `eval`. The scan sees both in one file, not that they belong together |
 | `repo-program` | high or medium | A setting replaces a part of the tool with a program from the repo. The tables below say which |
-| `language-handoff` | medium, or low in tests, docs and examples | A file that runs by itself starts another language in an unusual way, or code loads a compiled file that lies in the repo |
+| `language-handoff` | medium | A file that runs by itself starts another language in an unusual way, or code loads a compiled file that lies in the repo |
 
-"Runs by itself" includes a file that is named in a command which runs by itself, such as `get.js` in `"postinstall": "node get.js"`. The scan takes that one step and no more.
+"Runs by itself" includes a file that is named in a command which runs by itself, such as `get.js` in `"postinstall": "node get.js"`. The scan takes that one step and no more. What runs only when you start it doesn't count, nor what runs in a container, such as `RUN` in a Dockerfile.
+
+In tests, docs and examples, the same thing is one step less, because those often show bad examples. That doesn't help a file there that runs on test, such as `tests/conftest.py`, or that an install command names.
+
+One thing gets one finding: these take the place of the vaguer `install-script` and `setup-py`.
 
 Other checks lower the grade for what runs on opening, in agents, on install and through Git. The [README](../README.md#what-it-looks-for) lists them.
 
-On 96 well-known repos (January 2027), these findings turned up in three and changed the grade of each. All were right about what the code does, and as far as we know it is harmless there: two npm packages fetch their own program on install, a Makefile fetches a tool, and a Rust build script starts Swift.
+On 96 well-known repos (January 2027), three grades changed. The findings are right about what the code does, and as far as we know it is harmless there:
+
+- **sentry-cli, B to C:** its npm install script fetches a program, and a Rust build script starts Swift.
+- **lefthook, C to D:** its npm install script fetches a program.
+- **Prometheus, A to B:** its Makefile fetches a tool.
+
+None of the 96 pipes a download into a shell, or decodes code and runs it, in something that runs by itself.
 
 ## When one language hands off to another
 
