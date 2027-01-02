@@ -4,7 +4,7 @@ What changed in each version, newest first. [How versions are numbered](docs/rel
 
 **Grades** lists what can give the same repo another grade than the version before. **Breaking** lists what can stop a script that uses shallnotparse.
 
-## Unreleased
+## 0.2.0 - 2027-01-02
 
 The first version with a number of its own. Everything before it called itself 0.1.0, so a report without a version is older than this.
 
