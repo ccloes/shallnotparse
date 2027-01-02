@@ -51,8 +51,9 @@ Within each, files nearest to the top of the repo come first.
 
 | Finding | Severity | What it means |
 |---|---|---|
-| `pipe-to-shell`, `decode-and-run` | high, or medium for Make and other general build tools | What runs by itself pipes a download into a shell, or decodes hidden text and runs it. Elsewhere, `pipe-to-shell` is only medium |
-| `build-download` | the same | A file that runs by itself downloads a program or code and runs it in another way: it makes it executable, hands it to an interpreter or to `eval`. The scan sees both in one file, not that they belong together |
+| `pipe-to-shell` | high, or medium for Make and other general build tools | What runs by itself pipes a download into a shell. Anywhere else it is medium at most, except in files for agents |
+| `decode-and-run` | high | Code that decodes hidden text and runs it. This is high everywhere but in tests, docs and examples |
+| `build-download` | high, or medium for Make and other general build tools | A file that runs by itself downloads a program or code and runs it in another way: it makes it executable, hands it to an interpreter or to `eval`. The scan sees both in one file, not that they belong together |
 | `repo-program` | high or medium | A setting replaces a part of the tool with a program from the repo. The tables below say which |
 | `language-handoff` | medium | A file that runs by itself starts another language in an unusual way, or code loads a compiled file that lies in the repo |
 
@@ -70,7 +71,7 @@ On 96 well-known repos (January 2027), three grades changed. The findings are ri
 - **lefthook, C to D:** its npm install script fetches a program.
 - **Prometheus, A to B:** its Makefile fetches a tool.
 
-None of the 96 pipes a download into a shell, or decodes code and runs it, in something that runs by itself.
+In none of them did `pipe-to-shell` or `decode-and-run` become more serious because something runs by itself.
 
 ## When one language hands off to another
 
