@@ -7,4 +7,11 @@ shallnotparse scans repos for prompt injection. It is plain Python 3.9+ without 
 - **Never open or print** `.env` files or keys.
 - **Every change goes through a pull request.** The owner merges.
 - Never run code from a scanned repo, and never loosen a check to make a finding go away.
+- **Keep the architecture diagrams true.** [docs/architecture.md](docs/architecture.md) shows what each part catches or blocks, what leaves the computer, and what gets through anyway. Update its diagrams and tables in the same pull request when you:
+  - add, remove or rename a part: a scan, another tool, an AI provider, a sandbox command
+  - change what a part reads, runs, sends or asks first, or where keys can be reached
+  - change an address in `fetch_deps.py`, `aireview/providers/` or `.devcontainer/allowed-*.txt`
+  - close a gap that the page names, or learn of a new one
+
+  A new check in `shallnotparse/checks/` needs no change there. Follow each arrow and claim to the code, and never draw protection that the code doesn't give. Look at the diagrams on your branch on GitHub before you ask for a review.
 - New checks: [docs/adding-checks.md](docs/adding-checks.md).

@@ -116,6 +116,8 @@ Each criterion gets 0 to 4. The score is the weighted sum, from 0 to 100. The sa
 | 96 | 49 | [singh2026shaihulud](sources.md#singh2026shaihulud) | 2 | 2 | 1 | 3 | 1 | Useful timeline of the worm family; mostly retells other reports |
 | 97 | 44 | [wallace2024instruction](sources.md#wallace2024instruction) | 3 | 3 | 1 | 1 | 0 | Training method from a model maker; no code and no numbers on sizes |
 
+Not ranked yet: [bustan2026ironwallet](sources.md#bustan2026ironwallet), [harush2026wallet](sources.md#harush2026wallet), [ossf2026mcpfetchkit](sources.md#ossf2026mcpfetchkit), [constantin2026github](sources.md#constantin2026github), [likhith2026litellm](sources.md#likhith2026litellm), [li2026carried](sources.md#li2026carried), [kumar2026security](sources.md#kumar2026security), [paz2026skillspector](sources.md#paz2026skillspector), [anthropic2026manifest](sources.md#anthropic2026manifest), [openai2026mcp](sources.md#openai2026mcp), [opencode2026mcp](sources.md#opencode2026mcp), [lempert2026hulud](sources.md#lempert2026hulud), [likhith2026mcp](sources.md#likhith2026mcp), [safedep2026four](sources.md#safedep2026four), [microsoft2026label](sources.md#microsoft2026label), [microsoft2026local](sources.md#microsoft2026local), [aws2026kiro](sources.md#aws2026kiro), [chaklosh2026when](sources.md#chaklosh2026when), [github2026hooks](sources.md#github2026hooks), [microsoft2026agenthooks](sources.md#microsoft2026agenthooks), [kiro2026hooks](sources.md#kiro2026hooks), [opencode2026plugins](sources.md#opencode2026plugins).
+
 ## Tools
 
 | Criterion | Weight | What a 4 means |

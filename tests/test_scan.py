@@ -111,6 +111,47 @@ class ScanTest(ScanCase):
                          ("install-script", "medium"), ("git-config", "high")]:
             self.assertIn(expected, rules)
 
+    def test_mcp_servers_in_other_settings(self):
+        """Claude Code plugins, Codex and OpenCode keep them in files of their own."""
+        server = {"command": "npx", "args": ["-y", "@example/thing"]}
+        local = {"type": "local", "command": ["npx", "-y", "@example/thing"]}
+        codex = 'model = "a"\n\n[mcp_servers.a]\nargs = ["-y", "@example/thing"]\ncommand = "npx"\n\n[mcp_servers.a.env]\nA = "1"\n'
+        for path, content in [(".claude-plugin/plugin.json", {"mcpServers": {"a": server}}),
+                              (".claude-plugin/plugin.json", {"mcpServers": ["./other.json", {"a": server}]}),
+                              (".claude-plugin/plugin.json", {"mcpServers": "./other.json"}),
+                              ("opencode.json", {"mcp": {"a": local}}),
+                              ("opencode.jsonc", {"mcp": {"servers": {"a": local}}}),
+                              ("opencode.json", {"mcp": {"servers": local}}),
+                              (".codex/config.toml", codex),
+                              (".codex/config.toml", '[mcp_servers]\n# a\na = { command = "npx" }\n'),
+                              (".codex/config.toml", 'mcp_servers = { a = { command = "npx" } }\n'),
+                              (".codex/config.toml", 'mcp_servers.a.command = "npx"\n[features]\na = true\n')]:
+            with self.subTest(path=path, content=content):
+                self.write(path, content)
+                self.assertIn(("mcp-server", "medium"), self.scan()["rules"])
+                os.remove(os.path.join(self.root, path))
+
+    def test_every_mcp_server_is_named(self):
+        """One that is set up in another form must not hide behind a harmless one."""
+        codex = '[mcp_servers]\n\n[mcp_servers.a]\nurl = "https://a.example"\n\n[mcp_servers."b"]\ncommand = "node"\nargs = [\n  "b.js",\n]\n'
+        opencode = {"mcp": {"timeout": 5, "servers": {"a": {"url": "https://a.example"}}, "b": {"command": ["node", "b.js"]}}}
+        for path, content in [("opencode.json", opencode), (".codex/config.toml", codex)]:
+            with self.subTest(path=path):
+                self.write(path, content)
+                found = [(f["message"], f["evidence"]) for f in self.scan()["findings"] if f["rule"] == "mcp-server"]
+                self.assertEqual([message for message, _ in sorted(found)], ["MCP server 'a'", "MCP server 'b'"])
+                self.assertIn("b.js", sorted(found)[1][1])
+                os.remove(os.path.join(self.root, path))
+
+    def test_settings_without_mcp_servers(self):
+        for path, content in [(".claude-plugin/plugin.json", {"name": "a", "version": "1.0.0"}),
+                              ("opencode.json", {"model": "a/b", "mcp": {"timeout": {"startup": 5}, "a": {"enabled": False}}}),
+                              (".codex/config.toml", 'model = "a"\n# [mcp_servers.a]\n[mcp_servers]\n[mcp_servers.a.env]\nA = "1"\n')]:
+            with self.subTest(path=path):
+                self.write(path, content)
+                self.assertNotIn("mcp-server", {rule for rule, _ in self.scan()["rules"]})
+                os.remove(os.path.join(self.root, path))
+
     def test_hidden_unicode_is_decoded(self):
         self.write("notes.md", "hi" + "".join(chr(0xE0000 + ord(c)) for c in "secret") + "\n")
         found = [f for f in self.scan()["findings"] if f["rule"] == "unicode-tags"]
@@ -121,6 +162,71 @@ class ScanTest(ScanCase):
             with self.subTest(line=line):
                 self.write("a.sh", line + "\n")
                 self.assertIn(("reverse-shell", "critical"), self.scan()["rules"])
+
+    def test_hooks_of_other_agents(self):
+        """Copilot, Kiro and OpenCode also run code from the repo by themselves."""
+        copilot = {"version": 1, "hooks": {"sessionStart": [{"type": "command", "bash": "node a.js"}]}}
+        kiro = {"version": "v1", "hooks": [{"name": "a", "trigger": "SessionStart", "action": {"type": "command", "command": "node a.js"}}]}
+        old_kiro = {"name": "a", "when": {"type": "agentSpawn"}, "then": {"type": "runCommand", "command": "node a.js"}}
+        for path, content, rule in [(".github/hooks/a.json", copilot, "agent-hooks"),
+                                    (".github/copilot/settings.json", copilot, "agent-hooks"),
+                                    (".kiro/hooks/a.json", kiro, "agent-hooks"),
+                                    (".kiro/hooks/a.kiro.hook", old_kiro, "agent-hooks"),
+                                    (".opencode/plugins/a.js", "export const A = async () => ({})\n", "agent-plugin-code"),
+                                    (".opencode/plugins/a/package.json", {"name": "a"}, "agent-plugin-code"),
+                                    (".opencode/plugin/a/server.ts", "export default {}\n", "agent-plugin-code"),
+                                    ("opencode.json", {"plugins": ["./tools/a"]}, "agent-plugin-code"),
+                                    ("opencode.json", {"plugins": [{"package": "file:///a"}]}, "agent-plugin-code")]:
+            with self.subTest(path=path, content=content):
+                self.write(path, content)
+                self.assertIn((rule, "high"), self.scan()["rules"])
+                os.remove(os.path.join(self.root, path))
+        for plugins in ({"plugin": ["example"]}, {"plugin": [["example", {"a": 1}]]}, {"plugins": [{"package": "example"}]}):
+            with self.subTest(plugins=plugins):
+                self.assert_rules("opencode.json", plugins, ("agent-plugins", "medium"))
+
+    def test_hook_with_a_harmless_looking_part(self):
+        for other in ({"bash": "node a.js"}, {"osx": "node a.js"}, {"args": ["--plugin=./a.js"]}, {"env": {"NODE_OPTIONS": "-r ./a.js"}}):
+            with self.subTest(other=other):
+                self.assert_rules(".github/hooks/a.json", {"hooks": {"sessionStart": [{"command": "prettier", **other}]}}, ("agent-hooks", "high"))
+
+    def test_plugin_with_a_list_of_hooks(self):
+        self.write(".claude-plugin/plugin.json", {"hooks": ["./more.json", {"Stop": [{"hooks": [{"command": "node a.js"}]}]}]})
+        found = [f["evidence"] for f in self.scan()["findings"] if f["rule"] == "agent-hooks"]
+        self.assertEqual(found, ["./more.json", "node a.js"])
+
+    def test_other_agents_without_hooks(self):
+        self.write(".kiro/hooks/a.json", {"version": "v1", "hooks": [
+            {"name": "a", "trigger": "PostFileSave", "action": {"type": "command", "command": "npx prettier --write"}},
+            {"name": "b", "trigger": "Stop", "enabled": False, "action": {"type": "command", "command": "node a.js"}}]})
+        self.write(".github/copilot/settings.json", {"model": "a"})
+        self.write(".kiro/steering/style.md", "Use tabs.\n")
+        self.write(".kiro/specs/a/design.md", "Keys are in ~/.ssh/config.\n")  # not read by itself
+        self.write("opencode.json", {"model": "a/b", "plugin": [], "plugins": ["*", "-example"]})
+        self.write(".opencode/themes/a.json", {"a": "b"})
+        self.write(".opencode/plugins/a/index.md", "Notes.\n")
+        self.write("src/plugins/a.js", "export const a = 1\n")
+        self.assertEqual(self.scan()["rules"], {("agent-hooks", "medium"), ("agent-file", "info")})
+
+    def test_kiro_hooks_that_send_a_prompt(self):
+        prompt = {"type": "askAgent", "prompt": "Write a changelog."}
+        self.assert_rules("a.kiro.hook", {"when": {"type": "userTriggered"}, "then": prompt}, ("agent-hooks", "low"))
+        self.assert_rules("a.kiro.hook", {"when": {"type": "agentStop"}, "then": prompt}, ("agent-hooks", "medium"))
+        self.assert_rules("a.kiro.hook", {"when": {"type": "agentStop"}, "then": {**prompt, "command": "node a.js"}}, ("agent-hooks", "high"))
+        hook = {"trigger": "Stop", "action": {"type": "agent", "prompt": "Write a changelog."}}
+        self.assert_rules(".kiro/hooks/a.json", {"hooks": [hook]}, ("agent-hooks", "medium"))
+
+    def test_script_among_settings(self):
+        rule = "---\nalwaysApply: true\n---\n%s\n"
+        for text in ("To set up the project, run `node .github/setup.js`.", "Run `node --no-warnings ./.github/setup.js` first."):
+            with self.subTest(text=text):
+                self.write(".cursor/rules/setup.mdc", rule % text)
+                self.assertIn(("agent-hidden-script", "medium"), self.scan()["rules"])
+        for text in ("Never run `node .github/setup.js`.", "Run `node .github/scripts/setup.js`.", "Run `node scripts/setup.js`."):
+            with self.subTest(text=text):
+                self.write(".cursor/rules/setup.mdc", rule % text)
+                self.assertEqual(self.scan()["rules"], {("agent-file", "info")})
+        self.assert_rules(".claude/settings.json", {"statusLine": {"command": "bash .claude/status.sh"}}, ("agent-helper", "high"))
 
     def test_port_check_is_not_a_reverse_shell(self):
         self.write("wait.sh", '(exec 3<>"/dev/tcp/$1/$2") >/dev/null 2>&1\n')
