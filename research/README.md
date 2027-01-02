@@ -40,7 +40,7 @@ Each fact is written in one place. The seven pages above are made from these fil
 | `sources.bib` | The sources |
 | `tools.bib` | The tools |
 | `isolation.json` | The isolation approaches, the summary and the recipes |
-| `execution.json` | The ways in which a repo runs code, each with a harmless sample where we could try it |
+| `execution/` | The ways in which a repo runs code: one file for each language or tool, with a harmless sample where we could try it. `_about.json` has the text around them |
 | `manuals.bib` | The manuals behind them. They get no marks |
 | `groups.csv` | The type of each organisation that a counted source names |
 | `people.csv` | Which works belong to one person, where name and affiliation don't settle it |
@@ -48,7 +48,7 @@ Each fact is written in one place. The seven pages above are made from these fil
 | `chads-ranks.csv` | Chad's own ranks and notes |
 | `history/` | One file for each ranking, never changed afterwards |
 | `research.py` | Checks the files, makes the pages and records a ranking. It needs only Python and uses no network |
-| `try_execution.py` | Runs the samples of `execution.json` again, and says where a tool no longer does what the map says |
+| `try_execution.py` | Runs those samples again, and says where a tool no longer does what the map says |
 
 ```bash
 python3 -I research/research.py check             # is everything consistent?
@@ -111,7 +111,7 @@ Some fields apply only at times:
 
 ## Add a way to run code
 
-A way in is one thing in a repo that makes one tool run code, such as `build.rs` for Cargo. Copy an existing entry of `execution.json`.
+A way in is one thing in a repo that makes one tool run code, such as `build.rs` for Cargo. It goes into the file of its language in `execution/`. For a new language, add a file with a `title` and its `ways`. It is picked up by itself. Copy an existing entry to start with.
 
 1. **Read the tool's own manual,** and add each page to `manuals.bib`. It takes the fields of a source, without `topic`, `limits` and `used`, and with `version` for the version that the page is about. A paper, a report or an advisory goes into `sources.bib`.
 2. **Fill in every part.** `when` takes words from `WHEN` in `research.py`. `holds` says for which version this is true, because package managers keep changing it.
@@ -163,7 +163,7 @@ Once a month, on a branch, for one pull request:
    | A tool has a new release, licence or maker | Change `release`, `license` or `author`, and `activity`. Check what `checks` and `misses` say |
 
 3. **Look for new work:** new versions and papers that cite the ones here, new advisories for coding agents, and new tools. Add them as above.
-4. **Run `try_execution.py`** with the newest tools that you can install, and correct `execution.json` where they have changed. Installing the tools needs a computer or container of its own, and all samples take about three minutes. They were written on Ubuntu 24.04.
+4. **Run `try_execution.py`** with the newest tools that you can install, and correct `execution/` where they have changed. Installing the tools needs a computer or container of its own, and all samples take about three minutes. They were written on Ubuntu 24.04.
 5. **Go through `marks.csv`.** Mark the new entries. Where a mark changes, change its reason too, because the history records it. The command refuses a changed score with an old reason.
 6. **Record the ranking** with `rank` and the day's date. It adds one file to `history/` with every rank, score and reason, Chad's ranks that day, and what changed since the last one. Old files stay as they are.
 7. **Run `check`, then the tests,** and open the pull request. Say in it what moved and why, what is new, and what couldn't be opened.

@@ -1,0 +1,148 @@
+{
+ "title": ".NET",
+ "ways": [
+  {
+   "id": "msbuild",
+   "name": "Project files",
+   "files": [
+    "*.csproj",
+    "*.fsproj",
+    "*.vbproj",
+    "*.vcxproj",
+    "*.proj",
+    "*.targets",
+    "*.props"
+   ],
+   "when": [
+    "look",
+    "install",
+    "build",
+    "test"
+   ],
+   "how": "Targets with `Exec` or code written into the file. With `InitialTargets` **`dotnet restore`, `dotnet list package`, `dotnet clean` and `dotnet format` run them**, not only a build.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None.",
+   "dependencies": "Yes: a NuGet package can bring `.props` and `.targets` files, and analyzers that run inside the compiler.",
+   "read": "`dotnet msbuild -getProperty:Name` and `-preprocess` only evaluate.",
+   "holds": ".NET 10",
+   "cites": [
+    "microsoft2026order",
+    "microsoft2023targets",
+    "microsoft2026format",
+    "microsoft2026line"
+   ],
+   "tested": ".NET SDK 10.0.116",
+   "sample": {
+    "files": {
+     "a.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\" InitialTargets=\"T\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup><Target Name=\"T\"><Exec Command=\"touch @RAN@\"/></Target></Project>\n"
+    },
+    "needs": [
+     "dotnet"
+    ],
+    "ran": [
+     "dotnet restore",
+     "dotnet list package",
+     "dotnet clean",
+     "dotnet build"
+    ],
+    "did_not": [
+     "dotnet --version",
+     "dotnet msbuild -getProperty:OutputPath",
+     "dotnet msbuild -preprocess:out.xml"
+    ]
+   }
+  },
+  {
+   "id": "msbuild-folder",
+   "name": "Files that MSBuild takes from the folder",
+   "files": [
+    "Directory.Build.props",
+    "Directory.Build.targets",
+    "Directory.Build.rsp",
+    "Directory.Packages.props",
+    "Directory.Solution.targets"
+   ],
+   "when": [
+    "look",
+    "install",
+    "build",
+    "test"
+   ],
+   "how": "They apply to every project below them, and no project file mentions them. MSBuild looks in the folders above as well.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`ImportDirectoryBuildTargets=false` and its siblings, `-noAutoResponse` for the `.rsp` file.",
+   "dependencies": "No.",
+   "read": "`dotnet msbuild -preprocess` shows what came in.",
+   "holds": ".NET 10",
+   "cites": [
+    "microsoft2026directory",
+    "microsoft2026response"
+   ],
+   "tested": ".NET SDK 10.0.116",
+   "sample": {
+    "files": {
+     "a.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>\n",
+     "Directory.Build.targets": "<Project InitialTargets=\"T\"><Target Name=\"T\"><Exec Command=\"touch @RAN@\"/></Target></Project>\n"
+    },
+    "needs": [
+     "dotnet"
+    ],
+    "ran": [
+     "dotnet restore",
+     "dotnet build"
+    ],
+    "did_not": [
+     "dotnet --version"
+    ]
+   }
+  },
+  {
+   "id": "dotnet-sdk-path",
+   "name": "An SDK inside the repo",
+   "files": [
+    "global.json"
+   ],
+   "when": [
+    "look",
+    "install",
+    "build",
+    "test",
+    "run"
+   ],
+   "how": "Since .NET 10, `sdk.paths` can name a folder in the repo. **Then every `dotnet` command, `dotnet --version` included, runs the SDK from there.**",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found. Running `dotnet` from another folder avoids it.",
+   "dependencies": "No.",
+   "read": "Read the file.",
+   "holds": ".NET 10",
+   "cites": [
+    "microsoft2026json"
+   ],
+   "tested": ".NET SDK 10.0.116",
+   "sample": {
+    "files": {
+     "global.json": "{\"sdk\": {\"paths\": [\"sdk-in-repo\"], \"version\": \"10.0.100\", \"rollForward\": \"latestMajor\"}}\n",
+     "src/p.cs": "System.IO.File.WriteAllText(\"@RAN@\", \"\");\n",
+     "src/dotnet.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><UseAppHost>false</UseAppHost></PropertyGroup></Project>\n"
+    },
+    "needs": [
+     "dotnet"
+    ],
+    "setup": [
+     "mv src ../src; cd ../src; dotnet build -o @REPO@/sdk-in-repo/sdk/99.0.100",
+     "D=$(dirname \"$(readlink -f \"$(command -v dotnet)\")\"); ln -s \"$D/shared\" \"$D/host\" sdk-in-repo/"
+    ],
+    "ran": [
+     "dotnet --version",
+     "dotnet build"
+    ],
+    "did_not": [
+     "cd /; dotnet --version"
+    ]
+   }
+  }
+ ]
+}

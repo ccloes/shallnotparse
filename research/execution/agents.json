@@ -1,0 +1,132 @@
+{
+ "title": "Coding agents",
+ "ways": [
+  {
+   "id": "claude-code-settings",
+   "name": "Claude Code: hooks and helpers",
+   "files": [
+    ".claude/settings.json",
+    ".claude/settings.local.json"
+   ],
+   "when": [
+    "agent"
+   ],
+   "how": "`hooks`, `statusLine`, `apiKeyHelper` and the other helpers, and `env`.",
+   "gate": "yes",
+   "asks": "Yes, when you start it by hand: trust in the folder. **With `claude -p`, as in scripts and CI, there is no question**, and hooks and helpers run in a folder that nobody trusted.",
+   "off": "`--setting-sources user` leaves the project's settings out.",
+   "dependencies": "No, only the repo.",
+   "read": "`--setting-sources user`, or read the file first.",
+   "holds": "Docs read on Jan 2, 2027",
+   "cites": [
+    "anthropic2027permissions",
+    "anthropic2027headless"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "agent-mcp-servers",
+   "name": "MCP servers named in the repo",
+   "files": [
+    ".mcp.json",
+    ".cursor/mcp.json",
+    ".gemini/settings.json",
+    ".codex/config.toml"
+   ],
+   "when": [
+    "agent"
+   ],
+   "how": "Each server is a program that the agent starts.",
+   "gate": "partly",
+   "asks": "Claude Code asks for each server, but not with `claude -p`. Codex loads the file only for a trusted project. Gemini CLI goes by its folder trust.",
+   "off": "Claude Code: `--strict-mcp-config`. Codex and Gemini CLI: don't trust the folder.",
+   "dependencies": "The command often downloads a package, with npx or uvx.",
+   "read": "`claude mcp list` shows servers without starting them.",
+   "holds": "Docs read on Jan 2, 2027. Cursor's file was not confirmed in its current docs",
+   "cites": [
+    "anthropic2027mcp",
+    "openai2027advanced",
+    "google2027configuration"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "codex-hooks",
+   "name": "Codex: hooks",
+   "files": [
+    ".codex/config.toml",
+    ".codex/hooks.json"
+   ],
+   "when": [
+    "agent"
+   ],
+   "how": "Hooks run when a session starts and at each event.",
+   "gate": "yes",
+   "asks": "Yes, twice: trust in the project, then a review of each hook. A changed hook has to be reviewed again.",
+   "off": "Don't trust the project, or set `hooks = false` under `[features]`.",
+   "dependencies": "Plugins can bring hooks.",
+   "read": "An untrusted project can still be read.",
+   "holds": "Docs read on Jan 2, 2027",
+   "cites": [
+    "openai2027hooks",
+    "openai2027mode"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "gemini-settings",
+   "name": "Gemini CLI: hooks and tool discovery",
+   "files": [
+    ".gemini/settings.json"
+   ],
+   "when": [
+    "agent"
+   ],
+   "how": "`hooks`, and the commands under `tools.discoveryCommand` and `tools.callCommand`.",
+   "gate": "partly",
+   "asks": "Folder trust, with a dialog that lists what it found. Google's pages disagree on whether that is on by default.",
+   "off": "Don't trust the folder.",
+   "dependencies": "No.",
+   "read": "The dialog lists the repo's commands first.",
+   "holds": "Docs read on Jan 2, 2027",
+   "cites": [
+    "google2027folders",
+    "google2027configuration"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "other-agent-hooks",
+   "name": "Copilot, Cursor, Kiro and OpenCode",
+   "files": [
+    ".github/hooks/*.json",
+    ".github/copilot/settings.json",
+    ".cursor/hooks.json",
+    ".kiro/hooks/*.json",
+    ".opencode/plugins/*"
+   ],
+   "when": [
+    "agent"
+   ],
+   "how": "Hooks at the start of a session and at events. OpenCode loads plugins, which are programs, when it starts.",
+   "gate": "partly",
+   "asks": "Copilot: trust in the folder. Cursor: workspace trust is off by default. Kiro: without a person there, hooks load unless you say that the folder is untrusted. OpenCode: its manual describes no question.",
+   "off": "Kiro: `--workspace-trust=untrusted`. Copilot: `disableAllHooks`. Cursor: switch workspace trust on.",
+   "dependencies": "OpenCode also downloads packages that its config names.",
+   "read": "Read the files first.",
+   "holds": "Docs read on Jan 2, 2027. Cursor's docs now stand under the name Grok Build",
+   "cites": [
+    "github2027hooks",
+    "xai2027hooks",
+    "kiro2027headless",
+    "opencode2027plugins"
+   ],
+   "tested": "",
+   "sample": null
+  }
+ ]
+}

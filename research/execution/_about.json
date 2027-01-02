@@ -1,0 +1,99 @@
+{
+ "summary": [
+  "To work on a repo is to run it. Installing, building and testing do that openly. This map is about where else it happens, in each language and tool, and about what you can do to look first.",
+  "Three things come back in every language:",
+  "1. **Listing is often running.** Where the build file is a program, as in Ruby, Python, Gradle, Elixir or Zig, a tool has to run it to tell you what is in it.\n2. **A setting can name a program.** A file that looks like plain settings, such as `.yarnrc.yml`, `.cargo/config.toml` or `.mvn/jvm.config`, can replace a part of the tool with a program from the repo.\n3. **Permission can come with the repo.** Package managers now block the install scripts of dependencies, but the list of exceptions is a file in the repo. The repo's own scripts still run.",
+  "Having one of these files says nothing bad about a repo, because nearly every repo has some. What counts is what they do."
+ ],
+ "tried": "January 2, 2027",
+ "surprises": [
+  [
+   "`npm install --dry-run` runs the repo's own `prepare` script, and npm 12's block on install scripts covers only dependencies.",
+   [
+    "npm-root-scripts"
+   ]
+  ],
+  [
+   "`yarn --version` can run a program from the repo.",
+   [
+    "yarn-path"
+   ]
+  ],
+  [
+   "`mvn --version` can too, from one line in `.mvn/jvm.config`, and so can `dotnet --version`, from `global.json`.",
+   [
+    "maven-folder",
+    "dotnet-sdk-path"
+   ]
+  ],
+  [
+   "Pressing Tab after `make` runs commands from the Makefile, and so does `make -n`, which should only print them.",
+   [
+    "make"
+   ]
+  ],
+  [
+   "`git status` can run a program when you stand in a folder that hides a second repository. That folder comes with a normal clone.",
+   [
+    "git-bare-inside"
+   ]
+  ],
+  [
+   "`pip install --dry-run .` and `pip download .` run `setup.py`. So does `--only-binary :all:` on a folder.",
+   [
+    "python-build"
+   ]
+  ],
+  [
+   "`cargo tree` and `cargo metadata` start a program that `.cargo/config.toml` names, although they compile nothing.",
+   [
+    "cargo-config"
+   ]
+  ],
+  [
+   "Linters run code from the repo: RuboCop, ESLint, Pylint, mypy and Flake8. Ruff and Black don't.",
+   [
+    "ruby-tools",
+    "js-config",
+    "python-linters"
+   ]
+  ],
+  [
+   "`claude -p` runs the repo's hooks in a folder that nobody trusted, without a question.",
+   [
+    "claude-code-settings"
+   ]
+  ],
+  [
+   "mise trusts a file for good, even after it changes. direnv asks again after every change.",
+   [
+    "mise",
+    "direnv"
+   ]
+  ],
+  [
+   "Go is the exception. Downloading and building a Go package is designed to run none of its code.",
+   [
+    "go-build"
+   ]
+  ]
+ ],
+ "look": [
+  "**Read the files as text**, on the website or in an editor in its restricted mode. No tool that belongs to the project is needed for that.",
+  "**Look for the quiet files first:** settings that name a program. They are the ones in the table below that run on **Open** or **Look**.",
+  "**Download without installing:** `npm install --ignore-scripts`, `pnpm install --ignore-scripts --ignore-pnpmfile`, `composer install --no-scripts --no-plugins`, `cargo fetch`, `gem fetch`, `pip download --only-binary :all: --no-deps name`. Check the entry of each tool, because a settings file can undo this.",
+  "**Then run it in a box,** as [isolation.md](isolation.md) describes: everything above only delays the moment when the code runs."
+ ],
+ "first": [
+  "editors",
+  "agents",
+  "git"
+ ],
+ "left_out": [
+  "**Windows:** only Visual Studio and MSBuild. Nothing was tried on Windows or macOS. All samples ran on Ubuntu 24.04.",
+  "**Languages and tools:** Lua (we couldn't open the manual; LuaRocks 3.8 refused a program in a rockspec), Clojure, Erlang's rebar3, Crystal, D, Fortran, Ada, MATLAB, Unity and Unreal projects, Android Studio beyond Gradle, Buck2, Pants, Earthly, Dagger, Helm, Pulumi and Serverless.",
+  "**Holes in the tools.** The map lists what the tools do by design. Security bugs, such as an escape in Git or an editor, are in [sources.md](sources.md) when they bear on coding agents.",
+  "**Code that runs later:** what a dependency does when your program loads it, and services that build the repo for you, apart from GitHub Actions.",
+  "**Other editors** than those listed. Any editor that starts a language server, such as rust-analyzer, can run what that server runs."
+ ]
+}

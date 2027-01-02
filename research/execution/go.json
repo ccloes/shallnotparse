@@ -1,0 +1,150 @@
+{
+ "title": "Go",
+ "ways": [
+  {
+   "id": "go-build",
+   "name": "Building",
+   "files": [
+    "go.mod",
+    "*.go"
+   ],
+   "when": [
+    "build"
+   ],
+   "how": "Nothing from the repo runs. Go's makers designed `go get` and `go build` that way, and there are no install hooks. C code in a package goes through the C compiler, with a short list of allowed options.",
+   "gate": "no",
+   "asks": "Nothing to ask about.",
+   "off": "`CGO_ENABLED=0` leaves C out. Go 1.28, expected in February 2027, plans `GORESTRICTEDBUILD=1` for untrusted modules.",
+   "dependencies": "The same holds for dependencies.",
+   "read": "`go list`, `go vet`, `go build`.",
+   "holds": "Go 1.27.5",
+   "cites": [
+    "go2022chain",
+    "go2027release",
+    "go2026cgo"
+   ],
+   "tested": "Go 1.27.5",
+   "sample": {
+    "files": {
+     "go.mod": "module x\n\ngo 1.20\n",
+     "a.go": "package main\n\nimport \"os\"\n\n//go:generate touch @RAN@\n\nfunc init() { os.WriteFile(\"@RAN@\", nil, 0o644) }\n\nfunc main() {}\n"
+    },
+    "needs": [
+     "go"
+    ],
+    "ran": [
+     "go run ."
+    ],
+    "did_not": [
+     "go build .",
+     "go vet .",
+     "go list ./...",
+     "go mod tidy"
+    ]
+   }
+  },
+  {
+   "id": "go-generate",
+   "name": "go generate",
+   "files": [
+    "*.go"
+   ],
+   "when": [
+    "run"
+   ],
+   "how": "Comments that start with `//go:generate` hold commands. Only `go generate` runs them.",
+   "gate": "partly",
+   "asks": "Typing the command is the consent.",
+   "off": "Don't run it.",
+   "dependencies": "No.",
+   "read": "`go generate -n` prints them.",
+   "holds": "Go 1.27.5",
+   "cites": [
+    "go2026cmd"
+   ],
+   "tested": "Go 1.27.5",
+   "sample": {
+    "files": {
+     "go.mod": "module x\n\ngo 1.20\n",
+     "a.go": "package main\n\n//go:generate touch @RAN@\n\nfunc main() {}\n"
+    },
+    "needs": [
+     "go"
+    ],
+    "ran": [
+     "go generate"
+    ],
+    "did_not": [
+     "go generate -n",
+     "go build .",
+     "go test ."
+    ]
+   }
+  },
+  {
+   "id": "go-test",
+   "name": "Go tests",
+   "files": [
+    "*_test.go"
+   ],
+   "when": [
+    "look",
+    "test"
+   ],
+   "how": "`go test` runs the test program, with every `init` function in it. **`go test -list .` does too**, though it only prints names.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`go test -c` compiles and runs nothing.",
+   "dependencies": "Yes, whatever is linked in.",
+   "read": "`go test -c`, `go vet`.",
+   "holds": "Go 1.27.5",
+   "cites": [
+    "go2026cmd"
+   ],
+   "tested": "Go 1.27.5",
+   "sample": {
+    "files": {
+     "go.mod": "module x\n\ngo 1.20\n",
+     "a_test.go": "package x\n\nimport (\n\t\"os\"\n\t\"testing\"\n)\n\nfunc init() { os.WriteFile(\"@RAN@\", nil, 0o644) }\n\nfunc TestA(t *testing.T) {}\n"
+    },
+    "needs": [
+     "go"
+    ],
+    "ran": [
+     "go test -list . .",
+     "go test -run '^$' ."
+    ],
+    "did_not": [
+     "go test -c -o /dev/null .",
+     "go vet ."
+    ]
+   }
+  },
+  {
+   "id": "go-toolchain",
+   "name": "Go version named in go.mod",
+   "files": [
+    "go.mod",
+    "go.work"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test",
+    "run"
+   ],
+   "how": "A newer version on the `go` or `toolchain` line makes any Go command, `go version` included, download that Go and run it. It comes from Go's own servers and is checked, so the repo picks the version and not the program.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`GOTOOLCHAIN=local`.",
+   "dependencies": "No.",
+   "read": "`GOTOOLCHAIN=local go list`.",
+   "holds": "Go 1.27.5. Here the download started, and our network blocked it",
+   "cites": [
+    "go2027toolchain"
+   ],
+   "tested": "",
+   "sample": null
+  }
+ ]
+}

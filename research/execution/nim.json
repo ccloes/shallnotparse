@@ -1,0 +1,46 @@
+{
+ "title": "Nim",
+ "ways": [
+  {
+   "id": "nim",
+   "name": "config.nims",
+   "files": [
+    "config.nims",
+    "*.nims",
+    "*.nimble"
+   ],
+   "when": [
+    "look",
+    "build"
+   ],
+   "how": "Nim runs `config.nims` from the folder each time it compiles, **and for `nim dump`, which prints settings**. Nimble can run a package's `.nimble` file.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--skipProjCfg`.",
+   "dependencies": "We found nothing on it.",
+   "read": "`nim check` didn't run it.",
+   "holds": "Nim docs of December 14, 2026",
+   "cites": [
+    "nim2026nims"
+   ],
+   "tested": "Nim 1.6.14",
+   "sample": {
+    "files": {
+     "config.nims": "exec \"touch @RAN@\"\n",
+     "a.nim": ""
+    },
+    "needs": [
+     "nim"
+    ],
+    "ran": [
+     "nim c --compileOnly a.nim",
+     "nim dump"
+    ],
+    "did_not": [
+     "nim check a.nim",
+     "nim c --skipProjCfg --compileOnly a.nim"
+    ]
+   }
+  }
+ ]
+}

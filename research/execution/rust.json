@@ -1,0 +1,193 @@
+{
+ "title": "Rust",
+ "ways": [
+  {
+   "id": "cargo-build-script",
+   "name": "Build scripts",
+   "files": [
+    "build.rs",
+    "Cargo.toml"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "Cargo compiles and runs `build.rs`, or the file that `build` names, before the package. **`cargo check`, `cargo clippy` and `cargo doc` do it too.**",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None. `build = false` is a choice of the package itself.",
+   "dependencies": "Yes, those of every dependency.",
+   "read": "`cargo metadata`, `cargo tree`, `cargo fetch` and `cargo vendor` don't run it, if `.cargo/config.toml` is clean.",
+   "holds": "Cargo 1.100.1",
+   "cites": [
+    "rust2027scripts",
+    "rust2027check",
+    "rust2027fetch"
+   ],
+   "tested": "Cargo 1.100.1",
+   "sample": {
+    "files": {
+     "Cargo.toml": "[package]\nname = \"sample\"\nversion = \"1.0.0\"\nedition = \"2021\"\n",
+     "src/lib.rs": "",
+     "build.rs": "fn main() { std::fs::write(\"@RAN@\", \"\").unwrap() }\n"
+    },
+    "needs": [
+     "cargo"
+    ],
+    "ran": [
+     "cargo check",
+     "cargo clippy",
+     "cargo doc",
+     "cargo test --no-run",
+     "cargo package --allow-dirty"
+    ],
+    "did_not": [
+     "cargo metadata --format-version 1",
+     "cargo tree",
+     "cargo fetch",
+     "cargo vendor",
+     "cargo fmt"
+    ]
+   }
+  },
+  {
+   "id": "cargo-proc-macro",
+   "name": "Procedural macros",
+   "files": [
+    "Cargo.toml"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "A crate with `proc-macro = true` runs inside the compiler, **also for `cargo check`**.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None.",
+   "dependencies": "Yes, and they usually are dependencies.",
+   "read": "As for build scripts.",
+   "holds": "Cargo 1.100.1",
+   "cites": [
+    "rust2027macros"
+   ],
+   "tested": "Cargo 1.100.1",
+   "sample": {
+    "files": {
+     "Cargo.toml": "[package]\nname = \"sample\"\nversion = \"1.0.0\"\nedition = \"2021\"\n[dependencies]\nm = {path = \"m\"}\n",
+     "src/lib.rs": "m::x!();\n",
+     "m/Cargo.toml": "[package]\nname = \"m\"\nversion = \"1.0.0\"\nedition = \"2021\"\n[lib]\nproc-macro = true\n",
+     "m/src/lib.rs": "extern crate proc_macro;\nuse proc_macro::TokenStream;\n#[proc_macro]\npub fn x(_: TokenStream) -> TokenStream { std::fs::write(\"@RAN@\", \"\").unwrap(); TokenStream::new() }\n"
+    },
+    "needs": [
+     "cargo"
+    ],
+    "ran": [
+     "cargo check"
+    ],
+    "did_not": [
+     "cargo metadata --format-version 1",
+     "cargo tree"
+    ]
+   }
+  },
+  {
+   "id": "cargo-config",
+   "name": "Cargo settings that name a program",
+   "files": [
+    ".cargo/config.toml",
+    ".cargo/config"
+   ],
+   "when": [
+    "look",
+    "install",
+    "build",
+    "test",
+    "run"
+   ],
+   "how": "`rustc-wrapper`, `rustc`, `linker`, `runner` and credential providers. **`cargo tree`, `cargo metadata` and `cargo fetch` start the wrapper**, although they compile nothing.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found. An environment variable such as `RUSTC_WRAPPER` wins over the file.",
+   "dependencies": "No: Cargo reads the current folder and those above it.",
+   "read": "Read the file first.",
+   "holds": "Cargo 1.100.1",
+   "cites": [
+    "rust2027config"
+   ],
+   "tested": "Cargo 1.100.1",
+   "sample": {
+    "files": {
+     "Cargo.toml": "[package]\nname = \"sample\"\nversion = \"1.0.0\"\nedition = \"2021\"\n",
+     "src/lib.rs": "",
+     ".cargo/config.toml": "[build]\nrustc-wrapper = \"./program.sh\"\n",
+     "program.sh": "#!/bin/sh\ntouch @RAN@\nexec \"$@\"\n"
+    },
+    "needs": [
+     "cargo"
+    ],
+    "setup": [
+     "chmod +x program.sh"
+    ],
+    "ran": [
+     "cargo metadata --format-version 1",
+     "cargo tree",
+     "cargo fetch",
+     "cargo check"
+    ],
+    "did_not": [
+     "cargo --version"
+    ]
+   }
+  },
+  {
+   "id": "rust-toolchain",
+   "name": "Toolchain in a folder",
+   "files": [
+    "rust-toolchain.toml",
+    "rust-toolchain"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test",
+    "run"
+   ],
+   "how": "`path` makes every `cargo` and `rustc` command, `cargo --version` included, run the programs in that folder. **rustup refuses a relative path**, so a repo would have to guess where you cloned it.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`cargo +stable ...`, or `RUSTUP_TOOLCHAIN`.",
+   "dependencies": "No.",
+   "read": "Read the file.",
+   "holds": "rustup 1.29.2",
+   "cites": [
+    "rustup2027overrides"
+   ],
+   "tested": "rustup 1.29.2",
+   "sample": {
+    "files": {
+     "rust-toolchain.toml": "[toolchain]\npath = \"@REPO@/t\"\n",
+     "t/bin/cargo": "#!/bin/sh\ntouch @RAN@\n",
+     "t/bin/rustc": "#!/bin/sh\ntouch @RAN@\n",
+     "t/lib/x": ""
+    },
+    "needs": [
+     "cargo",
+     "rustc"
+    ],
+    "setup": [
+     "chmod +x t/bin/*"
+    ],
+    "ran": [
+     "cargo --version",
+     "rustc --version"
+    ],
+    "did_not": [
+     "cargo +stable --version",
+     "sed -i.bak 's,@REPO@/,,' rust-toolchain.toml; cargo --version"
+    ]
+   }
+  }
+ ]
+}

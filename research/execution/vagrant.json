@@ -1,0 +1,28 @@
+{
+ "title": "Vagrant",
+ "ways": [
+  {
+   "id": "vagrant",
+   "name": "Vagrantfile",
+   "files": [
+    "Vagrantfile"
+   ],
+   "when": [
+    "look",
+    "run"
+   ],
+   "how": "The file is Ruby, read by the commands that you run in the folder. It can also start programs on your machine at set moments.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "Yes: a downloaded box has a Vagrantfile of its own.",
+   "read": "Read the file.",
+   "holds": "Vagrant 2.4.9",
+   "cites": [
+    "hashicorp2027vagrantfile"
+   ],
+   "tested": "",
+   "sample": null
+  }
+ ]
+}

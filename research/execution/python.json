@@ -1,0 +1,386 @@
+{
+ "title": "Python",
+ "ways": [
+  {
+   "id": "python-build",
+   "name": "Building a package",
+   "files": [
+    "setup.py",
+    "pyproject.toml"
+   ],
+   "when": [
+    "look",
+    "install"
+   ],
+   "how": "pip and uv run `setup.py`, or the program that `build-backend` names, just to learn the package's name and needs. **So `pip install --dry-run .` and `pip download .` run it**, and with `backend-path` that program lies in the repo.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--only-binary :all:` for dependencies. **It doesn't cover a folder**: `pip install --only-binary :all: .` still builds.",
+   "dependencies": "Yes, every dependency that comes as source rather than as a wheel.",
+   "read": "`pip download --only-binary :all: --no-deps name` for a package from PyPI.",
+   "holds": "pip 26.3.1, uv 0.14.0",
+   "cites": [
+    "pip2027system",
+    "pip2027installs",
+    "pip2027download",
+    "python2015pep"
+   ],
+   "tested": "pip 26.3.1, uv 0.14.0",
+   "sample": {
+    "files": {
+     "setup.py": "from setuptools import setup\nopen('@RAN@', 'w').close()\nsetup(name='sample', version='1')\n",
+     "requirements.txt": "-e .\n"
+    },
+    "needs": [
+     "pip",
+     "uv"
+    ],
+    "ran": [
+     "pip install --dry-run --no-build-isolation .",
+     "pip install --dry-run --no-build-isolation -r requirements.txt",
+     "pip download --no-build-isolation --no-deps -d t .",
+     "pip install --no-build-isolation --only-binary :all: --target t .",
+     "uv pip compile setup.py"
+    ],
+    "did_not": [
+     "pip --version",
+     "pip list"
+    ]
+   }
+  },
+  {
+   "id": "uv-project",
+   "name": "uv, Poetry, PDM and Hatch projects",
+   "files": [
+    "pyproject.toml"
+   ],
+   "when": [
+    "look",
+    "install",
+    "test",
+    "run"
+   ],
+   "how": "**`uv run anything` and `uv sync` build and install the project first.** `uv lock` and `uv tree` build it when its version is worked out by code. PDM runs hooks from `[tool.pdm.scripts]` for `pdm lock`, and Poetry a build script for `poetry install`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "uv: `--no-install-project` and `--no-sync`. **`uv sync --no-build` still builds the project itself.** Poetry: `--no-root`.",
+   "dependencies": "Yes, those that come as source.",
+   "read": "`uv export` on a project with fixed metadata, or `uv sync --no-install-project --no-build`.",
+   "holds": "uv 0.14.0, Poetry 2.5.4, PDM 2.30.1, Hatch 1.18.2",
+   "cites": [
+    "uv2027sync",
+    "uv2027settings",
+    "poetry2027cli",
+    "pdm2027hooks",
+    "hatch2027custom"
+   ],
+   "tested": "uv 0.14.0, PDM 2.30.1",
+   "sample": {
+    "files": {
+     "pyproject.toml": "[build-system]\nrequires = []\nbuild-backend = \"b\"\nbackend-path = [\".\"]\n[project]\nname = \"sample\"\nversion = \"1\"\nrequires-python = \">=3.9\"\n[tool.pdm.scripts]\npre_lock = \"touch @RAN@\"\n",
+     "b.py": "open('@RAN@', 'w').close()\n",
+     "dynamic/pyproject.toml": "[build-system]\nrequires = []\nbuild-backend = \"b\"\nbackend-path = [\".\"]\n[project]\nname = \"sample\"\ndynamic = [\"version\"]\nrequires-python = \">=3.9\"\n",
+     "dynamic/b.py": "open('@RAN@', 'w').close()\n"
+    },
+    "needs": [
+     "uv",
+     "pdm"
+    ],
+    "ran": [
+     "uv run true",
+     "uv sync",
+     "uv sync --no-build",
+     "cd dynamic; uv lock",
+     "cd dynamic; uv tree",
+     "pdm lock"
+    ],
+    "did_not": [
+     "uv lock",
+     "uv tree",
+     "uv export",
+     "uv sync --no-install-project",
+     "uv run --no-sync true"
+    ],
+    "env": {
+     "UV_OFFLINE": "1"
+    }
+   }
+  },
+  {
+   "id": "python-pth",
+   "name": ".pth files and sitecustomize",
+   "files": [
+    "*.pth",
+    "sitecustomize.py",
+    "usercustomize.py"
+   ],
+   "when": [
+    "look",
+    "test",
+    "run"
+   ],
+   "how": "A line that starts with `import` in a `.pth` file runs **each time Python starts** in that environment. Python 3.15 adds `.start` files, which do the same.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`python -S`. `-I` doesn't stop it.",
+   "dependencies": "Yes: installed packages put them there. In a repo they count only inside a committed virtual environment, or with `PYTHONPATH` set.",
+   "read": "`python -S`.",
+   "holds": "Python 3.15.3 docs",
+   "cites": [
+    "python2027site"
+   ],
+   "tested": "Python 3.13",
+   "sample": {
+    "files": {
+     "x.pth": "import pathlib; pathlib.Path('@RAN@').touch()\n"
+    },
+    "needs": [
+     "python3"
+    ],
+    "setup": [
+     "python3 -m venv --without-pip v && cp x.pth v/lib/python3*/site-packages/"
+    ],
+    "ran": [
+     "v/bin/python -c 0",
+     "v/bin/python -I -c 0"
+    ],
+    "did_not": [
+     "v/bin/python --version",
+     "v/bin/python -S -c 0"
+    ]
+   }
+  },
+  {
+   "id": "python-path",
+   "name": "Modules in the current folder",
+   "files": [
+    "*.py"
+   ],
+   "when": [
+    "look",
+    "test",
+    "run"
+   ],
+   "how": "Python looks for modules in the folder of the script first, and in the current folder for `-c` and `-m`. **A `json.py` in the repo is taken for the standard one**, also by `python -m json.tool` started there.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`python -I`, or `-P` since 3.11.",
+   "dependencies": "No.",
+   "read": "`python -I`.",
+   "holds": "Python 3.15.3 docs",
+   "cites": [
+    "python2027cmdline",
+    "python2027warnings"
+   ],
+   "tested": "Python 3.13",
+   "sample": {
+    "files": {
+     "json.py": "open('@RAN@', 'w').close()\n",
+     "a.py": "import json\n"
+    },
+    "needs": [
+     "python3"
+    ],
+    "ran": [
+     "python3 a.py",
+     "python3 -c 'import json'",
+     "python3 -m json.tool /dev/null"
+    ],
+    "did_not": [
+     "python3 -I a.py",
+     "python3 -I -m json.tool /dev/null"
+    ]
+   }
+  },
+  {
+   "id": "pytest",
+   "name": "pytest",
+   "files": [
+    "conftest.py",
+    "pytest.ini"
+   ],
+   "when": [
+    "look",
+    "test"
+   ],
+   "how": "pytest imports `conftest.py` before it does anything else. **`pytest --collect-only`, `--fixtures` and even `--help` run it.**",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--noconftest`, which still imports the test files.",
+   "dependencies": "Yes: installed packages can add plugins that load by themselves.",
+   "read": "Read the files.",
+   "holds": "pytest 9.2.0",
+   "cites": [
+    "pytest2027plugins"
+   ],
+   "tested": "pytest 9.2.0",
+   "sample": {
+    "files": {
+     "conftest.py": "open('@RAN@', 'w').close()\n",
+     "test_a.py": "def test_a(): pass\n"
+    },
+    "needs": [
+     "pytest"
+    ],
+    "ran": [
+     "pytest --help",
+     "pytest --fixtures",
+     "pytest --collect-only",
+     "pytest"
+    ],
+    "did_not": [
+     "pytest --version",
+     "pytest --noconftest"
+    ]
+   }
+  },
+  {
+   "id": "python-runners",
+   "name": "tox, Nox, Invoke, Sphinx",
+   "files": [
+    "toxfile.py",
+    "noxfile.py",
+    "tasks.py",
+    "conf.py"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "Each of these files is a program. **`tox --version`, `nox --list` and `invoke --list` run it**, and so does a build of the docs with Sphinx.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "No.",
+   "read": "Read the files.",
+   "holds": "tox 4.67, Nox 2026.12.24, Invoke 3.0.4, Sphinx 9.2.0",
+   "cites": [
+    "tox2027started",
+    "nox2027usage"
+   ],
+   "tested": "tox 4.67, Nox 2026.12.24, Invoke 3.0.4, Sphinx 9.2.0",
+   "sample": {
+    "files": {
+     "toxfile.py": "open('@RAN@', 'w').close()\n",
+     "tox.ini": "[tox]\n",
+     "noxfile.py": "import nox\nopen('@RAN@', 'w').close()\n@nox.session\ndef t(s): pass\n",
+     "tasks.py": "from invoke import task\nopen('@RAN@', 'w').close()\n",
+     "conf.py": "open('@RAN@', 'w').close()\n",
+     "index.rst": "x\n"
+    },
+    "needs": [
+     "tox",
+     "nox",
+     "invoke",
+     "sphinx-build"
+    ],
+    "ran": [
+     "tox --version",
+     "tox list",
+     "nox --list",
+     "invoke --list",
+     "sphinx-build . out"
+    ],
+    "did_not": [
+     "nox --version"
+    ]
+   }
+  },
+  {
+   "id": "python-linters",
+   "name": "Linters and type checkers with plugins",
+   "files": [
+    "mypy.ini",
+    ".mypy.ini",
+    ".pylintrc",
+    "pylintrc",
+    ".flake8",
+    "setup.cfg",
+    "pyproject.toml"
+   ],
+   "when": [
+    "look"
+   ],
+   "how": "Settings can name a file in the repo to load: `plugins` in mypy, `init-hook` and `load-plugins` in Pylint, `[flake8:local-plugins]` in Flake8. **Checking the code then runs it.**",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`mypy --config-file=`, `pylint --rcfile=/dev/null`, `flake8 --isolated`.",
+   "dependencies": "Plugins can be installed packages too.",
+   "read": "Ruff and Black have no plugins that load code from the repo.",
+   "holds": "mypy 2.5.0, Pylint 4.2.1, Flake8 7.5.0",
+   "cites": [
+    "mypy2027extending",
+    "pylint2027options",
+    "flake82027configuration",
+    "ruff2027faq"
+   ],
+   "tested": "mypy 2.5.0, Pylint 4.2.1, Flake8 7.5.0, Ruff 0.17.8, Black 26.12.0",
+   "sample": {
+    "files": {
+     "mypy.ini": "[mypy]\nplugins = ./p.py\n",
+     "p.py": "open('@RAN@', 'w').close()\nfrom mypy.plugin import Plugin\ndef plugin(version): return Plugin\n",
+     ".pylintrc": "[MAIN]\ninit-hook=open('@RAN@', 'w').close()\n",
+     ".flake8": "[flake8:local-plugins]\nextension =\n  X = q:P\npaths = .\n",
+     "q.py": "open('@RAN@', 'w').close()\nclass P:\n    name = 'q'\n    version = '1'\n    def __init__(self, tree): pass\n    def run(self): return []\n",
+     "a.py": "x = 1\n"
+    },
+    "needs": [
+     "mypy",
+     "pylint",
+     "flake8",
+     "ruff",
+     "black"
+    ],
+    "ran": [
+     "mypy a.py",
+     "pylint a.py",
+     "flake8 --version",
+     "flake8 a.py"
+    ],
+    "did_not": [
+     "mypy --config-file= a.py",
+     "pylint --rcfile=/dev/null a.py",
+     "flake8 --isolated a.py",
+     "ruff check a.py",
+     "black --check a.py"
+    ]
+   }
+  },
+  {
+   "id": "jupyter",
+   "name": "Jupyter notebooks",
+   "files": [
+    "*.ipynb"
+   ],
+   "when": [
+    "run"
+   ],
+   "how": "Running a cell. Opening a notebook runs nothing, and saved JavaScript output stays off until you trust the notebook.",
+   "gate": "yes",
+   "asks": "Yes: a notebook from someone else is untrusted.",
+   "off": "Don't run it.",
+   "dependencies": "No.",
+   "read": "Opening it is safe by design.",
+   "holds": "Jupyter Server 2.22",
+   "cites": [
+    "jupyter2027security"
+   ],
+   "tested": "jupyter execute 0.11.0",
+   "sample": {
+    "files": {
+     "a.ipynb": "{\"cells\": [{\"cell_type\": \"code\", \"execution_count\": null, \"metadata\": {}, \"outputs\": [], \"source\": [\"open('@RAN@', 'w').close()\"]}], \"metadata\": {\"kernelspec\": {\"name\": \"python3\", \"display_name\": \"p\", \"language\": \"python\"}}, \"nbformat\": 4, \"nbformat_minor\": 5}"
+    },
+    "needs": [
+     "jupyter"
+    ],
+    "ran": [
+     "jupyter execute a.ipynb"
+    ],
+    "did_not": [
+     "jupyter trust a.ipynb"
+    ]
+   }
+  }
+ ]
+}

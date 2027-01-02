@@ -12,7 +12,7 @@ Three things come back in every language:
 
 Having one of these files says nothing bad about a repo, because nearly every repo has some. What counts is what they do.
 
-The map has 90 ways in. We tried 66 with harmless samples of our own, and only read about the other 24. The manuals are in [manuals.md](manuals.md).
+The map has 93 ways in. We tried 67 with harmless samples of our own, and only read about the other 26. The manuals are in [manuals.md](manuals.md).
 
 ## What may surprise you
 
@@ -43,18 +43,22 @@ From the least expected moment to the most. A way in can count in several rows.
 |---|---|---|
 | **Open** | You open the folder in an editor, or enter it in a shell | 15 |
 | **Agent** | A coding agent starts in the folder | 5 |
-| **Look** | A command that seems to only list, check or print something | 48 |
-| **Install** | You install the project or its dependencies | 26 |
-| **Build** | You build or compile it | 35 |
+| **Look** | A command that seems to only list, check or print something | 49 |
+| **Install** | You install the project or its dependencies | 27 |
+| **Build** | You build or compile it | 37 |
 | **Test** | You run its tests | 35 |
-| **Run** | You start the program, or a task by name | 28 |
+| **Run** | You start the program, or a task by name | 29 |
 | **Git** | You commit, check out or merge | 7 |
 
 **Open:** [vscode-tasks](#vscode-tasks), [vscode-extensions](#vscode-extensions), [jetbrains-open](#jetbrains-open), [visual-studio-open](#visual-studio-open), [devcontainer-initialize](#devcontainer-initialize), [devcontainer-inside](#devcontainer-inside), [direnv](#direnv), [mise](#mise), [vim-modeline](#vim-modeline), [vim-exrc](#vim-exrc), [emacs-dir-locals](#emacs-dir-locals), [git-config](#git-config), [git-bare-inside](#git-bare-inside), [make](#make), [r-profile](#r-profile)
 
 **Agent:** [claude-code-settings](#claude-code-settings), [agent-mcp-servers](#agent-mcp-servers), [codex-hooks](#codex-hooks), [gemini-settings](#gemini-settings), [other-agent-hooks](#other-agent-hooks)
 
-**Look:** [git-config](#git-config), [git-bare-inside](#git-bare-inside), [npm-root-scripts](#npm-root-scripts), [npm-extension](#npm-extension), [pnpmfile](#pnpmfile), [yarn-path](#yarn-path), [corepack](#corepack), [js-config](#js-config), [python-build](#python-build), [uv-project](#uv-project), [python-pth](#python-pth), [python-path](#python-path), [pytest](#pytest), [python-runners](#python-runners), [python-linters](#python-linters), [composer-scripts](#composer-scripts), [composer-plugins](#composer-plugins), [phpunit](#phpunit), [gemfile](#gemfile), [rakefile](#rakefile), [ruby-tools](#ruby-tools), [cargo-build-script](#cargo-build-script), [cargo-proc-macro](#cargo-proc-macro), [cargo-config](#cargo-config), [rust-toolchain](#rust-toolchain), [go-test](#go-test), [go-toolchain](#go-toolchain), [gradle-scripts](#gradle-scripts), [gradle-properties](#gradle-properties), [build-wrappers](#build-wrappers), [maven-folder](#maven-folder), [sbt-ant](#sbt-ant), [msbuild](#msbuild), [msbuild-folder](#msbuild-folder), [dotnet-sdk-path](#dotnet-sdk-path), [make](#make), [autotools-meson-ninja](#autotools-meson-ninja), [bazel](#bazel), [task-runners](#task-runners), [scons-conan](#scons-conan), [r-profile](#r-profile), [elixir](#elixir), [haskell](#haskell), [swift-xcode](#swift-xcode), [zig-nim](#zig-nim), [ansible](#ansible), [terraform](#terraform), [vagrant-nix](#vagrant-nix)
+**Look:** [git-config](#git-config), [git-bare-inside](#git-bare-inside), [ansible](#ansible), [make](#make), [autotools-meson-ninja](#autotools-meson-ninja), [bazel](#bazel), [task-runners](#task-runners), [scons-conan](#scons-conan), [elixir](#elixir), [go-test](#go-test), [go-toolchain](#go-toolchain), [haskell](#haskell), [gradle-scripts](#gradle-scripts), [gradle-properties](#gradle-properties), [build-wrappers](#build-wrappers), [maven-folder](#maven-folder), [sbt-ant](#sbt-ant), [npm-root-scripts](#npm-root-scripts), [npm-extension](#npm-extension), [pnpmfile](#pnpmfile), [yarn-path](#yarn-path), [corepack](#corepack), [js-config](#js-config), [msbuild](#msbuild), [msbuild-folder](#msbuild-folder), [dotnet-sdk-path](#dotnet-sdk-path), [nim](#nim), [composer-scripts](#composer-scripts), [composer-plugins](#composer-plugins), [phpunit](#phpunit), [python-build](#python-build), [uv-project](#uv-project), [python-pth](#python-pth), [python-path](#python-path), [pytest](#pytest), [python-runners](#python-runners), [python-linters](#python-linters), [r-profile](#r-profile), [gemfile](#gemfile), [rakefile](#rakefile), [ruby-tools](#ruby-tools), [cargo-build-script](#cargo-build-script), [cargo-proc-macro](#cargo-proc-macro), [cargo-config](#cargo-config), [rust-toolchain](#rust-toolchain), [swift-xcode](#swift-xcode), [terraform](#terraform), [vagrant](#vagrant), [zig](#zig)
+
+## By language and tool
+
+[Editors and shells](#editors-and-shells), [Coding agents](#coding-agents), [Git](#git), [Ansible](#ansible), [C, C++ and general build tools](#c-c-and-general-build-tools), [Dart and Flutter](#dart-and-flutter), [Docker](#docker), [Elixir](#elixir), [Go](#go), [Haskell](#haskell), [Java and other JVM languages](#java-and-other-jvm-languages), [JavaScript and TypeScript](#javascript-and-typescript), [Julia](#julia), [.NET](#net), [Nim](#nim), [Nix](#nix), [OCaml](#ocaml), [Perl](#perl), [PHP](#php), [Python](#python), [R](#r), [Ruby](#ruby), [Rust](#rust), [Swift and Xcode](#swift-and-xcode), [Terraform and OpenTofu](#terraform-and-opentofu), [Vagrant](#vagrant), [Zig](#zig)
 
 ## Editors and shells
 
@@ -427,6 +431,403 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Holds for:** GitHub docs read on Jan 2, 2027
 - **Sources:** [github2027workflows](manuals.md#github2027workflows), [github2027forks](manuals.md#github2027forks)
 
+## Ansible
+
+| Way in | Files | When | Asks first? | Tried |
+|---|---|---|---|---|
+| [Ansible](#ansible) | `ansible.cfg` | Look, Run | No | Yes |
+
+### ansible
+
+**Ansible.** `ansible.cfg` in the current folder can name an inventory, which may be a program, and folders with plugins. **`ansible-playbook --syntax-check` and `--list-hosts` run the inventory program.**
+
+- **Files:** `ansible.cfg`
+- **Asks first?** Nothing asks. The file is skipped if everyone may write to the folder.
+- **Switch it off:** `ANSIBLE_CONFIG` set to a file of your own.
+- **From a dependency?** Roles bring their own plugins.
+- **Look safely:** Read the file first.
+- **Our sample ran with:** `ansible-playbook --syntax-check p.yml`, `ansible-playbook --list-hosts p.yml`, `ansible-inventory --list`
+- **It didn't run with:** `ansible --version`, `ansible-config dump`
+- **Tried with:** ansible-core 2.22.1, on January 2, 2027
+- **Holds for:** Ansible docs of December 21, 2026
+- **Sources:** [ansible2027config](manuals.md#ansible2027config), [ansible2026inventory](manuals.md#ansible2026inventory), [ansible2026playbook](manuals.md#ansible2026playbook)
+
+## C, C++ and general build tools
+
+| Way in | Files | When | Asks first? | Tried |
+|---|---|---|---|---|
+| [Make](#make) | `Makefile`, `makefile`, `GNUmakefile`, `*.mk` | Open, Look, Build, Test | No | Yes |
+| [CMake](#cmake) | `CMakeLists.txt`, `*.cmake`, `CMakePresets.json`, `CMakeUserPresets.json` | Build | No | Yes |
+| [Autotools, Meson, Ninja](#autotools-meson-ninja) | `configure`, `configure.ac`, `autogen.sh`, `bootstrap`, `meson.build`, `build.ninja` | Look, Build | No | Yes |
+| [Bazel](#bazel) | `tools/bazel`, `MODULE.bazel`, `WORKSPACE`, `*.bzl`, `.bazelrc`, `.bazelversion`, `.bazeliskrc` | Look, Build, Test | No | Only read |
+| [just and Task](#task-runners) | `justfile`, `.justfile`, `Taskfile.yml`, `Taskfile.yaml` | Look, Run | No | Yes |
+| [SCons and Conan](#scons-conan) | `SConstruct`, `SConscript`, `conanfile.py` | Look, Install, Build | No | Yes |
+
+### make
+
+**Make.** `$(shell ...)` and `!=` run while Make reads the file, **so `make -n`, `make -q` and `make -p` run them. So does pressing Tab after `make`**, because Bash completion starts Make to list the targets. `make -n` also runs recipe lines that start with `+`.
+
+- **Files:** `Makefile`, `makefile`, `GNUmakefile`, `*.mk`
+- **Asks first?** Nothing asks.
+- **Switch it off:** None. `complete -r make` removes the completion.
+- **From a dependency?** Included files.
+- **Look safely:** Read the file.
+- **Our sample ran with:** `make -n`, `make -q`, `make -p`, `cd plus; make -n`, `bash --norc -ic '. /usr/share/bash-completion/bash_completion; __load_completion make; COMP_WORDS=(make ""); COMP_CWORD=1; COMP_LINE="make "; COMP_POINT=5; _make make "" make'`
+- **It didn't run with:** `make --version`
+- **Tried with:** GNU Make 4.3, bash-completion 2.11, on January 2, 2027
+- **Holds for:** GNU Make 4.4 manual
+- **Sources:** [gnu2027makefiles](manuals.md#gnu2027makefiles), [gnu2027execution](manuals.md#gnu2027execution), [bashcompletion2027make](manuals.md#bashcompletion2027make)
+
+### cmake
+
+**CMake.** `execute_process` runs while CMake configures, before any build. A toolchain file named in a preset is CMake code too. `FetchContent` downloads other projects and configures them in the same step.
+
+- **Files:** `CMakeLists.txt`, `*.cmake`, `CMakePresets.json`, `CMakeUserPresets.json`
+- **Asks first?** Nothing asks.
+- **Switch it off:** None for `execute_process`.
+- **From a dependency?** Yes, through `FetchContent` or vcpkg.
+- **Look safely:** `cmake --list-presets`, `cmake -N`.
+- **Our sample ran with:** `cmake -S . -B b`, `cmake --preset d`
+- **It didn't run with:** `cmake --list-presets`, `cmake -N -S . -B b`
+- **Tried with:** CMake 3.28.3, on January 2, 2027
+- **Holds for:** CMake 4.5 docs
+- **Sources:** [cmake2027process](manuals.md#cmake2027process), [cmake2027fetchcontent](manuals.md#cmake2027fetchcontent), [cmake2027presets](manuals.md#cmake2027presets)
+
+### autotools-meson-ninja
+
+**Autotools, Meson, Ninja.** `configure` is a shell script, so `./configure --help` runs it. `autoconf` runs commands written into `configure.ac`. Meson has `run_command` at setup, and Ninja first brings its own file up to date.
+
+- **Files:** `configure`, `configure.ac`, `autogen.sh`, `bootstrap`, `meson.build`, `build.ninja`
+- **Asks first?** Nothing asks.
+- **Switch it off:** None found.
+- **From a dependency?** Meson's subprojects.
+- **Look safely:** `meson introspect`, `ninja -t targets`.
+- **Our sample ran with:** `./configure --help`, `autoconf -o out.sh`, `meson setup b`, `ninja`
+- **It didn't run with:** `meson introspect --targets meson.build`, `ninja -t targets`, `ninja -n`
+- **Tried with:** Autoconf 2.71, Meson 1.3.2, Ninja 1.11.1, on January 2, 2027
+- **Holds for:** Meson and Autoconf docs read on Jan 2, 2027
+- **Sources:** [meson2027run](manuals.md#meson2027run), [gnu2027invocation](manuals.md#gnu2027invocation)
+
+### bazel
+
+**Bazel.** With Bazelisk as your `bazel`, **every command runs `tools/bazel` from the repo if it is there**. Repository rules run programs before any build step, and `.bazelrc` can name programs, such as `--workspace_status_command`.
+
+- **Files:** `tools/bazel`, `MODULE.bazel`, `WORKSPACE`, `*.bzl`, `.bazelrc`, `.bazelversion`, `.bazeliskrc`
+- **Asks first?** Nothing asks.
+- **Switch it off:** `BAZELISK_SKIP_WRAPPER=1`, `--ignore_all_rc_files`.
+- **From a dependency?** Yes: modules bring their own rules.
+- **Look safely:** Read the files.
+- **Not tried,** only read about
+- **Holds for:** Bazel docs read on Jan 2, 2027
+- **Sources:** [bazel2027repo](manuals.md#bazel2027repo), [bazel2027bazelisk](manuals.md#bazel2027bazelisk), [bazel2027bazelrc](manuals.md#bazel2027bazelrc)
+
+### task-runners
+
+**just and Task.** Values can come from commands. Running any recipe works out all of them, also those that the recipe doesn't use. **`task --dry` and `task --status` run them too.**
+
+- **Files:** `justfile`, `.justfile`, `Taskfile.yml`, `Taskfile.yaml`
+- **Asks first?** Nothing asks for a local file. Task asks for a remote one.
+- **Switch it off:** just: `set lazy`, if the file has it.
+- **From a dependency?** Included files.
+- **Look safely:** **Listing is safe in both**: `just --list`, `just --dry-run`, `task --list`.
+- **Our sample ran with:** `just b`, `just --evaluate`, `task a`, `task --dry a`, `task --status a`
+- **It didn't run with:** `just --list`, `just --dump`, `just --dry-run a`, `task --list`, `task --list-all`
+- **Tried with:** just 1.60.0, Task 3.55.0, on January 2, 2027
+- **Holds for:** just 1.60.0, Task 3.55.0
+- **Sources:** [just2027lazy](manuals.md#just2027lazy), [task2027tasks](manuals.md#task2027tasks), [task2027variables](manuals.md#task2027variables)
+
+### scons-conan
+
+**SCons and Conan.** Both files are Python programs. **`scons -n`, `scons -h` and `conan inspect` run them.**
+
+- **Files:** `SConstruct`, `SConscript`, `conanfile.py`
+- **Asks first?** Nothing asks.
+- **Switch it off:** None found.
+- **From a dependency?** Conan: yes, the recipes of dependencies.
+- **Look safely:** Read the files. `conanfile.txt` holds no code.
+- **Our sample ran with:** `scons -n`, `scons -h`, `conan inspect .`
+- **It didn't run with:** `scons --version`, `conan --version`
+- **Tried with:** SCons 4.11, Conan 2.36.0, on January 2, 2027
+- **Holds for:** SCons 4.11, Conan 2.36
+- **Sources:** [scons2026man](manuals.md#scons2026man), [conan2027inspect](manuals.md#conan2027inspect)
+
+## Dart and Flutter
+
+| Way in | Files | When | Asks first? | Tried |
+|---|---|---|---|---|
+| [Build hooks](#dart) | `hook/build.dart`, `hook/link.dart` | Build, Test, Run | No | Only read |
+
+### dart
+
+**Build hooks.** `dart run`, `dart build` and `dart test` run `hook/build.dart` of each package, and link hooks when an app is bundled.
+
+- **Files:** `hook/build.dart`, `hook/link.dart`
+- **Asks first?** Nothing asks.
+- **Switch it off:** None found.
+- **From a dependency?** Yes.
+- **Look safely:** Read the files.
+- **Not tried,** only read about
+- **Holds for:** Dart 3.13
+- **Sources:** [dart2027hooks](manuals.md#dart2027hooks)
+
+## Docker
+
+| Way in | Files | When | Asks first? | Tried |
+|---|---|---|---|---|
+| [Dockerfile](#docker-build) | `Dockerfile`, `*.Dockerfile`, `Containerfile` | Build | No | Only read |
+| [Docker Compose](#docker-compose) | `compose.yaml`, `compose.yml`, `docker-compose.yml`, `docker-compose.yaml` | Run | In some cases | Only read |
+
+### docker-build
+
+**Dockerfile.** `RUN` lines run in the build container, not on your machine. A first line with `# syntax=` picks the program that reads the file.
+
+- **Files:** `Dockerfile`, `*.Dockerfile`, `Containerfile`
+- **Asks first?** Nothing asks, except for less isolation.
+- **Switch it off:** None.
+- **From a dependency?** Base images.
+- **Look safely:** `docker buildx bake --print`.
+- **Not tried,** only read about
+- **Holds for:** Docker docs of November 19, 2026
+- **Sources:** [docker2026dockerfile](manuals.md#docker2026dockerfile), [docker2024frontend](manuals.md#docker2024frontend)
+
+### docker-compose
+
+**Docker Compose.** `docker compose up` gives the containers what the file asks for: folders of yours, `privileged`, the host's network. **A service with `provider` starts a program on your machine, outside any container.**
+
+- **Files:** `compose.yaml`, `compose.yml`, `docker-compose.yml`, `docker-compose.yaml`
+- **Asks first?** Only for variables and remote files.
+- **Switch it off:** None.
+- **From a dependency?** Files that it includes.
+- **Look safely:** `docker compose config` prints the whole result and starts nothing.
+- **Not tried,** only read about
+- **Holds for:** Docker docs of December 4, 2026
+- **Sources:** [docker2026model](manuals.md#docker2026model), [docker2026services](manuals.md#docker2026services)
+
+## Elixir
+
+| Way in | Files | When | Asks first? | Tried |
+|---|---|---|---|---|
+| [Elixir](#elixir) | `mix.exs`, `.formatter.exs`, `.iex.exs` | Look, Install, Build, Test, Run | No | Yes |
+
+### elixir
+
+**Elixir.** `mix.exs` is a program, and **every Mix command in the folder runs it, `mix help` too**. `mix format --check-formatted` also runs `.formatter.exs`, and `iex` runs `.iex.exs`.
+
+- **Files:** `mix.exs`, `.formatter.exs`, `.iex.exs`
+- **Asks first?** Nothing asks.
+- **Switch it off:** None found for `mix.exs`. `iex --dot-iex ''`.
+- **From a dependency?** Yes, each dependency is built with its own tool.
+- **Look safely:** Read the files.
+- **Our sample ran with:** `mix help`, `mix deps`, `cd f; mix format --check-formatted`, `cd f; echo | iex`
+- **It didn't run with:** `mix --version`, `cd f; echo | iex --dot-iex ''`
+- **Tried with:** Mix 1.14.0, on January 2, 2027
+- **Holds for:** Mix 1.20 docs
+- **Sources:** [elixir2027mix](manuals.md#elixir2027mix), [elixir2027format](manuals.md#elixir2027format), [elixir2027iex](manuals.md#elixir2027iex)
+
+## Go
+
+| Way in | Files | When | Asks first? | Tried |
+|---|---|---|---|---|
+| [Building](#go-build) | `go.mod`, `*.go` | Build | No | Yes |
+| [go generate](#go-generate) | `*.go` | Run | In some cases | Yes |
+| [Go tests](#go-test) | `*_test.go` | Look, Test | No | Yes |
+| [Go version named in go.mod](#go-toolchain) | `go.mod`, `go.work` | Look, Build, Test, Run | No | Only read |
+
+### go-build
+
+**Building.** Nothing from the repo runs. Go's makers designed `go get` and `go build` that way, and there are no install hooks. C code in a package goes through the C compiler, with a short list of allowed options.
+
+- **Files:** `go.mod`, `*.go`
+- **Asks first?** Nothing to ask about.
+- **Switch it off:** `CGO_ENABLED=0` leaves C out. Go 1.28, expected in February 2027, plans `GORESTRICTEDBUILD=1` for untrusted modules.
+- **From a dependency?** The same holds for dependencies.
+- **Look safely:** `go list`, `go vet`, `go build`.
+- **Our sample ran with:** `go run .`
+- **It didn't run with:** `go build .`, `go vet .`, `go list ./...`, `go mod tidy`
+- **Tried with:** Go 1.27.5, on January 2, 2027
+- **Holds for:** Go 1.27.5
+- **Sources:** [go2022chain](manuals.md#go2022chain), [go2027release](manuals.md#go2027release), [go2026cgo](manuals.md#go2026cgo)
+
+### go-generate
+
+**go generate.** Comments that start with `//go:generate` hold commands. Only `go generate` runs them.
+
+- **Files:** `*.go`
+- **Asks first?** Typing the command is the consent.
+- **Switch it off:** Don't run it.
+- **From a dependency?** No.
+- **Look safely:** `go generate -n` prints them.
+- **Our sample ran with:** `go generate`
+- **It didn't run with:** `go generate -n`, `go build .`, `go test .`
+- **Tried with:** Go 1.27.5, on January 2, 2027
+- **Holds for:** Go 1.27.5
+- **Sources:** [go2026cmd](manuals.md#go2026cmd)
+
+### go-test
+
+**Go tests.** `go test` runs the test program, with every `init` function in it. **`go test -list .` does too**, though it only prints names.
+
+- **Files:** `*_test.go`
+- **Asks first?** Nothing asks.
+- **Switch it off:** `go test -c` compiles and runs nothing.
+- **From a dependency?** Yes, whatever is linked in.
+- **Look safely:** `go test -c`, `go vet`.
+- **Our sample ran with:** `go test -list . .`, `go test -run '^$' .`
+- **It didn't run with:** `go test -c -o /dev/null .`, `go vet .`
+- **Tried with:** Go 1.27.5, on January 2, 2027
+- **Holds for:** Go 1.27.5
+- **Sources:** [go2026cmd](manuals.md#go2026cmd)
+
+### go-toolchain
+
+**Go version named in go.mod.** A newer version on the `go` or `toolchain` line makes any Go command, `go version` included, download that Go and run it. It comes from Go's own servers and is checked, so the repo picks the version and not the program.
+
+- **Files:** `go.mod`, `go.work`
+- **Asks first?** Nothing asks.
+- **Switch it off:** `GOTOOLCHAIN=local`.
+- **From a dependency?** No.
+- **Look safely:** `GOTOOLCHAIN=local go list`.
+- **Not tried,** only read about
+- **Holds for:** Go 1.27.5. Here the download started, and our network blocked it
+- **Sources:** [go2027toolchain](manuals.md#go2027toolchain)
+
+## Haskell
+
+| Way in | Files | When | Asks first? | Tried |
+|---|---|---|---|---|
+| [Haskell](#haskell) | `Setup.hs`, `*.cabal`, `.ghci`, `*.hs` | Look, Build, Run | No | Yes |
+
+### haskell
+
+**Haskell.** Template Haskell runs code inside the compiler, **also when it only checks types**. `Setup.hs` runs when the package's build type is `Custom`. `ghci` runs `.ghci` from the folder.
+
+- **Files:** `Setup.hs`, `*.cabal`, `.ghci`, `*.hs`
+- **Asks first?** Nothing asks.
+- **Switch it off:** `ghci -ignore-dot-ghci`. `-XSafe` turns Template Haskell off.
+- **From a dependency?** Yes.
+- **Look safely:** `cabal get` unpacks a package.
+- **Our sample ran with:** `ghc -fno-code A.hs`, `cd g; echo | ghci`
+- **It didn't run with:** `ghc -XSafe A.hs`, `cd g; echo | ghci -ignore-dot-ghci`
+- **Tried with:** GHC 9.4.7, on January 2, 2027
+- **Holds for:** GHC 9.14 docs
+- **Sources:** [ghc2027haskell](manuals.md#ghc2027haskell), [ghc2027safe](manuals.md#ghc2027safe), [ghc2027ghci](manuals.md#ghc2027ghci), [cabal2027description](manuals.md#cabal2027description)
+
+## Java and other JVM languages
+
+| Way in | Files | When | Asks first? | Tried |
+|---|---|---|---|---|
+| [Gradle build scripts](#gradle-scripts) | `build.gradle`, `build.gradle.kts`, `settings.gradle`, `settings.gradle.kts`, `buildSrc/*` | Look, Build, Test | No | Yes |
+| [Gradle settings that name a program](#gradle-properties) | `gradle.properties` | Look, Build, Test | No | Yes |
+| [Wrappers: gradlew and mvnw](#build-wrappers) | `gradlew`, `gradlew.bat`, `gradle-wrapper.jar`, `gradle-wrapper.properties`, `mvnw`, `mvnw.cmd`, `maven-wrapper.properties` | Look, Build, Test | No | Yes |
+| [Maven plugins](#maven-plugins) | `pom.xml` | Build, Test | No | Yes |
+| [Maven's .mvn folder](#maven-folder) | `.mvn/jvm.config`, `.mvn/extensions.xml`, `.mvn/maven.config` | Look, Build, Test | No | Yes |
+| [sbt and Ant](#sbt-ant) | `build.sbt`, `project/*.sbt`, `project/*.scala`, `.sbtopts`, `.jvmopts`, `build.xml` | Look, Build, Test | No | Yes |
+| [Java annotation processors](#annotation-processors) | `META-INF/services/javax.annotation.processing.Processor` | Build | No | Yes |
+
+### gradle-scripts
+
+**Gradle build scripts.** These files are Groovy or Kotlin programs. Gradle runs them before any task, **so `gradle help`, `gradle tasks`, `gradle projects` and `--dry-run` run them**.
+
+- **Files:** `build.gradle`, `build.gradle.kts`, `settings.gradle`, `settings.gradle.kts`, `buildSrc/*`
+- **Asks first?** Nothing asks.
+- **Switch it off:** None.
+- **From a dependency?** Plugins that they name, and included builds. A library's own build script doesn't run.
+- **Look safely:** Read them, and everything under `buildSrc`.
+- **Our sample ran with:** `gradle help`, `gradle tasks`, `gradle projects`, `gradle build --dry-run`
+- **It didn't run with:** `gradle --version`
+- **Tried with:** Gradle 8.14.9, on January 2, 2027
+- **Holds for:** Gradle 9.9 docs
+- **Sources:** [gradle2027lifecycle](manuals.md#gradle2027lifecycle), [gradle2027subprojects](manuals.md#gradle2027subprojects), [gradle2027tool](manuals.md#gradle2027tool)
+
+### gradle-properties
+
+**Gradle settings that name a program.** `org.gradle.java.home` may point into the repo, and `org.gradle.jvmargs` takes any Java option. **With that, `gradle help` runs a program from the repo although no script does anything.**
+
+- **Files:** `gradle.properties`
+- **Asks first?** Nothing asks.
+- **Switch it off:** The same setting in your own `~/.gradle/gradle.properties` wins.
+- **From a dependency?** No.
+- **Look safely:** Read the file.
+- **Our sample ran with:** `gradle help`
+- **It didn't run with:** `gradle --version`
+- **Tried with:** Gradle 8.14.9, on January 2, 2027
+- **Holds for:** Gradle 9.9 docs
+- **Sources:** [gradle2027environment](manuals.md#gradle2027environment)
+
+### build-wrappers
+
+**Wrappers: gradlew and mvnw.** Any `./gradlew` or `./mvnw` command runs the script from the repo, and for Gradle a program file (`gradle-wrapper.jar`) that nobody reads. Then it downloads the build tool from the address in the properties file and runs that.
+
+- **Files:** `gradlew`, `gradlew.bat`, `gradle-wrapper.jar`, `gradle-wrapper.properties`, `mvnw`, `mvnw.cmd`, `maven-wrapper.properties`
+- **Asks first?** Nothing asks, and the checksum is optional.
+- **Switch it off:** Use a Gradle or Maven that you installed.
+- **From a dependency?** No.
+- **Look safely:** Compare the jar with Gradle's published checksums, and look at `distributionUrl`.
+- **Our sample ran with:** `./gradlew --version`
+- **It didn't run with:** `gradle --version`
+- **Tried with:** Gradle 8.14.9, on January 2, 2027
+- **Holds for:** Gradle 9.9 and Maven Wrapper 3.4 docs
+- **Sources:** [gradle2027wrapper](manuals.md#gradle2027wrapper), [maven2026wrapper](manuals.md#maven2026wrapper)
+
+### maven-plugins
+
+**Maven plugins.** Plugins that the file ties to a phase, such as `exec-maven-plugin`. `mvn validate`, the first phase, is enough.
+
+- **Files:** `pom.xml`
+- **Asks first?** Nothing asks. Maven's own position is that you trust the `pom.xml`.
+- **Switch it off:** None.
+- **From a dependency?** Not the plugins of a dependency: that would count as a security hole.
+- **Look safely:** `mvn help:effective-pom` and `mvn dependency:tree` didn't run them.
+- **Our sample ran with:** `mvn validate`
+- **It didn't run with:** `mvn --version`, `mvn help:effective-pom`, `mvn clean`
+- **Tried with:** Maven 3.9.11, on January 2, 2027
+- **Holds for:** Maven 3.9 and 4 docs
+- **Sources:** [maven2027security](manuals.md#maven2027security), [maven2027lifecycle](manuals.md#maven2027lifecycle)
+
+### maven-folder
+
+**Maven's .mvn folder.** `jvm.config` holds options for Java, and `-javaagent` names a program. **`mvn --version` runs it.** `extensions.xml` names packages that Maven downloads and loads before it does anything else.
+
+- **Files:** `.mvn/jvm.config`, `.mvn/extensions.xml`, `.mvn/maven.config`
+- **Asks first?** Nothing asks.
+- **Switch it off:** None found.
+- **From a dependency?** No.
+- **Look safely:** Read the three files.
+- **Our sample ran with:** `mvn --version`, `mvn validate`
+- **Tried with:** Maven 3.9.11, on January 2, 2027
+- **Holds for:** Maven 3.9.11
+- **Sources:** [maven2026configure](manuals.md#maven2026configure), [maven2027model](manuals.md#maven2027model)
+
+### sbt-ant
+
+**sbt and Ant.** sbt compiles and runs its build files as it starts, and reads Java options from `.jvmopts` and `.sbtopts`. Ant runs every task outside a target first, **also for `ant -p`, which lists the targets**.
+
+- **Files:** `build.sbt`, `project/*.sbt`, `project/*.scala`, `.sbtopts`, `.jvmopts`, `build.xml`
+- **Asks first?** Nothing asks.
+- **Switch it off:** None found.
+- **From a dependency?** sbt plugins.
+- **Look safely:** Read the files.
+- **Our sample ran with:** `ant -p`, `ant`
+- **It didn't run with:** `ant -version`
+- **Tried with:** Ant 1.10.14 (sbt only read about), on January 2, 2027
+- **Holds for:** Ant 1.10.14, sbt 2 docs
+- **Sources:** [ant2027buildfile](manuals.md#ant2027buildfile), [sbt2027reference](manuals.md#sbt2027reference), [sbt2027layout](manuals.md#sbt2027layout)
+
+### annotation-processors
+
+**Java annotation processors.** A jar on the class path can hold a program that runs inside the compiler.
+
+- **Files:** `META-INF/services/javax.annotation.processing.Processor`
+- **Asks first?** Nothing asks. Since JDK 23 the build has to ask for processing. Before, any jar on the class path was enough.
+- **Switch it off:** `-proc:none`.
+- **From a dependency?** Yes, mostly.
+- **Look safely:** `javac -proc:none`.
+- **Our sample ran with:** `javac -cp cp -d out A.java`
+- **It didn't run with:** `javac -proc:none -cp cp -d out A.java`
+- **Tried with:** JDK 21, on January 2, 2027
+- **Holds for:** JDK 25 docs
+- **Sources:** [oracle2027javac](manuals.md#oracle2027javac)
+
 ## JavaScript and TypeScript
 
 | Way in | Files | When | Asks first? | Tried |
@@ -623,6 +1024,211 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Holds for:** Bun 1.5.0
 - **Sources:** [bun2027bunfig](manuals.md#bun2027bunfig)
 
+## Julia
+
+| Way in | Files | When | Asks first? | Tried |
+|---|---|---|---|---|
+| [Julia packages](#julia) | `deps/build.jl`, `Project.toml`, `Manifest.toml` | Install | No | Only read |
+
+### julia
+
+**Julia packages.** `deps/build.jl` runs the first time a package is installed. `Pkg.instantiate` then also precompiles, which runs code at the top level of modules.
+
+- **Files:** `deps/build.jl`, `Project.toml`, `Manifest.toml`
+- **Asks first?** Nothing asks.
+- **Switch it off:** `JULIA_PKG_PRECOMPILE_AUTO=0` for the second part.
+- **From a dependency?** Yes.
+- **Look safely:** `Pkg.status`.
+- **Not tried,** only read about
+- **Holds for:** Julia 1.13 docs
+- **Sources:** [julia2027packages](manuals.md#julia2027packages), [julia2027api](manuals.md#julia2027api)
+
+## .NET
+
+| Way in | Files | When | Asks first? | Tried |
+|---|---|---|---|---|
+| [Project files](#msbuild) | `*.csproj`, `*.fsproj`, `*.vbproj`, `*.vcxproj`, `*.proj`, `*.targets`, `*.props` | Look, Install, Build, Test | No | Yes |
+| [Files that MSBuild takes from the folder](#msbuild-folder) | `Directory.Build.props`, `Directory.Build.targets`, `Directory.Build.rsp`, `Directory.Packages.props`, `Directory.Solution.targets` | Look, Install, Build, Test | No | Yes |
+| [An SDK inside the repo](#dotnet-sdk-path) | `global.json` | Look, Install, Build, Test, Run | No | Yes |
+
+### msbuild
+
+**Project files.** Targets with `Exec` or code written into the file. With `InitialTargets` **`dotnet restore`, `dotnet list package`, `dotnet clean` and `dotnet format` run them**, not only a build.
+
+- **Files:** `*.csproj`, `*.fsproj`, `*.vbproj`, `*.vcxproj`, `*.proj`, `*.targets`, `*.props`
+- **Asks first?** Nothing asks.
+- **Switch it off:** None.
+- **From a dependency?** Yes: a NuGet package can bring `.props` and `.targets` files, and analyzers that run inside the compiler.
+- **Look safely:** `dotnet msbuild -getProperty:Name` and `-preprocess` only evaluate.
+- **Our sample ran with:** `dotnet restore`, `dotnet list package`, `dotnet clean`, `dotnet build`
+- **It didn't run with:** `dotnet --version`, `dotnet msbuild -getProperty:OutputPath`, `dotnet msbuild -preprocess:out.xml`
+- **Tried with:** .NET SDK 10.0.116, on January 2, 2027
+- **Holds for:** .NET 10
+- **Sources:** [microsoft2026order](manuals.md#microsoft2026order), [microsoft2023targets](manuals.md#microsoft2023targets), [microsoft2026format](manuals.md#microsoft2026format), [microsoft2026line](manuals.md#microsoft2026line)
+
+### msbuild-folder
+
+**Files that MSBuild takes from the folder.** They apply to every project below them, and no project file mentions them. MSBuild looks in the folders above as well.
+
+- **Files:** `Directory.Build.props`, `Directory.Build.targets`, `Directory.Build.rsp`, `Directory.Packages.props`, `Directory.Solution.targets`
+- **Asks first?** Nothing asks.
+- **Switch it off:** `ImportDirectoryBuildTargets=false` and its siblings, `-noAutoResponse` for the `.rsp` file.
+- **From a dependency?** No.
+- **Look safely:** `dotnet msbuild -preprocess` shows what came in.
+- **Our sample ran with:** `dotnet restore`, `dotnet build`
+- **It didn't run with:** `dotnet --version`
+- **Tried with:** .NET SDK 10.0.116, on January 2, 2027
+- **Holds for:** .NET 10
+- **Sources:** [microsoft2026directory](manuals.md#microsoft2026directory), [microsoft2026response](manuals.md#microsoft2026response)
+
+### dotnet-sdk-path
+
+**An SDK inside the repo.** Since .NET 10, `sdk.paths` can name a folder in the repo. **Then every `dotnet` command, `dotnet --version` included, runs the SDK from there.**
+
+- **Files:** `global.json`
+- **Asks first?** Nothing asks.
+- **Switch it off:** None found. Running `dotnet` from another folder avoids it.
+- **From a dependency?** No.
+- **Look safely:** Read the file.
+- **Our sample ran with:** `dotnet --version`, `dotnet build`
+- **It didn't run with:** `cd /; dotnet --version`
+- **Tried with:** .NET SDK 10.0.116, on January 2, 2027
+- **Holds for:** .NET 10
+- **Sources:** [microsoft2026json](manuals.md#microsoft2026json)
+
+## Nim
+
+| Way in | Files | When | Asks first? | Tried |
+|---|---|---|---|---|
+| [config.nims](#nim) | `config.nims`, `*.nims`, `*.nimble` | Look, Build | No | Yes |
+
+### nim
+
+**config.nims.** Nim runs `config.nims` from the folder each time it compiles, **and for `nim dump`, which prints settings**. Nimble can run a package's `.nimble` file.
+
+- **Files:** `config.nims`, `*.nims`, `*.nimble`
+- **Asks first?** Nothing asks.
+- **Switch it off:** `--skipProjCfg`.
+- **From a dependency?** We found nothing on it.
+- **Look safely:** `nim check` didn't run it.
+- **Our sample ran with:** `nim c --compileOnly a.nim`, `nim dump`
+- **It didn't run with:** `nim check a.nim`, `nim c --skipProjCfg --compileOnly a.nim`
+- **Tried with:** Nim 1.6.14, on January 2, 2027
+- **Holds for:** Nim docs of December 14, 2026
+- **Sources:** [nim2026nims](manuals.md#nim2026nims)
+
+## Nix
+
+| Way in | Files | When | Asks first? | Tried |
+|---|---|---|---|---|
+| [Shells and flakes](#nix) | `flake.nix`, `shell.nix`, `default.nix` | Build, Run | In some cases | Only read |
+
+### nix
+
+**Shells and flakes.** `nix develop` and `nix-shell` run `shellHook` in your own shell. Builds run in a sandbox, by default on Linux only.
+
+- **Files:** `flake.nix`, `shell.nix`, `default.nix`
+- **Asks first?** Nix asks before it takes settings from a flake, and not about `shellHook`.
+- **Switch it off:** Leave `accept-flake-config` off.
+- **From a dependency?** Yes: the inputs of a flake.
+- **Look safely:** `nix flake check --no-build`.
+- **Not tried,** only read about
+- **Holds for:** Nix 2.36 docs
+- **Sources:** [nix2027flake](manuals.md#nix2027flake), [nix2027shell](manuals.md#nix2027shell)
+
+## OCaml
+
+| Way in | Files | When | Asks first? | Tried |
+|---|---|---|---|---|
+| [Dune and opam](#ocaml) | `dune`, `*.opam` | Install, Build | No | Only read |
+
+### ocaml
+
+**Dune and opam.** Dune runs build files written in OCaml syntax. opam runs the commands in a package's file, in a sandbox.
+
+- **Files:** `dune`, `*.opam`
+- **Asks first?** Nothing asks.
+- **Switch it off:** None found for Dune.
+- **From a dependency?** opam: yes, every package.
+- **Look safely:** Read the files.
+- **Not tried,** only read about
+- **Holds for:** Dune and opam docs read on Jan 2, 2027
+- **Sources:** [dune2027syntax](manuals.md#dune2027syntax), [opam2027faq](manuals.md#opam2027faq)
+
+## Perl
+
+| Way in | Files | When | Asks first? | Tried |
+|---|---|---|---|---|
+| [Perl packages](#perl) | `Makefile.PL`, `Build.PL`, `cpanfile` | Install, Build | No | Yes |
+
+### perl
+
+**Perl packages.** `perl Makefile.PL` is the first step of a build. All three are Perl programs, and `make` runs other `*.PL` files.
+
+- **Files:** `Makefile.PL`, `Build.PL`, `cpanfile`
+- **Asks first?** Nothing asks.
+- **Switch it off:** None found.
+- **From a dependency?** Yes.
+- **Look safely:** `cpanm --look` unpacks a package and opens a shell in it.
+- **Our sample ran with:** `perl Makefile.PL`
+- **It didn't run with:** `perl -e 0`
+- **Tried with:** Perl 5.38, on January 2, 2027
+- **Holds for:** MakeMaker 7.78
+- **Sources:** [perl2026makemaker](manuals.md#perl2026makemaker), [perl2026cpanm](manuals.md#perl2026cpanm)
+
+## PHP
+
+| Way in | Files | When | Asks first? | Tried |
+|---|---|---|---|---|
+| [Composer scripts](#composer-scripts) | `composer.json` | Look, Install | No | Yes |
+| [Composer plugins](#composer-plugins) | `composer.json` | Look, Install | Yes | Yes |
+| [PHPUnit](#phpunit) | `phpunit.xml`, `phpunit.xml.dist`, `phpunit.dist.xml` | Look, Test | No | Yes |
+
+### composer-scripts
+
+**Composer scripts.** `scripts` such as `post-install-cmd` and `post-autoload-dump`. **`composer status`, which only reports changes, has them too.**
+
+- **Files:** `composer.json`
+- **Asks first?** Nothing asks.
+- **Switch it off:** `--no-scripts`.
+- **From a dependency?** No: scripts of dependencies are ignored.
+- **Look safely:** `composer install --no-scripts --no-plugins`, `composer show`.
+- **Our sample ran with:** `composer install`, `composer status`, `composer dump-autoload`
+- **It didn't run with:** `composer install --dry-run`, `composer install --no-scripts`, `composer show`, `composer audit`
+- **Tried with:** Composer 2.8.12, on January 2, 2027
+- **Holds for:** Composer 2.8.12
+- **Sources:** [composer2027scripts](manuals.md#composer2027scripts), [composer2027cli](manuals.md#composer2027cli)
+
+### composer-plugins
+
+**Composer plugins.** A package of type `composer-plugin`. Once it is installed, **`composer show`, `validate` and `audit` load it as well**.
+
+- **Files:** `composer.json`
+- **Asks first?** Yes, unless `allow-plugins` in the repo's own `composer.json` already lists it.
+- **Switch it off:** `--no-plugins`, on any command.
+- **From a dependency?** Yes, plugins are dependencies.
+- **Look safely:** `composer show --no-plugins`.
+- **Our sample ran with:** `composer show`, `composer validate`, `composer audit`
+- **It didn't run with:** `composer --version`, `composer show --no-plugins`
+- **Tried with:** Composer 2.8.12, on January 2, 2027
+- **Holds for:** Composer 2.8.12. The question came with 2.2
+- **Sources:** [composer2027plugins](manuals.md#composer2027plugins), [composer2027config](manuals.md#composer2027config), [composer2027safely](manuals.md#composer2027safely)
+
+### phpunit
+
+**PHPUnit.** `bootstrap` names a PHP file that runs first, **for `phpunit --list-tests` too**.
+
+- **Files:** `phpunit.xml`, `phpunit.xml.dist`, `phpunit.dist.xml`
+- **Asks first?** Nothing asks.
+- **Switch it off:** `--no-configuration`.
+- **From a dependency?** Files under `autoload.files` of every dependency run whenever a PHP program loads `vendor/autoload.php`.
+- **Look safely:** Read the files.
+- **Our sample ran with:** `phpunit --list-tests`
+- **It didn't run with:** `phpunit --version`, `phpunit --no-configuration --list-tests t`
+- **Tried with:** PHPUnit 9.6.17, on January 2, 2027
+- **Holds for:** PHPUnit 13.4 docs
+- **Sources:** [phpunit2027configuration](manuals.md#phpunit2027configuration), [composer2027schema](manuals.md#composer2027schema)
+
 ## Python
 
 | Way in | Files | When | Asks first? | Tried |
@@ -756,58 +1362,42 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Holds for:** Jupyter Server 2.22
 - **Sources:** [jupyter2027security](manuals.md#jupyter2027security)
 
-## PHP
+## R
 
 | Way in | Files | When | Asks first? | Tried |
 |---|---|---|---|---|
-| [Composer scripts](#composer-scripts) | `composer.json` | Look, Install | No | Yes |
-| [Composer plugins](#composer-plugins) | `composer.json` | Look, Install | Yes | Yes |
-| [PHPUnit](#phpunit) | `phpunit.xml`, `phpunit.xml.dist`, `phpunit.dist.xml` | Look, Test | No | Yes |
+| [R: files in the folder](#r-profile) | `.Rprofile`, `.Renviron`, `.RData` | Open, Look, Run | In some cases | Yes |
+| [R packages](#r-install) | `configure`, `DESCRIPTION`, `R/*.R`, `src/Makevars`, `src/install.libs.R` | Install | No | Yes |
 
-### composer-scripts
+### r-profile
 
-**Composer scripts.** `scripts` such as `post-install-cmd` and `post-autoload-dump`. **`composer status`, which only reports changes, has them too.**
+**R: files in the folder.** R runs `.Rprofile` as it starts in the folder, **for `Rscript -e` as well**. RStudio starts R there when you open the project. `.RData` can hold a function that runs at the start.
 
-- **Files:** `composer.json`
+- **Files:** `.Rprofile`, `.Renviron`, `.RData`
+- **Asks first?** R asks nothing. RStudio's notes of November 2026 speak of a question about trust.
+- **Switch it off:** `R --vanilla`.
+- **From a dependency?** No.
+- **Look safely:** `R --vanilla`.
+- **Our sample ran with:** `Rscript -e 0`, `R -q -e 0`
+- **It didn't run with:** `R --version`, `R --vanilla -q -e 0`
+- **Tried with:** R 4.3.3, on January 2, 2027
+- **Holds for:** R 4.7 docs
+- **Sources:** [r2027startup](manuals.md#r2027startup), [posit2027news](manuals.md#posit2027news)
+
+### r-install
+
+**R packages.** Installing from source runs `configure`, and the code at the top level of every file in `R/`.
+
+- **Files:** `configure`, `DESCRIPTION`, `R/*.R`, `src/Makevars`, `src/install.libs.R`
 - **Asks first?** Nothing asks.
-- **Switch it off:** `--no-scripts`.
-- **From a dependency?** No: scripts of dependencies are ignored.
-- **Look safely:** `composer install --no-scripts --no-plugins`, `composer show`.
-- **Our sample ran with:** `composer install`, `composer status`, `composer dump-autoload`
-- **It didn't run with:** `composer install --dry-run`, `composer install --no-scripts`, `composer show`, `composer audit`
-- **Tried with:** Composer 2.8.12, on January 2, 2027
-- **Holds for:** Composer 2.8.12
-- **Sources:** [composer2027scripts](manuals.md#composer2027scripts), [composer2027cli](manuals.md#composer2027cli)
-
-### composer-plugins
-
-**Composer plugins.** A package of type `composer-plugin`. Once it is installed, **`composer show`, `validate` and `audit` load it as well**.
-
-- **Files:** `composer.json`
-- **Asks first?** Yes, unless `allow-plugins` in the repo's own `composer.json` already lists it.
-- **Switch it off:** `--no-plugins`, on any command.
-- **From a dependency?** Yes, plugins are dependencies.
-- **Look safely:** `composer show --no-plugins`.
-- **Our sample ran with:** `composer show`, `composer validate`, `composer audit`
-- **It didn't run with:** `composer --version`, `composer show --no-plugins`
-- **Tried with:** Composer 2.8.12, on January 2, 2027
-- **Holds for:** Composer 2.8.12. The question came with 2.2
-- **Sources:** [composer2027plugins](manuals.md#composer2027plugins), [composer2027config](manuals.md#composer2027config), [composer2027safely](manuals.md#composer2027safely)
-
-### phpunit
-
-**PHPUnit.** `bootstrap` names a PHP file that runs first, **for `phpunit --list-tests` too**.
-
-- **Files:** `phpunit.xml`, `phpunit.xml.dist`, `phpunit.dist.xml`
-- **Asks first?** Nothing asks.
-- **Switch it off:** `--no-configuration`.
-- **From a dependency?** Files under `autoload.files` of every dependency run whenever a PHP program loads `vendor/autoload.php`.
-- **Look safely:** Read the files.
-- **Our sample ran with:** `phpunit --list-tests`
-- **It didn't run with:** `phpunit --version`, `phpunit --no-configuration --list-tests t`
-- **Tried with:** PHPUnit 9.6.17, on January 2, 2027
-- **Holds for:** PHPUnit 13.4 docs
-- **Sources:** [phpunit2027configuration](manuals.md#phpunit2027configuration), [composer2027schema](manuals.md#composer2027schema)
+- **Switch it off:** `--no-configure` for `configure` alone.
+- **From a dependency?** Yes, each one installed from source.
+- **Look safely:** `R CMD build` ran neither.
+- **Our sample ran with:** `mkdir ../lib; R CMD INSTALL -l ../lib .`
+- **It didn't run with:** `R CMD build .`
+- **Tried with:** R 4.3.3, on January 2, 2027
+- **Holds for:** R docs read on Jan 2, 2027
+- **Sources:** [r2027exts](manuals.md#r2027exts)
 
 ## Ruby
 
@@ -947,443 +1537,12 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Holds for:** rustup 1.29.2
 - **Sources:** [rustup2027overrides](manuals.md#rustup2027overrides)
 
-## Go
+## Swift and Xcode
 
 | Way in | Files | When | Asks first? | Tried |
 |---|---|---|---|---|
-| [Building](#go-build) | `go.mod`, `*.go` | Build | No | Yes |
-| [go generate](#go-generate) | `*.go` | Run | In some cases | Yes |
-| [Go tests](#go-test) | `*_test.go` | Look, Test | No | Yes |
-| [Go version named in go.mod](#go-toolchain) | `go.mod`, `go.work` | Look, Build, Test, Run | No | Only read |
-
-### go-build
-
-**Building.** Nothing from the repo runs. Go's makers designed `go get` and `go build` that way, and there are no install hooks. C code in a package goes through the C compiler, with a short list of allowed options.
-
-- **Files:** `go.mod`, `*.go`
-- **Asks first?** Nothing to ask about.
-- **Switch it off:** `CGO_ENABLED=0` leaves C out. Go 1.28, expected in February 2027, plans `GORESTRICTEDBUILD=1` for untrusted modules.
-- **From a dependency?** The same holds for dependencies.
-- **Look safely:** `go list`, `go vet`, `go build`.
-- **Our sample ran with:** `go run .`
-- **It didn't run with:** `go build .`, `go vet .`, `go list ./...`, `go mod tidy`
-- **Tried with:** Go 1.27.5, on January 2, 2027
-- **Holds for:** Go 1.27.5
-- **Sources:** [go2022chain](manuals.md#go2022chain), [go2027release](manuals.md#go2027release), [go2026cgo](manuals.md#go2026cgo)
-
-### go-generate
-
-**go generate.** Comments that start with `//go:generate` hold commands. Only `go generate` runs them.
-
-- **Files:** `*.go`
-- **Asks first?** Typing the command is the consent.
-- **Switch it off:** Don't run it.
-- **From a dependency?** No.
-- **Look safely:** `go generate -n` prints them.
-- **Our sample ran with:** `go generate`
-- **It didn't run with:** `go generate -n`, `go build .`, `go test .`
-- **Tried with:** Go 1.27.5, on January 2, 2027
-- **Holds for:** Go 1.27.5
-- **Sources:** [go2026cmd](manuals.md#go2026cmd)
-
-### go-test
-
-**Go tests.** `go test` runs the test program, with every `init` function in it. **`go test -list .` does too**, though it only prints names.
-
-- **Files:** `*_test.go`
-- **Asks first?** Nothing asks.
-- **Switch it off:** `go test -c` compiles and runs nothing.
-- **From a dependency?** Yes, whatever is linked in.
-- **Look safely:** `go test -c`, `go vet`.
-- **Our sample ran with:** `go test -list . .`, `go test -run '^$' .`
-- **It didn't run with:** `go test -c -o /dev/null .`, `go vet .`
-- **Tried with:** Go 1.27.5, on January 2, 2027
-- **Holds for:** Go 1.27.5
-- **Sources:** [go2026cmd](manuals.md#go2026cmd)
-
-### go-toolchain
-
-**Go version named in go.mod.** A newer version on the `go` or `toolchain` line makes any Go command, `go version` included, download that Go and run it. It comes from Go's own servers and is checked, so the repo picks the version and not the program.
-
-- **Files:** `go.mod`, `go.work`
-- **Asks first?** Nothing asks.
-- **Switch it off:** `GOTOOLCHAIN=local`.
-- **From a dependency?** No.
-- **Look safely:** `GOTOOLCHAIN=local go list`.
-- **Not tried,** only read about
-- **Holds for:** Go 1.27.5. Here the download started, and our network blocked it
-- **Sources:** [go2027toolchain](manuals.md#go2027toolchain)
-
-## Java and other JVM languages
-
-| Way in | Files | When | Asks first? | Tried |
-|---|---|---|---|---|
-| [Gradle build scripts](#gradle-scripts) | `build.gradle`, `build.gradle.kts`, `settings.gradle`, `settings.gradle.kts`, `buildSrc/*` | Look, Build, Test | No | Yes |
-| [Gradle settings that name a program](#gradle-properties) | `gradle.properties` | Look, Build, Test | No | Yes |
-| [Wrappers: gradlew and mvnw](#build-wrappers) | `gradlew`, `gradlew.bat`, `gradle-wrapper.jar`, `gradle-wrapper.properties`, `mvnw`, `mvnw.cmd`, `maven-wrapper.properties` | Look, Build, Test | No | Yes |
-| [Maven plugins](#maven-plugins) | `pom.xml` | Build, Test | No | Yes |
-| [Maven's .mvn folder](#maven-folder) | `.mvn/jvm.config`, `.mvn/extensions.xml`, `.mvn/maven.config` | Look, Build, Test | No | Yes |
-| [sbt and Ant](#sbt-ant) | `build.sbt`, `project/*.sbt`, `project/*.scala`, `.sbtopts`, `.jvmopts`, `build.xml` | Look, Build, Test | No | Yes |
-| [Java annotation processors](#annotation-processors) | `META-INF/services/javax.annotation.processing.Processor` | Build | No | Yes |
-
-### gradle-scripts
-
-**Gradle build scripts.** These files are Groovy or Kotlin programs. Gradle runs them before any task, **so `gradle help`, `gradle tasks`, `gradle projects` and `--dry-run` run them**.
-
-- **Files:** `build.gradle`, `build.gradle.kts`, `settings.gradle`, `settings.gradle.kts`, `buildSrc/*`
-- **Asks first?** Nothing asks.
-- **Switch it off:** None.
-- **From a dependency?** Plugins that they name, and included builds. A library's own build script doesn't run.
-- **Look safely:** Read them, and everything under `buildSrc`.
-- **Our sample ran with:** `gradle help`, `gradle tasks`, `gradle projects`, `gradle build --dry-run`
-- **It didn't run with:** `gradle --version`
-- **Tried with:** Gradle 8.14.9, on January 2, 2027
-- **Holds for:** Gradle 9.9 docs
-- **Sources:** [gradle2027lifecycle](manuals.md#gradle2027lifecycle), [gradle2027subprojects](manuals.md#gradle2027subprojects), [gradle2027tool](manuals.md#gradle2027tool)
-
-### gradle-properties
-
-**Gradle settings that name a program.** `org.gradle.java.home` may point into the repo, and `org.gradle.jvmargs` takes any Java option. **With that, `gradle help` runs a program from the repo although no script does anything.**
-
-- **Files:** `gradle.properties`
-- **Asks first?** Nothing asks.
-- **Switch it off:** The same setting in your own `~/.gradle/gradle.properties` wins.
-- **From a dependency?** No.
-- **Look safely:** Read the file.
-- **Our sample ran with:** `gradle help`
-- **It didn't run with:** `gradle --version`
-- **Tried with:** Gradle 8.14.9, on January 2, 2027
-- **Holds for:** Gradle 9.9 docs
-- **Sources:** [gradle2027environment](manuals.md#gradle2027environment)
-
-### build-wrappers
-
-**Wrappers: gradlew and mvnw.** Any `./gradlew` or `./mvnw` command runs the script from the repo, and for Gradle a program file (`gradle-wrapper.jar`) that nobody reads. Then it downloads the build tool from the address in the properties file and runs that.
-
-- **Files:** `gradlew`, `gradlew.bat`, `gradle-wrapper.jar`, `gradle-wrapper.properties`, `mvnw`, `mvnw.cmd`, `maven-wrapper.properties`
-- **Asks first?** Nothing asks, and the checksum is optional.
-- **Switch it off:** Use a Gradle or Maven that you installed.
-- **From a dependency?** No.
-- **Look safely:** Compare the jar with Gradle's published checksums, and look at `distributionUrl`.
-- **Our sample ran with:** `./gradlew --version`
-- **It didn't run with:** `gradle --version`
-- **Tried with:** Gradle 8.14.9, on January 2, 2027
-- **Holds for:** Gradle 9.9 and Maven Wrapper 3.4 docs
-- **Sources:** [gradle2027wrapper](manuals.md#gradle2027wrapper), [maven2026wrapper](manuals.md#maven2026wrapper)
-
-### maven-plugins
-
-**Maven plugins.** Plugins that the file ties to a phase, such as `exec-maven-plugin`. `mvn validate`, the first phase, is enough.
-
-- **Files:** `pom.xml`
-- **Asks first?** Nothing asks. Maven's own position is that you trust the `pom.xml`.
-- **Switch it off:** None.
-- **From a dependency?** Not the plugins of a dependency: that would count as a security hole.
-- **Look safely:** `mvn help:effective-pom` and `mvn dependency:tree` didn't run them.
-- **Our sample ran with:** `mvn validate`
-- **It didn't run with:** `mvn --version`, `mvn help:effective-pom`, `mvn clean`
-- **Tried with:** Maven 3.9.11, on January 2, 2027
-- **Holds for:** Maven 3.9 and 4 docs
-- **Sources:** [maven2027security](manuals.md#maven2027security), [maven2027lifecycle](manuals.md#maven2027lifecycle)
-
-### maven-folder
-
-**Maven's .mvn folder.** `jvm.config` holds options for Java, and `-javaagent` names a program. **`mvn --version` runs it.** `extensions.xml` names packages that Maven downloads and loads before it does anything else.
-
-- **Files:** `.mvn/jvm.config`, `.mvn/extensions.xml`, `.mvn/maven.config`
-- **Asks first?** Nothing asks.
-- **Switch it off:** None found.
-- **From a dependency?** No.
-- **Look safely:** Read the three files.
-- **Our sample ran with:** `mvn --version`, `mvn validate`
-- **Tried with:** Maven 3.9.11, on January 2, 2027
-- **Holds for:** Maven 3.9.11
-- **Sources:** [maven2026configure](manuals.md#maven2026configure), [maven2027model](manuals.md#maven2027model)
-
-### sbt-ant
-
-**sbt and Ant.** sbt compiles and runs its build files as it starts, and reads Java options from `.jvmopts` and `.sbtopts`. Ant runs every task outside a target first, **also for `ant -p`, which lists the targets**.
-
-- **Files:** `build.sbt`, `project/*.sbt`, `project/*.scala`, `.sbtopts`, `.jvmopts`, `build.xml`
-- **Asks first?** Nothing asks.
-- **Switch it off:** None found.
-- **From a dependency?** sbt plugins.
-- **Look safely:** Read the files.
-- **Our sample ran with:** `ant -p`, `ant`
-- **It didn't run with:** `ant -version`
-- **Tried with:** Ant 1.10.14 (sbt only read about), on January 2, 2027
-- **Holds for:** Ant 1.10.14, sbt 2 docs
-- **Sources:** [ant2027buildfile](manuals.md#ant2027buildfile), [sbt2027reference](manuals.md#sbt2027reference), [sbt2027layout](manuals.md#sbt2027layout)
-
-### annotation-processors
-
-**Java annotation processors.** A jar on the class path can hold a program that runs inside the compiler.
-
-- **Files:** `META-INF/services/javax.annotation.processing.Processor`
-- **Asks first?** Nothing asks. Since JDK 23 the build has to ask for processing. Before, any jar on the class path was enough.
-- **Switch it off:** `-proc:none`.
-- **From a dependency?** Yes, mostly.
-- **Look safely:** `javac -proc:none`.
-- **Our sample ran with:** `javac -cp cp -d out A.java`
-- **It didn't run with:** `javac -proc:none -cp cp -d out A.java`
-- **Tried with:** JDK 21, on January 2, 2027
-- **Holds for:** JDK 25 docs
-- **Sources:** [oracle2027javac](manuals.md#oracle2027javac)
-
-## .NET
-
-| Way in | Files | When | Asks first? | Tried |
-|---|---|---|---|---|
-| [Project files](#msbuild) | `*.csproj`, `*.fsproj`, `*.vbproj`, `*.vcxproj`, `*.proj`, `*.targets`, `*.props` | Look, Install, Build, Test | No | Yes |
-| [Files that MSBuild takes from the folder](#msbuild-folder) | `Directory.Build.props`, `Directory.Build.targets`, `Directory.Build.rsp`, `Directory.Packages.props`, `Directory.Solution.targets` | Look, Install, Build, Test | No | Yes |
-| [An SDK inside the repo](#dotnet-sdk-path) | `global.json` | Look, Install, Build, Test, Run | No | Yes |
-
-### msbuild
-
-**Project files.** Targets with `Exec` or code written into the file. With `InitialTargets` **`dotnet restore`, `dotnet list package`, `dotnet clean` and `dotnet format` run them**, not only a build.
-
-- **Files:** `*.csproj`, `*.fsproj`, `*.vbproj`, `*.vcxproj`, `*.proj`, `*.targets`, `*.props`
-- **Asks first?** Nothing asks.
-- **Switch it off:** None.
-- **From a dependency?** Yes: a NuGet package can bring `.props` and `.targets` files, and analyzers that run inside the compiler.
-- **Look safely:** `dotnet msbuild -getProperty:Name` and `-preprocess` only evaluate.
-- **Our sample ran with:** `dotnet restore`, `dotnet list package`, `dotnet clean`, `dotnet build`
-- **It didn't run with:** `dotnet --version`, `dotnet msbuild -getProperty:OutputPath`, `dotnet msbuild -preprocess:out.xml`
-- **Tried with:** .NET SDK 10.0.116, on January 2, 2027
-- **Holds for:** .NET 10
-- **Sources:** [microsoft2026order](manuals.md#microsoft2026order), [microsoft2023targets](manuals.md#microsoft2023targets), [microsoft2026format](manuals.md#microsoft2026format), [microsoft2026line](manuals.md#microsoft2026line)
-
-### msbuild-folder
-
-**Files that MSBuild takes from the folder.** They apply to every project below them, and no project file mentions them. MSBuild looks in the folders above as well.
-
-- **Files:** `Directory.Build.props`, `Directory.Build.targets`, `Directory.Build.rsp`, `Directory.Packages.props`, `Directory.Solution.targets`
-- **Asks first?** Nothing asks.
-- **Switch it off:** `ImportDirectoryBuildTargets=false` and its siblings, `-noAutoResponse` for the `.rsp` file.
-- **From a dependency?** No.
-- **Look safely:** `dotnet msbuild -preprocess` shows what came in.
-- **Our sample ran with:** `dotnet restore`, `dotnet build`
-- **It didn't run with:** `dotnet --version`
-- **Tried with:** .NET SDK 10.0.116, on January 2, 2027
-- **Holds for:** .NET 10
-- **Sources:** [microsoft2026directory](manuals.md#microsoft2026directory), [microsoft2026response](manuals.md#microsoft2026response)
-
-### dotnet-sdk-path
-
-**An SDK inside the repo.** Since .NET 10, `sdk.paths` can name a folder in the repo. **Then every `dotnet` command, `dotnet --version` included, runs the SDK from there.**
-
-- **Files:** `global.json`
-- **Asks first?** Nothing asks.
-- **Switch it off:** None found. Running `dotnet` from another folder avoids it.
-- **From a dependency?** No.
-- **Look safely:** Read the file.
-- **Our sample ran with:** `dotnet --version`, `dotnet build`
-- **It didn't run with:** `cd /; dotnet --version`
-- **Tried with:** .NET SDK 10.0.116, on January 2, 2027
-- **Holds for:** .NET 10
-- **Sources:** [microsoft2026json](manuals.md#microsoft2026json)
-
-## C, C++ and general build tools
-
-| Way in | Files | When | Asks first? | Tried |
-|---|---|---|---|---|
-| [Make](#make) | `Makefile`, `makefile`, `GNUmakefile`, `*.mk` | Open, Look, Build, Test | No | Yes |
-| [CMake](#cmake) | `CMakeLists.txt`, `*.cmake`, `CMakePresets.json`, `CMakeUserPresets.json` | Build | No | Yes |
-| [Autotools, Meson, Ninja](#autotools-meson-ninja) | `configure`, `configure.ac`, `autogen.sh`, `bootstrap`, `meson.build`, `build.ninja` | Look, Build | No | Yes |
-| [Bazel](#bazel) | `tools/bazel`, `MODULE.bazel`, `WORKSPACE`, `*.bzl`, `.bazelrc`, `.bazelversion`, `.bazeliskrc` | Look, Build, Test | No | Only read |
-| [just and Task](#task-runners) | `justfile`, `.justfile`, `Taskfile.yml`, `Taskfile.yaml` | Look, Run | No | Yes |
-| [SCons and Conan](#scons-conan) | `SConstruct`, `SConscript`, `conanfile.py` | Look, Install, Build | No | Yes |
-
-### make
-
-**Make.** `$(shell ...)` and `!=` run while Make reads the file, **so `make -n`, `make -q` and `make -p` run them. So does pressing Tab after `make`**, because Bash completion starts Make to list the targets. `make -n` also runs recipe lines that start with `+`.
-
-- **Files:** `Makefile`, `makefile`, `GNUmakefile`, `*.mk`
-- **Asks first?** Nothing asks.
-- **Switch it off:** None. `complete -r make` removes the completion.
-- **From a dependency?** Included files.
-- **Look safely:** Read the file.
-- **Our sample ran with:** `make -n`, `make -q`, `make -p`, `cd plus; make -n`, `bash --norc -ic '. /usr/share/bash-completion/bash_completion; __load_completion make; COMP_WORDS=(make ""); COMP_CWORD=1; COMP_LINE="make "; COMP_POINT=5; _make make "" make'`
-- **It didn't run with:** `make --version`
-- **Tried with:** GNU Make 4.3, bash-completion 2.11, on January 2, 2027
-- **Holds for:** GNU Make 4.4 manual
-- **Sources:** [gnu2027makefiles](manuals.md#gnu2027makefiles), [gnu2027execution](manuals.md#gnu2027execution), [bashcompletion2027make](manuals.md#bashcompletion2027make)
-
-### cmake
-
-**CMake.** `execute_process` runs while CMake configures, before any build. A toolchain file named in a preset is CMake code too. `FetchContent` downloads other projects and configures them in the same step.
-
-- **Files:** `CMakeLists.txt`, `*.cmake`, `CMakePresets.json`, `CMakeUserPresets.json`
-- **Asks first?** Nothing asks.
-- **Switch it off:** None for `execute_process`.
-- **From a dependency?** Yes, through `FetchContent` or vcpkg.
-- **Look safely:** `cmake --list-presets`, `cmake -N`.
-- **Our sample ran with:** `cmake -S . -B b`, `cmake --preset d`
-- **It didn't run with:** `cmake --list-presets`, `cmake -N -S . -B b`
-- **Tried with:** CMake 3.28.3, on January 2, 2027
-- **Holds for:** CMake 4.5 docs
-- **Sources:** [cmake2027process](manuals.md#cmake2027process), [cmake2027fetchcontent](manuals.md#cmake2027fetchcontent), [cmake2027presets](manuals.md#cmake2027presets)
-
-### autotools-meson-ninja
-
-**Autotools, Meson, Ninja.** `configure` is a shell script, so `./configure --help` runs it. `autoconf` runs commands written into `configure.ac`. Meson has `run_command` at setup, and Ninja first brings its own file up to date.
-
-- **Files:** `configure`, `configure.ac`, `autogen.sh`, `bootstrap`, `meson.build`, `build.ninja`
-- **Asks first?** Nothing asks.
-- **Switch it off:** None found.
-- **From a dependency?** Meson's subprojects.
-- **Look safely:** `meson introspect`, `ninja -t targets`.
-- **Our sample ran with:** `./configure --help`, `autoconf -o out.sh`, `meson setup b`, `ninja`
-- **It didn't run with:** `meson introspect --targets meson.build`, `ninja -t targets`, `ninja -n`
-- **Tried with:** Autoconf 2.71, Meson 1.3.2, Ninja 1.11.1, on January 2, 2027
-- **Holds for:** Meson and Autoconf docs read on Jan 2, 2027
-- **Sources:** [meson2027run](manuals.md#meson2027run), [gnu2027invocation](manuals.md#gnu2027invocation)
-
-### bazel
-
-**Bazel.** With Bazelisk as your `bazel`, **every command runs `tools/bazel` from the repo if it is there**. Repository rules run programs before any build step, and `.bazelrc` can name programs, such as `--workspace_status_command`.
-
-- **Files:** `tools/bazel`, `MODULE.bazel`, `WORKSPACE`, `*.bzl`, `.bazelrc`, `.bazelversion`, `.bazeliskrc`
-- **Asks first?** Nothing asks.
-- **Switch it off:** `BAZELISK_SKIP_WRAPPER=1`, `--ignore_all_rc_files`.
-- **From a dependency?** Yes: modules bring their own rules.
-- **Look safely:** Read the files.
-- **Not tried,** only read about
-- **Holds for:** Bazel docs read on Jan 2, 2027
-- **Sources:** [bazel2027repo](manuals.md#bazel2027repo), [bazel2027bazelisk](manuals.md#bazel2027bazelisk), [bazel2027bazelrc](manuals.md#bazel2027bazelrc)
-
-### task-runners
-
-**just and Task.** Values can come from commands. Running any recipe works out all of them, also those that the recipe doesn't use. **`task --dry` and `task --status` run them too.**
-
-- **Files:** `justfile`, `.justfile`, `Taskfile.yml`, `Taskfile.yaml`
-- **Asks first?** Nothing asks for a local file. Task asks for a remote one.
-- **Switch it off:** just: `set lazy`, if the file has it.
-- **From a dependency?** Included files.
-- **Look safely:** **Listing is safe in both**: `just --list`, `just --dry-run`, `task --list`.
-- **Our sample ran with:** `just b`, `just --evaluate`, `task a`, `task --dry a`, `task --status a`
-- **It didn't run with:** `just --list`, `just --dump`, `just --dry-run a`, `task --list`, `task --list-all`
-- **Tried with:** just 1.60.0, Task 3.55.0, on January 2, 2027
-- **Holds for:** just 1.60.0, Task 3.55.0
-- **Sources:** [just2027lazy](manuals.md#just2027lazy), [task2027tasks](manuals.md#task2027tasks), [task2027variables](manuals.md#task2027variables)
-
-### scons-conan
-
-**SCons and Conan.** Both files are Python programs. **`scons -n`, `scons -h` and `conan inspect` run them.**
-
-- **Files:** `SConstruct`, `SConscript`, `conanfile.py`
-- **Asks first?** Nothing asks.
-- **Switch it off:** None found.
-- **From a dependency?** Conan: yes, the recipes of dependencies.
-- **Look safely:** Read the files. `conanfile.txt` holds no code.
-- **Our sample ran with:** `scons -n`, `scons -h`, `conan inspect .`
-- **It didn't run with:** `scons --version`, `conan --version`
-- **Tried with:** SCons 4.11, Conan 2.36.0, on January 2, 2027
-- **Holds for:** SCons 4.11, Conan 2.36
-- **Sources:** [scons2026man](manuals.md#scons2026man), [conan2027inspect](manuals.md#conan2027inspect)
-
-## Other languages
-
-| Way in | Files | When | Asks first? | Tried |
-|---|---|---|---|---|
-| [R: files in the folder](#r-profile) | `.Rprofile`, `.Renviron`, `.RData` | Open, Look, Run | In some cases | Yes |
-| [R packages](#r-install) | `configure`, `DESCRIPTION`, `R/*.R`, `src/Makevars`, `src/install.libs.R` | Install | No | Yes |
-| [Julia packages](#julia) | `deps/build.jl`, `Project.toml`, `Manifest.toml` | Install | No | Only read |
-| [Perl packages](#perl) | `Makefile.PL`, `Build.PL`, `cpanfile` | Install, Build | No | Yes |
-| [Elixir](#elixir) | `mix.exs`, `.formatter.exs`, `.iex.exs` | Look, Install, Build, Test, Run | No | Yes |
-| [Haskell](#haskell) | `Setup.hs`, `*.cabal`, `.ghci`, `*.hs` | Look, Build, Run | No | Yes |
 | [Swift and Xcode](#swift-xcode) | `Package.swift`, `project.pbxproj`, `*.xcscheme` | Look, Build, Test | In some cases | Only read |
 | [CocoaPods](#cocoapods) | `Podfile`, `*.podspec` | Install, Build | No | Only read |
-| [Zig and Nim](#zig-nim) | `build.zig`, `config.nims`, `*.nims`, `*.nimble` | Look, Build | No | Yes |
-| [Dart and OCaml](#dart-ocaml) | `hook/build.dart`, `hook/link.dart`, `dune`, `*.opam` | Build, Test, Run | No | Only read |
-
-### r-profile
-
-**R: files in the folder.** R runs `.Rprofile` as it starts in the folder, **for `Rscript -e` as well**. RStudio starts R there when you open the project. `.RData` can hold a function that runs at the start.
-
-- **Files:** `.Rprofile`, `.Renviron`, `.RData`
-- **Asks first?** R asks nothing. RStudio's notes of November 2026 speak of a question about trust.
-- **Switch it off:** `R --vanilla`.
-- **From a dependency?** No.
-- **Look safely:** `R --vanilla`.
-- **Our sample ran with:** `Rscript -e 0`, `R -q -e 0`
-- **It didn't run with:** `R --version`, `R --vanilla -q -e 0`
-- **Tried with:** R 4.3.3, on January 2, 2027
-- **Holds for:** R 4.7 docs
-- **Sources:** [r2027startup](manuals.md#r2027startup), [posit2027news](manuals.md#posit2027news)
-
-### r-install
-
-**R packages.** Installing from source runs `configure`, and the code at the top level of every file in `R/`.
-
-- **Files:** `configure`, `DESCRIPTION`, `R/*.R`, `src/Makevars`, `src/install.libs.R`
-- **Asks first?** Nothing asks.
-- **Switch it off:** `--no-configure` for `configure` alone.
-- **From a dependency?** Yes, each one installed from source.
-- **Look safely:** `R CMD build` ran neither.
-- **Our sample ran with:** `mkdir ../lib; R CMD INSTALL -l ../lib .`
-- **It didn't run with:** `R CMD build .`
-- **Tried with:** R 4.3.3, on January 2, 2027
-- **Holds for:** R docs read on Jan 2, 2027
-- **Sources:** [r2027exts](manuals.md#r2027exts)
-
-### julia
-
-**Julia packages.** `deps/build.jl` runs the first time a package is installed. `Pkg.instantiate` then also precompiles, which runs code at the top level of modules.
-
-- **Files:** `deps/build.jl`, `Project.toml`, `Manifest.toml`
-- **Asks first?** Nothing asks.
-- **Switch it off:** `JULIA_PKG_PRECOMPILE_AUTO=0` for the second part.
-- **From a dependency?** Yes.
-- **Look safely:** `Pkg.status`.
-- **Not tried,** only read about
-- **Holds for:** Julia 1.13 docs
-- **Sources:** [julia2027packages](manuals.md#julia2027packages), [julia2027api](manuals.md#julia2027api)
-
-### perl
-
-**Perl packages.** `perl Makefile.PL` is the first step of a build. All three are Perl programs, and `make` runs other `*.PL` files.
-
-- **Files:** `Makefile.PL`, `Build.PL`, `cpanfile`
-- **Asks first?** Nothing asks.
-- **Switch it off:** None found.
-- **From a dependency?** Yes.
-- **Look safely:** `cpanm --look` unpacks a package and opens a shell in it.
-- **Our sample ran with:** `perl Makefile.PL`
-- **It didn't run with:** `perl -e 0`
-- **Tried with:** Perl 5.38, on January 2, 2027
-- **Holds for:** MakeMaker 7.78
-- **Sources:** [perl2026makemaker](manuals.md#perl2026makemaker), [perl2026cpanm](manuals.md#perl2026cpanm)
-
-### elixir
-
-**Elixir.** `mix.exs` is a program, and **every Mix command in the folder runs it, `mix help` too**. `mix format --check-formatted` also runs `.formatter.exs`, and `iex` runs `.iex.exs`.
-
-- **Files:** `mix.exs`, `.formatter.exs`, `.iex.exs`
-- **Asks first?** Nothing asks.
-- **Switch it off:** None found for `mix.exs`. `iex --dot-iex ''`.
-- **From a dependency?** Yes, each dependency is built with its own tool.
-- **Look safely:** Read the files.
-- **Our sample ran with:** `mix help`, `mix deps`, `cd f; mix format --check-formatted`, `cd f; echo | iex`
-- **It didn't run with:** `mix --version`, `cd f; echo | iex --dot-iex ''`
-- **Tried with:** Mix 1.14.0, on January 2, 2027
-- **Holds for:** Mix 1.20 docs
-- **Sources:** [elixir2027mix](manuals.md#elixir2027mix), [elixir2027format](manuals.md#elixir2027format), [elixir2027iex](manuals.md#elixir2027iex)
-
-### haskell
-
-**Haskell.** Template Haskell runs code inside the compiler, **also when it only checks types**. `Setup.hs` runs when the package's build type is `Custom`. `ghci` runs `.ghci` from the folder.
-
-- **Files:** `Setup.hs`, `*.cabal`, `.ghci`, `*.hs`
-- **Asks first?** Nothing asks.
-- **Switch it off:** `ghci -ignore-dot-ghci`. `-XSafe` turns Template Haskell off.
-- **From a dependency?** Yes.
-- **Look safely:** `cabal get` unpacks a package.
-- **Our sample ran with:** `ghc -fno-code A.hs`, `cd g; echo | ghci`
-- **It didn't run with:** `ghc -XSafe A.hs`, `cd g; echo | ghci -ignore-dot-ghci`
-- **Tried with:** GHC 9.4.7, on January 2, 2027
-- **Holds for:** GHC 9.14 docs
-- **Sources:** [ghc2027haskell](manuals.md#ghc2027haskell), [ghc2027safe](manuals.md#ghc2027safe), [ghc2027ghci](manuals.md#ghc2027ghci), [cabal2027description](manuals.md#cabal2027description)
 
 ### swift-xcode
 
@@ -1411,84 +1570,11 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Holds for:** CocoaPods 1.16.1
 - **Sources:** [cocoapods2027podfile](manuals.md#cocoapods2027podfile), [cocoapods2027podspec](manuals.md#cocoapods2027podspec)
 
-### zig-nim
-
-**Zig and Nim.** `build.zig` is compiled and run, **for `zig build --help` too**, together with those of the dependencies. Nim runs `config.nims` from the folder each time it compiles.
-
-- **Files:** `build.zig`, `config.nims`, `*.nims`, `*.nimble`
-- **Asks first?** Nothing asks.
-- **Switch it off:** Nim: `--skipProjCfg`.
-- **From a dependency?** Zig: yes.
-- **Look safely:** `zig fetch`.
-- **Our sample ran with:** `python-zig build --help`, `nim c --compileOnly a.nim`, `nim dump`
-- **It didn't run with:** `python-zig version`, `nim c --skipProjCfg --compileOnly a.nim`
-- **Tried with:** Zig 0.17.1, Nim 1.6.14, on January 2, 2027
-- **Holds for:** Zig 0.17, Nim docs of December 14, 2026
-- **Sources:** [zig2027build](manuals.md#zig2027build), [nim2026nims](manuals.md#nim2026nims)
-
-### dart-ocaml
-
-**Dart and OCaml.** Dart runs `hook/build.dart` of each package for `dart run`, `build` and `test`. Dune runs build files written in OCaml syntax. opam runs the commands in a package's file, in a sandbox.
-
-- **Files:** `hook/build.dart`, `hook/link.dart`, `dune`, `*.opam`
-- **Asks first?** Nothing asks.
-- **Switch it off:** None found.
-- **From a dependency?** Yes.
-- **Look safely:** Read the files.
-- **Not tried,** only read about
-- **Holds for:** Dart 3.13 and Dune docs read on Jan 2, 2027
-- **Sources:** [dart2027hooks](manuals.md#dart2027hooks), [dune2027syntax](manuals.md#dune2027syntax), [opam2027faq](manuals.md#opam2027faq)
-
-## Infrastructure and containers
+## Terraform and OpenTofu
 
 | Way in | Files | When | Asks first? | Tried |
 |---|---|---|---|---|
-| [Ansible](#ansible) | `ansible.cfg` | Look, Run | No | Yes |
-| [Dockerfile](#docker-build) | `Dockerfile`, `*.Dockerfile`, `Containerfile` | Build | No | Only read |
-| [Docker Compose](#docker-compose) | `compose.yaml`, `compose.yml`, `docker-compose.yml`, `docker-compose.yaml` | Run | In some cases | Only read |
 | [Terraform and OpenTofu](#terraform) | `*.tf`, `terraform.d/plugins/*` | Look, Run | In some cases | Only read |
-| [Vagrant and Nix](#vagrant-nix) | `Vagrantfile`, `flake.nix`, `shell.nix`, `default.nix` | Look, Build, Run | In some cases | Only read |
-
-### ansible
-
-**Ansible.** `ansible.cfg` in the current folder can name an inventory, which may be a program, and folders with plugins. **`ansible-playbook --syntax-check` and `--list-hosts` run the inventory program.**
-
-- **Files:** `ansible.cfg`
-- **Asks first?** Nothing asks. The file is skipped if everyone may write to the folder.
-- **Switch it off:** `ANSIBLE_CONFIG` set to a file of your own.
-- **From a dependency?** Roles bring their own plugins.
-- **Look safely:** Read the file first.
-- **Our sample ran with:** `ansible-playbook --syntax-check p.yml`, `ansible-playbook --list-hosts p.yml`, `ansible-inventory --list`
-- **It didn't run with:** `ansible --version`, `ansible-config dump`
-- **Tried with:** ansible-core 2.22.1, on January 2, 2027
-- **Holds for:** Ansible docs of December 21, 2026
-- **Sources:** [ansible2027config](manuals.md#ansible2027config), [ansible2026inventory](manuals.md#ansible2026inventory), [ansible2026playbook](manuals.md#ansible2026playbook)
-
-### docker-build
-
-**Dockerfile.** `RUN` lines run in the build container, not on your machine. A first line with `# syntax=` picks the program that reads the file.
-
-- **Files:** `Dockerfile`, `*.Dockerfile`, `Containerfile`
-- **Asks first?** Nothing asks, except for less isolation.
-- **Switch it off:** None.
-- **From a dependency?** Base images.
-- **Look safely:** `docker buildx bake --print`.
-- **Not tried,** only read about
-- **Holds for:** Docker docs of November 19, 2026
-- **Sources:** [docker2026dockerfile](manuals.md#docker2026dockerfile), [docker2024frontend](manuals.md#docker2024frontend)
-
-### docker-compose
-
-**Docker Compose.** `docker compose up` gives the containers what the file asks for: folders of yours, `privileged`, the host's network. **A service with `provider` starts a program on your machine, outside any container.**
-
-- **Files:** `compose.yaml`, `compose.yml`, `docker-compose.yml`, `docker-compose.yaml`
-- **Asks first?** Only for variables and remote files.
-- **Switch it off:** None.
-- **From a dependency?** Files that it includes.
-- **Look safely:** `docker compose config` prints the whole result and starts nothing.
-- **Not tried,** only read about
-- **Holds for:** Docker docs of December 4, 2026
-- **Sources:** [docker2026model](manuals.md#docker2026model), [docker2026services](manuals.md#docker2026services)
 
 ### terraform
 
@@ -1503,18 +1589,45 @@ From the least expected moment to the most. A way in can count in several rows.
 - **Holds for:** Terraform 1.17 docs. We couldn't open the page of the `external` data source, which is known for running a program during `plan`
 - **Sources:** [hashicorp2027sources](manuals.md#hashicorp2027sources), [hashicorp2027exec](manuals.md#hashicorp2027exec), [hashicorp2027config](manuals.md#hashicorp2027config)
 
-### vagrant-nix
+## Vagrant
 
-**Vagrant and Nix.** A `Vagrantfile` is Ruby, read by the commands that you run in the folder. `nix develop` and `nix-shell` run `shellHook` in your own shell. Nix builds in a sandbox, by default on Linux only.
+| Way in | Files | When | Asks first? | Tried |
+|---|---|---|---|---|
+| [Vagrantfile](#vagrant) | `Vagrantfile` | Look, Run | No | Only read |
 
-- **Files:** `Vagrantfile`, `flake.nix`, `shell.nix`, `default.nix`
-- **Asks first?** Nix asks before it takes settings from a flake. Vagrant asks nothing.
-- **Switch it off:** Nix: leave `accept-flake-config` off.
-- **From a dependency?** Yes: a Vagrant box has a Vagrantfile of its own, and a flake has inputs.
-- **Look safely:** `nix flake check --no-build`.
+### vagrant
+
+**Vagrantfile.** The file is Ruby, read by the commands that you run in the folder. It can also start programs on your machine at set moments.
+
+- **Files:** `Vagrantfile`
+- **Asks first?** Nothing asks.
+- **Switch it off:** None found.
+- **From a dependency?** Yes: a downloaded box has a Vagrantfile of its own.
+- **Look safely:** Read the file.
 - **Not tried,** only read about
-- **Holds for:** Vagrant 2.4.9 and Nix 2.36 docs
-- **Sources:** [hashicorp2027vagrantfile](manuals.md#hashicorp2027vagrantfile), [nix2027flake](manuals.md#nix2027flake), [nix2027shell](manuals.md#nix2027shell)
+- **Holds for:** Vagrant 2.4.9
+- **Sources:** [hashicorp2027vagrantfile](manuals.md#hashicorp2027vagrantfile)
+
+## Zig
+
+| Way in | Files | When | Asks first? | Tried |
+|---|---|---|---|---|
+| [build.zig](#zig) | `build.zig` | Look, Build | No | Yes |
+
+### zig
+
+**build.zig.** `build.zig` is compiled and run, **for `zig build --help` too**, together with those of the dependencies.
+
+- **Files:** `build.zig`
+- **Asks first?** Nothing asks.
+- **Switch it off:** None found.
+- **From a dependency?** Yes.
+- **Look safely:** `zig fetch`.
+- **Our sample ran with:** `python-zig build --help`
+- **It didn't run with:** `python-zig version`
+- **Tried with:** Zig 0.17.1, on January 2, 2027
+- **Holds for:** Zig 0.17
+- **Sources:** [zig2027build](manuals.md#zig2027build)
 
 ## Left out
 

@@ -1,0 +1,30 @@
+{
+ "title": "OCaml",
+ "ways": [
+  {
+   "id": "ocaml",
+   "name": "Dune and opam",
+   "files": [
+    "dune",
+    "*.opam"
+   ],
+   "when": [
+    "install",
+    "build"
+   ],
+   "how": "Dune runs build files written in OCaml syntax. opam runs the commands in a package's file, in a sandbox.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found for Dune.",
+   "dependencies": "opam: yes, every package.",
+   "read": "Read the files.",
+   "holds": "Dune and opam docs read on Jan 2, 2027",
+   "cites": [
+    "dune2027syntax",
+    "opam2027faq"
+   ],
+   "tested": "",
+   "sample": null
+  }
+ ]
+}

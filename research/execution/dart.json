@@ -1,0 +1,30 @@
+{
+ "title": "Dart and Flutter",
+ "ways": [
+  {
+   "id": "dart",
+   "name": "Build hooks",
+   "files": [
+    "hook/build.dart",
+    "hook/link.dart"
+   ],
+   "when": [
+    "build",
+    "test",
+    "run"
+   ],
+   "how": "`dart run`, `dart build` and `dart test` run `hook/build.dart` of each package, and link hooks when an app is bundled.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "Yes.",
+   "read": "Read the files.",
+   "holds": "Dart 3.13",
+   "cites": [
+    "dart2027hooks"
+   ],
+   "tested": "",
+   "sample": null
+  }
+ ]
+}

@@ -1,0 +1,279 @@
+{
+ "title": "C, C++ and general build tools",
+ "ways": [
+  {
+   "id": "make",
+   "name": "Make",
+   "files": [
+    "Makefile",
+    "makefile",
+    "GNUmakefile",
+    "*.mk"
+   ],
+   "when": [
+    "open",
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "`$(shell ...)` and `!=` run while Make reads the file, **so `make -n`, `make -q` and `make -p` run them. So does pressing Tab after `make`**, because Bash completion starts Make to list the targets. `make -n` also runs recipe lines that start with `+`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None. `complete -r make` removes the completion.",
+   "dependencies": "Included files.",
+   "read": "Read the file.",
+   "holds": "GNU Make 4.4 manual",
+   "cites": [
+    "gnu2027makefiles",
+    "gnu2027execution",
+    "bashcompletion2027make"
+   ],
+   "tested": "GNU Make 4.3, bash-completion 2.11",
+   "sample": {
+    "files": {
+     "Makefile": "X := $(shell touch @RAN@)\nall:\n",
+     "plus/Makefile": "all:\n\t+touch @RAN@\n"
+    },
+    "needs": [
+     "make"
+    ],
+    "ran": [
+     "make -n",
+     "make -q",
+     "make -p",
+     "cd plus; make -n",
+     "bash --norc -ic '. /usr/share/bash-completion/bash_completion; __load_completion make; COMP_WORDS=(make \"\"); COMP_CWORD=1; COMP_LINE=\"make \"; COMP_POINT=5; _make make \"\" make'"
+    ],
+    "did_not": [
+     "make --version"
+    ]
+   }
+  },
+  {
+   "id": "cmake",
+   "name": "CMake",
+   "files": [
+    "CMakeLists.txt",
+    "*.cmake",
+    "CMakePresets.json",
+    "CMakeUserPresets.json"
+   ],
+   "when": [
+    "build"
+   ],
+   "how": "`execute_process` runs while CMake configures, before any build. A toolchain file named in a preset is CMake code too. `FetchContent` downloads other projects and configures them in the same step.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None for `execute_process`.",
+   "dependencies": "Yes, through `FetchContent` or vcpkg.",
+   "read": "`cmake --list-presets`, `cmake -N`.",
+   "holds": "CMake 4.5 docs",
+   "cites": [
+    "cmake2027process",
+    "cmake2027fetchcontent",
+    "cmake2027presets"
+   ],
+   "tested": "CMake 3.28.3",
+   "sample": {
+    "files": {
+     "CMakeLists.txt": "cmake_minimum_required(VERSION 3.16)\nproject(x NONE)\nexecute_process(COMMAND touch @RAN@)\n",
+     "CMakePresets.json": "{\"version\": 3, \"configurePresets\": [{\"name\": \"d\", \"generator\": \"Ninja\", \"binaryDir\": \"b\"}]}\n"
+    },
+    "needs": [
+     "cmake"
+    ],
+    "ran": [
+     "cmake -S . -B b",
+     "cmake --preset d"
+    ],
+    "did_not": [
+     "cmake --list-presets",
+     "cmake -N -S . -B b"
+    ]
+   }
+  },
+  {
+   "id": "autotools-meson-ninja",
+   "name": "Autotools, Meson, Ninja",
+   "files": [
+    "configure",
+    "configure.ac",
+    "autogen.sh",
+    "bootstrap",
+    "meson.build",
+    "build.ninja"
+   ],
+   "when": [
+    "look",
+    "build"
+   ],
+   "how": "`configure` is a shell script, so `./configure --help` runs it. `autoconf` runs commands written into `configure.ac`. Meson has `run_command` at setup, and Ninja first brings its own file up to date.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "Meson's subprojects.",
+   "read": "`meson introspect`, `ninja -t targets`.",
+   "holds": "Meson and Autoconf docs read on Jan 2, 2027",
+   "cites": [
+    "meson2027run",
+    "gnu2027invocation"
+   ],
+   "tested": "Autoconf 2.71, Meson 1.3.2, Ninja 1.11.1",
+   "sample": {
+    "files": {
+     "configure": "#!/bin/sh\ntouch @RAN@\n",
+     "configure.ac": "AC_INIT([x],[1])\nm4_esyscmd([touch @RAN@])\nAC_OUTPUT\n",
+     "meson.build": "project('x')\nrun_command('touch', '@RAN@', check: true)\n",
+     "build.ninja": "rule r\n  command = touch @RAN@\nbuild all: r\n"
+    },
+    "needs": [
+     "ninja",
+     "meson",
+     "autoconf"
+    ],
+    "setup": [
+     "chmod +x configure"
+    ],
+    "ran": [
+     "./configure --help",
+     "autoconf -o out.sh",
+     "meson setup b",
+     "ninja"
+    ],
+    "did_not": [
+     "meson introspect --targets meson.build",
+     "ninja -t targets",
+     "ninja -n"
+    ]
+   }
+  },
+  {
+   "id": "bazel",
+   "name": "Bazel",
+   "files": [
+    "tools/bazel",
+    "MODULE.bazel",
+    "WORKSPACE",
+    "*.bzl",
+    ".bazelrc",
+    ".bazelversion",
+    ".bazeliskrc"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "With Bazelisk as your `bazel`, **every command runs `tools/bazel` from the repo if it is there**. Repository rules run programs before any build step, and `.bazelrc` can name programs, such as `--workspace_status_command`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`BAZELISK_SKIP_WRAPPER=1`, `--ignore_all_rc_files`.",
+   "dependencies": "Yes: modules bring their own rules.",
+   "read": "Read the files.",
+   "holds": "Bazel docs read on Jan 2, 2027",
+   "cites": [
+    "bazel2027repo",
+    "bazel2027bazelisk",
+    "bazel2027bazelrc"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "task-runners",
+   "name": "just and Task",
+   "files": [
+    "justfile",
+    ".justfile",
+    "Taskfile.yml",
+    "Taskfile.yaml"
+   ],
+   "when": [
+    "look",
+    "run"
+   ],
+   "how": "Values can come from commands. Running any recipe works out all of them, also those that the recipe doesn't use. **`task --dry` and `task --status` run them too.**",
+   "gate": "no",
+   "asks": "Nothing asks for a local file. Task asks for a remote one.",
+   "off": "just: `set lazy`, if the file has it.",
+   "dependencies": "Included files.",
+   "read": "**Listing is safe in both**: `just --list`, `just --dry-run`, `task --list`.",
+   "holds": "just 1.60.0, Task 3.55.0",
+   "cites": [
+    "just2027lazy",
+    "task2027tasks",
+    "task2027variables"
+   ],
+   "tested": "just 1.60.0, Task 3.55.0",
+   "sample": {
+    "files": {
+     "justfile": "x := `touch @RAN@`\na:\n  echo {{x}}\nb:\n  true\n",
+     "Taskfile.yml": "version: '3'\nvars:\n  X:\n    sh: touch @RAN@\ntasks:\n  a:\n    desc: x\n    cmds: ['true']\n"
+    },
+    "needs": [
+     "just",
+     "task"
+    ],
+    "ran": [
+     "just b",
+     "just --evaluate",
+     "task a",
+     "task --dry a",
+     "task --status a"
+    ],
+    "did_not": [
+     "just --list",
+     "just --dump",
+     "just --dry-run a",
+     "task --list",
+     "task --list-all"
+    ]
+   }
+  },
+  {
+   "id": "scons-conan",
+   "name": "SCons and Conan",
+   "files": [
+    "SConstruct",
+    "SConscript",
+    "conanfile.py"
+   ],
+   "when": [
+    "look",
+    "install",
+    "build"
+   ],
+   "how": "Both files are Python programs. **`scons -n`, `scons -h` and `conan inspect` run them.**",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "Conan: yes, the recipes of dependencies.",
+   "read": "Read the files. `conanfile.txt` holds no code.",
+   "holds": "SCons 4.11, Conan 2.36",
+   "cites": [
+    "scons2026man",
+    "conan2027inspect"
+   ],
+   "tested": "SCons 4.11, Conan 2.36.0",
+   "sample": {
+    "files": {
+     "SConstruct": "open('@RAN@', 'w').close()\n",
+     "conanfile.py": "from conan import ConanFile\nopen('@RAN@', 'w').close()\nclass C(ConanFile):\n    name = 'x'\n    version = '1'\n"
+    },
+    "needs": [
+     "scons",
+     "conan"
+    ],
+    "ran": [
+     "scons -n",
+     "scons -h",
+     "conan inspect ."
+    ],
+    "did_not": [
+     "scons --version",
+     "conan --version"
+    ]
+   }
+  }
+ ]
+}

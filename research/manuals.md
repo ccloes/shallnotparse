@@ -251,7 +251,7 @@ Conan (JFrog). ["conan inspect - conan 2.36.0 documentation"](https://docs.conan
 Dart. ["Hooks"](https://dart.dev/tools/hooks).
 
 - **What it covers:** Which commands run hooks, from which version, and how the environment is limited.
-- **Used for:** [dart-ocaml](execution.md#dart-ocaml)
+- **Used for:** [dart](execution.md#dart)
 - **Checked:** opened 2027-01-02, only the passages on this subject were read
 
 ### deno2027tutorial
@@ -333,7 +333,7 @@ Docker. ["Use provider services"](https://docs.docker.com/compose/how-tos/provid
 Dune. ["OCaml Syntax - Dune documentation"](https://dune.readthedocs.io/en/stable/advanced/ocaml-syntax.html).
 
 - **What it covers:** A dune file with that first line is taken as an OCaml script.
-- **Used for:** [dart-ocaml](execution.md#dart-ocaml)
+- **Used for:** [ocaml](execution.md#ocaml)
 - **Checked:** opened 2027-01-02, only the passages on this subject were read
 
 ### elixir2027format
@@ -715,7 +715,7 @@ HashiCorp. ["Query infrastructure data"](https://developer.hashicorp.com/terrafo
 HashiCorp. ["Vagrantfile"](https://developer.hashicorp.com/vagrant/docs/vagrantfile).
 
 - **What it covers:** Written in Ruby, found by walking up the folders, and merged from several files starting with the one in the box.
-- **Used for:** [vagrant-nix](execution.md#vagrant-nix)
+- **Used for:** [vagrant](execution.md#vagrant)
 - **Version:** 2.4.9
 - **Checked:** opened 2027-01-02, only the passages on this subject were read
 
@@ -1050,7 +1050,7 @@ Neovim. ["options.txt (help source)"](https://raw.githubusercontent.com/neovim/n
 Nim. ["NimScript"](https://nim-lang.org/docs/nims.html).
 
 - **What it covers:** Lists the config files and folders, with the options that skip them.
-- **Used for:** [zig-nim](execution.md#zig-nim)
+- **Used for:** [nim](execution.md#nim)
 - **Date on the page:** 2026-12-14
 - **Checked:** opened 2027-01-02, only the passages on this subject were read
 
@@ -1059,7 +1059,7 @@ Nim. ["NimScript"](https://nim-lang.org/docs/nims.html).
 NixOS / Nix project. ["nix flake - Nix 2.36.1 Reference Manual"](https://nix.dev/manual/nix/2.36/command-ref/new-cli/nix3-flake).
 
 - **What it covers:** Only a few harmless settings from nixConfig apply without confirmation; describes the upward search and the lock file.
-- **Used for:** [vagrant-nix](execution.md#vagrant-nix)
+- **Used for:** [nix](execution.md#nix)
 - **Version:** 2.36.1
 - **Checked:** opened 2027-01-02, only the passages on this subject were read
 
@@ -1068,7 +1068,7 @@ NixOS / Nix project. ["nix flake - Nix 2.36.1 Reference Manual"](https://nix.dev
 NixOS / Nix project. ["nix-shell - Nix 2.36.1 Reference Manual"](https://nix.dev/manual/nix/2.36/command-ref/nix-shell.html).
 
 - **What it covers:** ShellHook runs once the environment is set up, only for the shell and not in normal builds; gives the order shell.nix, default.nix.
-- **Used for:** [vagrant-nix](execution.md#vagrant-nix)
+- **Used for:** [nix](execution.md#nix)
 - **Version:** 2.36.1
 - **Checked:** opened 2027-01-02, only the passages on this subject were read
 
@@ -1150,7 +1150,7 @@ npm, Inc. (GitHub). ["Scripts"](https://docs.npmjs.com/cli/v12/using-npm/scripts
 opam. ["opam - FAQ"](https://opam.ocaml.org/doc/FAQ.html).
 
 - **What it covers:** Explains the sandbox, its limits and the flag that turns it off.
-- **Used for:** [dart-ocaml](execution.md#dart-ocaml)
+- **Used for:** [ocaml](execution.md#ocaml)
 - **Checked:** opened 2027-01-02, only the passages on this subject were read
 
 ### openai2027advanced
@@ -1774,6 +1774,6 @@ Yarn. ["Configuration options"](https://v3.yarnpkg.com/configuration/yarnrc/).
 Zig. ["Zig Build System Documentation"](https://ziglang.org/documentation/master/build.html).
 
 - **What it covers:** Build.zig runs unsandboxed on the host, along with those of the dependencies, and that the help text comes from running it.
-- **Used for:** [zig-nim](execution.md#zig-nim)
+- **Used for:** [zig](execution.md#zig)
 - **Version:** master
 - **Checked:** opened 2027-01-02, only the passages on this subject were read

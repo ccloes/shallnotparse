@@ -1,0 +1,44 @@
+{
+ "title": "Perl",
+ "ways": [
+  {
+   "id": "perl",
+   "name": "Perl packages",
+   "files": [
+    "Makefile.PL",
+    "Build.PL",
+    "cpanfile"
+   ],
+   "when": [
+    "install",
+    "build"
+   ],
+   "how": "`perl Makefile.PL` is the first step of a build. All three are Perl programs, and `make` runs other `*.PL` files.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "Yes.",
+   "read": "`cpanm --look` unpacks a package and opens a shell in it.",
+   "holds": "MakeMaker 7.78",
+   "cites": [
+    "perl2026makemaker",
+    "perl2026cpanm"
+   ],
+   "tested": "Perl 5.38",
+   "sample": {
+    "files": {
+     "Makefile.PL": "open(my $f, '>', '@RAN@');\n"
+    },
+    "needs": [
+     "perl"
+    ],
+    "ran": [
+     "perl Makefile.PL"
+    ],
+    "did_not": [
+     "perl -e 0"
+    ]
+   }
+  }
+ ]
+}

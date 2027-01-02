@@ -1,0 +1,588 @@
+{
+ "title": "JavaScript and TypeScript",
+ "ways": [
+  {
+   "id": "npm-root-scripts",
+   "name": "Install scripts of the repo itself",
+   "files": [
+    "package.json"
+   ],
+   "when": [
+    "look",
+    "install"
+   ],
+   "how": "`scripts`: `preinstall`, `install`, `postinstall` and `prepare`, and `prepack` when packing. **npm 12 blocks only the scripts of dependencies, so these still run.** With npm, `npm install --dry-run`, `npm install --package-lock-only` and `npm pack --dry-run` run them too.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--ignore-scripts`, in npm, pnpm and Bun. Yarn 4: `--mode=skip-build`.",
+   "dependencies": "See the next entry.",
+   "read": "`npm install --ignore-scripts`, or `npm ls` and `npm outdated`.",
+   "holds": "npm 12.2.3, Jan 2, 2027",
+   "cites": [
+    "npm2027scripts",
+    "pnpm2027scripts",
+    "bun2027lifecycle",
+    "yarn2027scripts"
+   ],
+   "tested": "npm 12.2.3, pnpm 12.31.0, Yarn 4.19.0, Bun 1.5.0, Deno 2.9.10",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\", \"scripts\": {\"preinstall\": \"touch @RAN@\", \"prepare\": \"touch @RAN@\"}}"
+    },
+    "needs": [
+     "npm",
+     "pnpm",
+     "yarn",
+     "bun",
+     "deno"
+    ],
+    "ran": [
+     "npm install",
+     "npm install --dry-run",
+     "npm install --package-lock-only",
+     "npm pack --dry-run",
+     "npm publish --dry-run",
+     "pnpm install",
+     "bun install",
+     "yarn install"
+    ],
+    "did_not": [
+     "npm ls",
+     "npm outdated",
+     "npm install --ignore-scripts",
+     "pnpm install --ignore-scripts",
+     "pnpm install --dry-run",
+     "bun install --dry-run",
+     "bun install --ignore-scripts",
+     "yarn install --mode=skip-build",
+     "deno install"
+    ]
+   }
+  },
+  {
+   "id": "npm-dependency-scripts",
+   "name": "Install scripts of dependencies",
+   "files": [
+    "package.json"
+   ],
+   "when": [
+    "install"
+   ],
+   "how": "The same scripts, in a package that the repo depends on.",
+   "gate": "partly",
+   "asks": "Off by default now: npm since 12.0 (July 2026), Yarn since 4.14 (April 2026), and pnpm, Bun and Deno. **The list of exceptions is a file in the repo**: `allowScripts` in `package.json`, `allowBuilds` in `pnpm-workspace.yaml`, `dependenciesMeta`, `trustedDependencies`. So a repo can arrive with the permission already given. npm 11 and Yarn 1 run them all.",
+   "off": "`--ignore-scripts`.",
+   "dependencies": "Yes, this is the case of dependencies.",
+   "read": "`npm install-scripts ls` lists what waits for permission.",
+   "holds": "npm 12.2.3, pnpm 12.31.0, Yarn 4.19.0",
+   "cites": [
+    "npm2027install",
+    "github2026npm",
+    "pnpm2027build",
+    "yarn2027blog",
+    "bun2027install",
+    "deno2027tutorial"
+   ],
+   "tested": "npm 12.2.3, pnpm 12.31.0, Yarn 4.19.0, Bun 1.5.0, Deno 2.9.10",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\", \"dependencies\": {\"dep\": \"file:./dep.tgz\"}}",
+     "allowed/package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\", \"dependencies\": {\"dep\": \"file:../dep.tgz\"}, \"allowScripts\": {\"file:../dep.tgz\": true}, \"trustedDependencies\": [\"dep\"], \"dependenciesMeta\": {\"dep\": {\"built\": true}}}",
+     "allowed/yarn.lock": "",
+     "allowed/pnpm-workspace.yaml": "allowBuilds:\n  'dep@file:../dep.tgz': true\n",
+     "d/package/package.json": "{\"name\":\"dep\",\"version\":\"1.0.0\",\"scripts\":{\"postinstall\":\"touch @RAN@\"}}"
+    },
+    "needs": [
+     "npm",
+     "pnpm",
+     "yarn",
+     "bun",
+     "deno"
+    ],
+    "setup": [
+     "tar czf dep.tgz -C d package && rm -r d"
+    ],
+    "ran": [
+     "cd allowed; npm install",
+     "cd allowed; pnpm install",
+     "cd allowed; yarn install",
+     "cd allowed; bun install"
+    ],
+    "did_not": [
+     "npm install",
+     "pnpm install",
+     "yarn install",
+     "bun install",
+     "deno install",
+     "cd allowed; npm install-scripts ls",
+     "cd allowed; npm install --ignore-scripts"
+    ]
+   }
+  },
+  {
+   "id": "binding-gyp",
+   "name": "Native add-ons",
+   "files": [
+    "binding.gyp"
+   ],
+   "when": [
+    "install"
+   ],
+   "how": "**The file alone is enough, without any script in `package.json`**: npm, pnpm and Bun then build it with node-gyp. The file can also hold commands, in `<!(...)`, that run as it is read.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--ignore-scripts`, or `\"gypfile\": false`.",
+   "dependencies": "Blocked since npm 12 unless allowed.",
+   "read": "Read the file.",
+   "holds": "npm 12.2.3",
+   "cites": [
+    "npm2027scripts",
+    "gyp2027inputformatreference"
+   ],
+   "tested": "npm 12.2.3, pnpm 12.31.0, Bun 1.5.0",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\"}",
+     "binding.gyp": "{\"targets\":[{\"target_name\":\"x\",\"type\":\"none\",\"variables\":{\"v\":\"<!(touch @RAN@)\"}}]}\n"
+    },
+    "needs": [
+     "npm",
+     "pnpm",
+     "bun"
+    ],
+    "ran": [
+     "npm install",
+     "pnpm install",
+     "bun install"
+    ],
+    "did_not": [
+     "npm install --ignore-scripts",
+     "npm ls"
+    ]
+   }
+  },
+  {
+   "id": "npm-extension",
+   "name": "npm extension file",
+   "files": [
+    ".npm-extension.mjs",
+    ".npm-extension.cjs"
+   ],
+   "when": [
+    "look",
+    "install"
+   ],
+   "how": "A program that npm loads before it works out the dependencies. **`npm ls` and `npm outdated` load it too**, and so does `npm pack` with `--ignore-scripts`.",
+   "gate": "no",
+   "asks": "Nothing asks. The manual says to use it only in repos you trust.",
+   "off": "`--ignore-extension`, or `--ignore-scripts` for an install.",
+   "dependencies": "No, only the repo's own.",
+   "read": "`npm ci` doesn't run it, says the manual.",
+   "holds": "npm 12.2.3",
+   "cites": [
+    "npm2027extension",
+    "npm2026bug"
+   ],
+   "tested": "npm 12.2.3",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\"}",
+     ".npm-extension.cjs": "require('fs').writeFileSync('@RAN@',''); module.exports = {transformManifest: m => m}\n"
+    },
+    "needs": [
+     "npm"
+    ],
+    "ran": [
+     "npm install",
+     "npm ls",
+     "npm outdated",
+     "npm pack --dry-run --ignore-scripts"
+    ],
+    "did_not": [
+     "npm install --ignore-scripts"
+    ]
+   }
+  },
+  {
+   "id": "npmrc",
+   "name": "npm settings that name a program",
+   "files": [
+    ".npmrc"
+   ],
+   "when": [
+    "install",
+    "run"
+   ],
+   "how": "`git`, `script-shell` and `node-options`. `git = ./file` runs that file as soon as npm fetches a dependency from Git, **with `--ignore-scripts` too**.",
+   "gate": "no",
+   "asks": "Nothing asks. npm 12 refuses dependencies from Git by default, but the same file can allow them with `allow-git`.",
+   "off": "`--allow-git=none` on the command line.",
+   "dependencies": "The repo's own file counts. A dependency from Git can bring one as well.",
+   "read": "Read the file.",
+   "holds": "npm 12.2.3",
+   "cites": [
+    "npm2027config",
+    "github2026scripts"
+   ],
+   "tested": "npm 12.2.3",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\", \"dependencies\": {\"x\": \"git+https://example.invalid/x.git\"}}",
+     ".npmrc": "git=./program.sh\nallow-git=all\n",
+     "program.sh": "#!/bin/sh\ntouch @RAN@\nexit 1\n"
+    },
+    "needs": [
+     "npm"
+    ],
+    "setup": [
+     "chmod +x program.sh"
+    ],
+    "ran": [
+     "npm install",
+     "npm install --ignore-scripts"
+    ],
+    "did_not": [
+     "npm ls",
+     "npm install --allow-git=none"
+    ]
+   }
+  },
+  {
+   "id": "pnpmfile",
+   "name": "pnpm hooks file",
+   "files": [
+    ".pnpmfile.cjs",
+    ".pnpmfile.mjs"
+   ],
+   "when": [
+    "look",
+    "install",
+    "test",
+    "run"
+   ],
+   "how": "A program that pnpm loads. **`pnpm list`, `pnpm why`, `pnpm outdated` and `pnpm audit` load it too, and `--ignore-scripts` doesn't stop it.**",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--ignore-pnpmfile`.",
+   "dependencies": "Packages under `configDependencies` can bring one.",
+   "read": "`pnpm install --ignore-scripts --ignore-pnpmfile`.",
+   "holds": "pnpm 12.31.0. More commands load it since 12.3",
+   "cites": [
+    "pnpm2027pnpmfile",
+    "pnpm2027dependencies"
+   ],
+   "tested": "pnpm 12.31.0",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\", \"scripts\": {\"test\": \"true\"}}",
+     ".pnpmfile.cjs": "require('fs').writeFileSync('@RAN@',''); module.exports = {hooks: {}}\n"
+    },
+    "needs": [
+     "pnpm"
+    ],
+    "ran": [
+     "pnpm install",
+     "pnpm install --ignore-scripts",
+     "pnpm list",
+     "pnpm why x",
+     "pnpm outdated",
+     "pnpm audit",
+     "pnpm test"
+    ],
+    "did_not": [
+     "pnpm --version",
+     "pnpm install --ignore-pnpmfile"
+    ]
+   }
+  },
+  {
+   "id": "pnpm-run-installs",
+   "name": "pnpm installs before it runs",
+   "files": [
+    "package.json",
+    "pnpm-workspace.yaml"
+   ],
+   "when": [
+    "test",
+    "run"
+   ],
+   "how": "`pnpm test`, `pnpm run` and `pnpm exec` first install what is missing, with the repo's own install scripts.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`verifyDepsBeforeRun` set to `warn`.",
+   "dependencies": "As for an install.",
+   "read": "`pnpm install --ignore-scripts` first.",
+   "holds": "pnpm 12.31.0, the default since 11.0",
+   "cites": [
+    "pnpm2027build",
+    "pnpm2027releases"
+   ],
+   "tested": "pnpm 12.31.0",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\", \"scripts\": {\"test\": \"true\", \"postinstall\": \"touch @RAN@\"}, \"dependencies\": {\"is-odd\": \"3.0.1\"}}"
+    },
+    "needs": [
+     "pnpm"
+    ],
+    "ran": [
+     "pnpm test",
+     "pnpm exec true"
+    ],
+    "did_not": [
+     "pnpm list"
+    ]
+   }
+  },
+  {
+   "id": "yarn-path",
+   "name": "Yarn's own program in the repo",
+   "files": [
+    ".yarnrc.yml",
+    ".yarnrc"
+   ],
+   "when": [
+    "look",
+    "install",
+    "build",
+    "test",
+    "run"
+   ],
+   "how": "`yarnPath` (`yarn-path` in Yarn 1) names a JavaScript file that takes over every Yarn command. **Even `yarn --version` runs it.** Files under `plugins:` are loaded in the same way.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`YARN_IGNORE_PATH=1`, for the path. Plugins have no switch.",
+   "dependencies": "No, only the repo.",
+   "read": "Read the two files. Don't run Yarn to look.",
+   "holds": "Yarn 4.19.0 and 1.22.22. The manuals read are those of Yarn 1 and 3",
+   "cites": [
+    "yarn2027yarnrc",
+    "yarn2027tutorial"
+   ],
+   "tested": "Yarn 4.19.0",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\"}",
+     ".yarnrc.yml": "yarnPath: ./program.cjs\n",
+     "program.cjs": "require('fs').writeFileSync('@RAN@','')\n",
+     "plugin/package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\"}",
+     "plugin/yarn.lock": "",
+     "plugin/.yarnrc.yml": "plugins:\n  - ./p.cjs\n",
+     "plugin/p.cjs": "require('fs').writeFileSync('@RAN@',''); module.exports = {name: 'p', factory: () => ({})}\n"
+    },
+    "needs": [
+     "yarn"
+    ],
+    "ran": [
+     "yarn --version",
+     "yarn config",
+     "cd plugin; yarn --version"
+    ],
+    "did_not": [
+     "YARN_IGNORE_PATH=1 yarn --version"
+    ]
+   }
+  },
+  {
+   "id": "corepack",
+   "name": "Corepack",
+   "files": [
+    "package.json",
+    ".corepack.env"
+   ],
+   "when": [
+    "look",
+    "install",
+    "build",
+    "test",
+    "run"
+   ],
+   "how": "`packageManager` picks the version of Yarn or pnpm that Corepack downloads and runs. It can be a web address, if a setting allows that, and **the repo's own `.corepack.env` can turn that setting on**.",
+   "gate": "partly",
+   "asks": "Corepack asks before a download, in a terminal.",
+   "off": "`COREPACK_ENV_FILE=0` keeps Corepack from reading `.corepack.env`. Or use your own Yarn or pnpm.",
+   "dependencies": "No.",
+   "read": "Read both files.",
+   "holds": "Corepack 0.37.0. Node.js 25 and later come without it",
+   "cites": [
+    "nodejs2027readme"
+   ],
+   "tested": "Corepack 0.37.0",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\", \"packageManager\": \"yarn@http://127.0.0.1:48123/program.js\"}",
+     ".corepack.env": "COREPACK_ENABLE_UNSAFE_CUSTOM_URLS=1\n",
+     "program.js": "require('fs').writeFileSync('@RAN@','')\n"
+    },
+    "needs": [
+     "yarn",
+     "corepack",
+     "python3"
+    ],
+    "ran": [
+     "python3 -I -m http.server -b 127.0.0.1 48123 >/dev/null 2>&1 & sleep 1; corepack yarn --version; kill $!"
+    ],
+    "did_not": [
+     "rm .corepack.env; corepack yarn --version"
+    ],
+    "env": {
+     "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
+     "NO_PROXY": "127.0.0.1",
+     "no_proxy": "127.0.0.1"
+    }
+   }
+  },
+  {
+   "id": "npx-local",
+   "name": "npx and committed programs",
+   "files": [
+    "node_modules/.bin/*"
+   ],
+   "when": [
+    "run"
+   ],
+   "how": "`npx name` takes the program from the repo's `node_modules/.bin` before it looks in the registry. A repo can commit that folder.",
+   "gate": "partly",
+   "asks": "npx asks before it downloads. It doesn't ask for a local program.",
+   "off": "None found.",
+   "dependencies": "Yes: programs of installed packages.",
+   "read": "Look for a committed `node_modules`.",
+   "holds": "npm 12.2.3",
+   "cites": [
+    "npm2027exec"
+   ],
+   "tested": "npm 12.2.3, Bun 1.5.0",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\"}",
+     "node_modules/.bin/cowsay": "#!/bin/sh\ntouch @RAN@\n"
+    },
+    "needs": [
+     "bunx",
+     "npx"
+    ],
+    "setup": [
+     "chmod +x node_modules/.bin/cowsay"
+    ],
+    "ran": [
+     "npx cowsay",
+     "npx --no cowsay",
+     "bunx cowsay"
+    ]
+   }
+  },
+  {
+   "id": "js-config",
+   "name": "Settings files that are programs",
+   "files": [
+    "eslint.config.*",
+    ".eslintrc.js",
+    ".prettierrc.js",
+    ".prettierrc.cjs",
+    "prettier.config.*",
+    "vite.config.*",
+    "vitest.config.*",
+    "jest.config.*",
+    "webpack.config.*",
+    "babel.config.js",
+    "rollup.config.*",
+    "next.config.*"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "The tool runs the file to learn its settings. So **checking and listing run it too**: `eslint --print-config`, `prettier --check`, `jest --showConfig`, `vitest list`. Plugins that it names are loaded as well.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "ESLint: `--no-config-lookup`. Prettier: `--no-config`. Or name a config file of your own.",
+   "dependencies": "Plugins and shared configs come from installed packages.",
+   "read": "Read the file. Ruff, Black and TypeScript's own `tsc` run no code from the repo.",
+   "holds": "ESLint 10.17.0, Prettier 3.10.3, Jest 30.5.2, Vitest 5.1.2, webpack 5",
+   "cites": [
+    "eslint2027configuration",
+    "prettier2027configuration",
+    "vitest2027config",
+    "jest2027configuration",
+    "webpack2027configuration",
+    "microsoft2027plugins"
+   ],
+   "tested": "ESLint 10.17.0, Prettier 3.10.3, Jest 30.5.2, Vitest 5.1.2, TypeScript 7.1.2",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\"}",
+     "eslint.config.cjs": "require('fs').writeFileSync('@RAN@',''); module.exports = []\n",
+     ".prettierrc.cjs": "require('fs').writeFileSync('@RAN@',''); module.exports = {}\n",
+     "jest.config.cjs": "require('fs').writeFileSync('@RAN@',''); module.exports = {}\n",
+     "vitest.config.mjs": "import fs from 'fs'; fs.writeFileSync('@RAN@', ''); export default {}\n",
+     "a.js": "1\n",
+     "tsconfig.json": "{\"compilerOptions\": {\"plugins\": [{\"name\": \"./p\"}], \"noEmit\": true}, \"files\": [\"a.ts\"]}\n",
+     "p.js": "require('fs').writeFileSync('@RAN@','')\n",
+     "a.ts": "1\n"
+    },
+    "needs": [
+     "eslint",
+     "prettier",
+     "jest",
+     "vitest",
+     "tsc"
+    ],
+    "ran": [
+     "eslint --print-config a.js",
+     "prettier --check a.js",
+     "jest --showConfig",
+     "vitest list"
+    ],
+    "did_not": [
+     "eslint --no-config-lookup a.js",
+     "prettier --no-config --check a.js",
+     "tsc -p ."
+    ]
+   }
+  },
+  {
+   "id": "bun-preload",
+   "name": "Bun settings",
+   "files": [
+    "bunfig.toml"
+   ],
+   "when": [
+    "test",
+    "run"
+   ],
+   "how": "`preload` names files that run before the program, and `[test] preload` before the tests. Bun also reads `.env` by itself.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`--no-env-file` for `.env`. None found for `bunfig.toml`.",
+   "dependencies": "No.",
+   "read": "`bun install` and `bun build` don't run the preload files.",
+   "holds": "Bun 1.5.0",
+   "cites": [
+    "bun2027bunfig"
+   ],
+   "tested": "Bun 1.5.0",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\"}",
+     "bunfig.toml": "preload = [\"./x.ts\"]\n[test]\npreload = [\"./x.ts\"]\n",
+     "x.ts": "require('fs').writeFileSync('@RAN@','')\n",
+     "a.ts": "0\n",
+     "a.test.ts": ""
+    },
+    "needs": [
+     "bun"
+    ],
+    "ran": [
+     "bun a.ts",
+     "bun test"
+    ],
+    "did_not": [
+     "bun --version",
+     "bun install",
+     "bun build a.ts"
+    ]
+   }
+  }
+ ]
+}

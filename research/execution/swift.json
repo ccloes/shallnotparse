@@ -1,0 +1,58 @@
+{
+ "title": "Swift and Xcode",
+ "ways": [
+  {
+   "id": "swift-xcode",
+   "name": "Swift and Xcode",
+   "files": [
+    "Package.swift",
+    "project.pbxproj",
+    "*.xcscheme"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "`Package.swift` is a program: reading a package means running it, in a sandbox on macOS. Plugins and macros run during a build, and so do the script phases of an Xcode project.",
+   "gate": "partly",
+   "asks": "Command plugins ask before they write to the package. The pages read mention no other question.",
+   "off": "None that avoids reading `Package.swift`.",
+   "dependencies": "Yes, for all but the script phases.",
+   "read": "Read the files.",
+   "holds": "Swift sources and Apple docs read on Jan 2, 2027. We found no page on whether the sandbox exists on Linux",
+   "cites": [
+    "swift2027manifestloader",
+    "swift2027tools",
+    "apple2027build"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "cocoapods",
+   "name": "CocoaPods",
+   "files": [
+    "Podfile",
+    "*.podspec"
+   ],
+   "when": [
+    "install",
+    "build"
+   ],
+   "how": "A `Podfile` is Ruby, with hooks such as `post_install`. A pod can run a `prepare_command` after its download and add script phases to your project.",
+   "gate": "no",
+   "asks": "Nothing asks. Script phases cause a warning.",
+   "off": "None.",
+   "dependencies": "Yes, this is mostly for pods.",
+   "read": "Read the files.",
+   "holds": "CocoaPods 1.16.1",
+   "cites": [
+    "cocoapods2027podfile",
+    "cocoapods2027podspec"
+   ],
+   "tested": "",
+   "sample": null
+  }
+ ]
+}

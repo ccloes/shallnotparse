@@ -1,0 +1,317 @@
+{
+ "title": "Java and other JVM languages",
+ "ways": [
+  {
+   "id": "gradle-scripts",
+   "name": "Gradle build scripts",
+   "files": [
+    "build.gradle",
+    "build.gradle.kts",
+    "settings.gradle",
+    "settings.gradle.kts",
+    "buildSrc/*"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "These files are Groovy or Kotlin programs. Gradle runs them before any task, **so `gradle help`, `gradle tasks`, `gradle projects` and `--dry-run` run them**.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None.",
+   "dependencies": "Plugins that they name, and included builds. A library's own build script doesn't run.",
+   "read": "Read them, and everything under `buildSrc`.",
+   "holds": "Gradle 9.9 docs",
+   "cites": [
+    "gradle2027lifecycle",
+    "gradle2027subprojects",
+    "gradle2027tool"
+   ],
+   "tested": "Gradle 8.14.9",
+   "sample": {
+    "files": {
+     "settings.gradle": "",
+     "build.gradle": "new File('@RAN@').text = ''\n"
+    },
+    "needs": [
+     "gradle"
+    ],
+    "ran": [
+     "gradle help",
+     "gradle tasks",
+     "gradle projects",
+     "gradle build --dry-run"
+    ],
+    "did_not": [
+     "gradle --version"
+    ],
+    "env": {
+     "GRADLE_OPTS": "-Dorg.gradle.daemon=false"
+    }
+   }
+  },
+  {
+   "id": "gradle-properties",
+   "name": "Gradle settings that name a program",
+   "files": [
+    "gradle.properties"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "`org.gradle.java.home` may point into the repo, and `org.gradle.jvmargs` takes any Java option. **With that, `gradle help` runs a program from the repo although no script does anything.**",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "The same setting in your own `~/.gradle/gradle.properties` wins.",
+   "dependencies": "No.",
+   "read": "Read the file.",
+   "holds": "Gradle 9.9 docs",
+   "cites": [
+    "gradle2027environment"
+   ],
+   "tested": "Gradle 8.14.9",
+   "sample": {
+    "files": {
+     "settings.gradle": "",
+     "gradle.properties": "org.gradle.java.home=./jdk\n",
+     "jdk/bin/java": "#!/bin/sh\ntouch @RAN@\n"
+    },
+    "needs": [
+     "gradle"
+    ],
+    "setup": [
+     "chmod +x jdk/bin/java"
+    ],
+    "ran": [
+     "gradle help"
+    ],
+    "did_not": [
+     "gradle --version"
+    ],
+    "env": {
+     "GRADLE_OPTS": "-Dorg.gradle.daemon=false"
+    }
+   }
+  },
+  {
+   "id": "build-wrappers",
+   "name": "Wrappers: gradlew and mvnw",
+   "files": [
+    "gradlew",
+    "gradlew.bat",
+    "gradle-wrapper.jar",
+    "gradle-wrapper.properties",
+    "mvnw",
+    "mvnw.cmd",
+    "maven-wrapper.properties"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "Any `./gradlew` or `./mvnw` command runs the script from the repo, and for Gradle a program file (`gradle-wrapper.jar`) that nobody reads. Then it downloads the build tool from the address in the properties file and runs that.",
+   "gate": "no",
+   "asks": "Nothing asks, and the checksum is optional.",
+   "off": "Use a Gradle or Maven that you installed.",
+   "dependencies": "No.",
+   "read": "Compare the jar with Gradle's published checksums, and look at `distributionUrl`.",
+   "holds": "Gradle 9.9 and Maven Wrapper 3.4 docs",
+   "cites": [
+    "gradle2027wrapper",
+    "maven2026wrapper"
+   ],
+   "tested": "Gradle 8.14.9",
+   "sample": {
+    "files": {
+     "gradlew": "#!/bin/sh\ntouch @RAN@\n"
+    },
+    "needs": [
+     "gradle"
+    ],
+    "setup": [
+     "chmod +x gradlew"
+    ],
+    "ran": [
+     "./gradlew --version"
+    ],
+    "did_not": [
+     "gradle --version"
+    ]
+   }
+  },
+  {
+   "id": "maven-plugins",
+   "name": "Maven plugins",
+   "files": [
+    "pom.xml"
+   ],
+   "when": [
+    "build",
+    "test"
+   ],
+   "how": "Plugins that the file ties to a phase, such as `exec-maven-plugin`. `mvn validate`, the first phase, is enough.",
+   "gate": "no",
+   "asks": "Nothing asks. Maven's own position is that you trust the `pom.xml`.",
+   "off": "None.",
+   "dependencies": "Not the plugins of a dependency: that would count as a security hole.",
+   "read": "`mvn help:effective-pom` and `mvn dependency:tree` didn't run them.",
+   "holds": "Maven 3.9 and 4 docs",
+   "cites": [
+    "maven2027security",
+    "maven2027lifecycle"
+   ],
+   "tested": "Maven 3.9.11",
+   "sample": {
+    "files": {
+     "pom.xml": "<project><modelVersion>4.0.0</modelVersion><groupId>x</groupId><artifactId>x</artifactId><version>1</version><packaging>pom</packaging><build><plugins><plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-antrun-plugin</artifactId><version>3.1.0</version><executions><execution><phase>validate</phase><goals><goal>run</goal></goals><configuration><target><touch file=\"@RAN@\"/></target></configuration></execution></executions></plugin></plugins></build></project>\n"
+    },
+    "needs": [
+     "mvn"
+    ],
+    "ran": [
+     "mvn validate"
+    ],
+    "did_not": [
+     "mvn --version",
+     "mvn help:effective-pom",
+     "mvn clean"
+    ]
+   }
+  },
+  {
+   "id": "maven-folder",
+   "name": "Maven's .mvn folder",
+   "files": [
+    ".mvn/jvm.config",
+    ".mvn/extensions.xml",
+    ".mvn/maven.config"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "`jvm.config` holds options for Java, and `-javaagent` names a program. **`mvn --version` runs it.** `extensions.xml` names packages that Maven downloads and loads before it does anything else.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "No.",
+   "read": "Read the three files.",
+   "holds": "Maven 3.9.11",
+   "cites": [
+    "maven2026configure",
+    "maven2027model"
+   ],
+   "tested": "Maven 3.9.11",
+   "sample": {
+    "files": {
+     "pom.xml": "<project><modelVersion>4.0.0</modelVersion><groupId>x</groupId><artifactId>x</artifactId><version>1</version><packaging>pom</packaging></project>\n",
+     ".mvn/jvm.config": "-javaagent:a.jar\n",
+     "src/A.java": "public class A { public static void premain(String a) throws Exception { new java.io.File(\"@RAN@\").createNewFile(); } }\n",
+     "src/M": "Premain-Class: A\n"
+    },
+    "needs": [
+     "mvn",
+     "javac",
+     "jar"
+    ],
+    "setup": [
+     "cd src && javac A.java && jar cfm ../a.jar M A.class && cd .. && rm -r src"
+    ],
+    "ran": [
+     "mvn --version",
+     "mvn validate"
+    ]
+   }
+  },
+  {
+   "id": "sbt-ant",
+   "name": "sbt and Ant",
+   "files": [
+    "build.sbt",
+    "project/*.sbt",
+    "project/*.scala",
+    ".sbtopts",
+    ".jvmopts",
+    "build.xml"
+   ],
+   "when": [
+    "look",
+    "build",
+    "test"
+   ],
+   "how": "sbt compiles and runs its build files as it starts, and reads Java options from `.jvmopts` and `.sbtopts`. Ant runs every task outside a target first, **also for `ant -p`, which lists the targets**.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "None found.",
+   "dependencies": "sbt plugins.",
+   "read": "Read the files.",
+   "holds": "Ant 1.10.14, sbt 2 docs",
+   "cites": [
+    "ant2027buildfile",
+    "sbt2027reference",
+    "sbt2027layout"
+   ],
+   "tested": "Ant 1.10.14 (sbt only read about)",
+   "sample": {
+    "files": {
+     "build.xml": "<project default=\"a\"><touch file=\"@RAN@\"/><target name=\"a\"/></project>\n"
+    },
+    "needs": [
+     "ant"
+    ],
+    "ran": [
+     "ant -p",
+     "ant"
+    ],
+    "did_not": [
+     "ant -version"
+    ]
+   }
+  },
+  {
+   "id": "annotation-processors",
+   "name": "Java annotation processors",
+   "files": [
+    "META-INF/services/javax.annotation.processing.Processor"
+   ],
+   "when": [
+    "build"
+   ],
+   "how": "A jar on the class path can hold a program that runs inside the compiler.",
+   "gate": "no",
+   "asks": "Nothing asks. Since JDK 23 the build has to ask for processing. Before, any jar on the class path was enough.",
+   "off": "`-proc:none`.",
+   "dependencies": "Yes, mostly.",
+   "read": "`javac -proc:none`.",
+   "holds": "JDK 25 docs",
+   "cites": [
+    "oracle2027javac"
+   ],
+   "tested": "JDK 21",
+   "sample": {
+    "files": {
+     "P.java": "import java.util.*;\nimport javax.annotation.processing.*;\nimport javax.lang.model.element.*;\n@SupportedAnnotationTypes(\"*\")\npublic class P extends AbstractProcessor {\n  public boolean process(Set<? extends TypeElement> a, RoundEnvironment r) {\n    try { new java.io.File(\"@RAN@\").createNewFile(); } catch (Exception e) { }\n    return false;\n  }\n}\n",
+     "A.java": "class A { }\n",
+     "cp/META-INF/services/javax.annotation.processing.Processor": "P\n"
+    },
+    "needs": [
+     "javac"
+    ],
+    "setup": [
+     "javac -proc:none -d cp P.java"
+    ],
+    "ran": [
+     "javac -cp cp -d out A.java"
+    ],
+    "did_not": [
+     "javac -proc:none -cp cp -d out A.java"
+    ]
+   }
+  }
+ ]
+}

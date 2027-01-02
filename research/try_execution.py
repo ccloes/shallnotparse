@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # Copyright 2026 Chad Cloes
 # SPDX-License-Identifier: Apache-2.0
-"""Try the samples in execution.json again: which commands run code from a repo?
+"""Try the samples in execution/ again: which commands run code from a repo?
 
     python3 -I research/try_execution.py                    try all of them
-    python3 -I research/try_execution.py make yarn-path     try these
+    python3 -I research/try_execution.py rust yarn-path     try a language, or one way
 
 Each sample is ours and does one harmless thing: it makes an empty file. Every command gets a fresh copy of it
 in a temporary folder, with an empty home folder. The map says whether the file must be there afterwards.
@@ -23,7 +23,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-WAYS = Path(__file__).resolve().parent / "execution.json"
+FOLDER = Path(__file__).resolve().parent / "execution"
 SECONDS = 200  # for one command
 DROP = re.compile(r"GIT_|CI$|npm_|VIRTUAL_ENV$|CLAUDE", re.I)  # settings from outside that would change the answer
 
@@ -88,7 +88,9 @@ def try_way(way, shared):
 
 
 def main(wanted):
-    ways = [way for way in json.loads(WAYS.read_text(encoding="utf-8"))["ways"] if way["sample"]]
+    languages = {path.stem: json.loads(path.read_text(encoding="utf-8"))["ways"] for path in sorted(FOLDER.glob("[!_]*.json"))}
+    wanted = [way for name in wanted for way in ([way["id"] for way in languages[name] if way["sample"]] if name in languages else [name])]
+    ways = [way for members in languages.values() for way in members if way["sample"]]
     unknown = set(wanted) - {way["id"] for way in ways}
     if unknown:
         print("no sample for: %s" % ", ".join(sorted(unknown)), file=sys.stderr)

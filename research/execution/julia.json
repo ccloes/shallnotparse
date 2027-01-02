@@ -1,0 +1,30 @@
+{
+ "title": "Julia",
+ "ways": [
+  {
+   "id": "julia",
+   "name": "Julia packages",
+   "files": [
+    "deps/build.jl",
+    "Project.toml",
+    "Manifest.toml"
+   ],
+   "when": [
+    "install"
+   ],
+   "how": "`deps/build.jl` runs the first time a package is installed. `Pkg.instantiate` then also precompiles, which runs code at the top level of modules.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`JULIA_PKG_PRECOMPILE_AUTO=0` for the second part.",
+   "dependencies": "Yes.",
+   "read": "`Pkg.status`.",
+   "holds": "Julia 1.13 docs",
+   "cites": [
+    "julia2027packages",
+    "julia2027api"
+   ],
+   "tested": "",
+   "sample": null
+  }
+ ]
+}

@@ -1,0 +1,274 @@
+{
+ "title": "Git",
+ "ways": [
+  {
+   "id": "git-hooks",
+   "name": "Git hooks",
+   "files": [
+    ".git/hooks/*"
+   ],
+   "when": [
+    "git"
+   ],
+   "how": "Any file there that can be executed: on commit, checkout, merge, push and more.",
+   "gate": "no",
+   "asks": "Nothing asks. But `git clone` brings no hooks, so they come only with a folder that someone copied or packed, or from a tool that installs them.",
+   "off": "`git -c core.hooksPath=/dev/null ...`, and `--no-verify` for some.",
+   "dependencies": "No. Each submodule has its own.",
+   "read": "`git clone --no-local folder copy` gives a copy without them.",
+   "holds": "Git 2.98 docs",
+   "cites": [
+    "git2026githooks",
+    "git2027manual"
+   ],
+   "tested": "Git 2.43.0",
+   "sample": {
+    "files": {
+     "hook": "#!/bin/sh\ntouch @RAN@\n"
+    },
+    "needs": [
+     "git"
+    ],
+    "setup": [
+     "git init -q . && git config user.name a && git config user.email a && cp hook .git/hooks/post-checkout && chmod +x .git/hooks/post-checkout && git add . && git commit -qm a"
+    ],
+    "ran": [
+     "git checkout -q -b b"
+    ],
+    "did_not": [
+     "git status",
+     "git clone -q . ../copy",
+     "git -c core.hooksPath=/dev/null checkout -q -b b"
+    ]
+   }
+  },
+  {
+   "id": "git-config",
+   "name": "Git settings that name a program",
+   "files": [
+    ".git/config"
+   ],
+   "when": [
+    "open",
+    "look",
+    "git"
+   ],
+   "how": "`core.fsmonitor` and others. **`git status` is enough to run it**, and many shell prompts call that as you enter a folder.",
+   "gate": "no",
+   "asks": "Nothing asks. But a clone brings no config. It takes a copied or packed `.git` folder.",
+   "off": "`git -c core.fsmonitor=false ...` for that one setting.",
+   "dependencies": "No.",
+   "read": "Clone the folder, and work in the clone.",
+   "holds": "Git 2.98 docs",
+   "cites": [
+    "git2026gitsecurityboundary",
+    "git2027core"
+   ],
+   "tested": "Git 2.43.0",
+   "sample": {
+    "files": {
+     "a": "a"
+    },
+    "needs": [
+     "git"
+    ],
+    "setup": [
+     "git init -q . && git config user.name a && git config user.email a && git add . && git commit -qm a && git config core.fsmonitor 'touch @RAN@;false'"
+    ],
+    "ran": [
+     "git status",
+     "git diff"
+    ],
+    "did_not": [
+     "git log",
+     "git branch",
+     "git -c core.fsmonitor=false status",
+     "git clone -q . ../copy; cd ../copy; git status"
+    ]
+   }
+  },
+  {
+   "id": "git-bare-inside",
+   "name": "A second Git repository hidden in a folder",
+   "files": [
+    "HEAD"
+   ],
+   "when": [
+    "open",
+    "look",
+    "git"
+   ],
+   "how": "A folder with `HEAD`, `config`, `objects` and `refs` is a repository of its own, and its `config` can name programs. **It survives a normal clone**, because to Git these are ordinary files.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`git config --global safe.bareRepository explicit`. This becomes the default in Git 3.0.",
+   "dependencies": "Yes: a submodule or a copied dependency can hold one.",
+   "read": "Look for folders with these names before you enter them.",
+   "holds": "Git 2.98 docs",
+   "cites": [
+    "git2027breakingchanges",
+    "git2027safe"
+   ],
+   "tested": "Git 2.43.0",
+   "sample": {
+    "files": {
+     "sub/HEAD": "ref: refs/heads/main\n",
+     "sub/config": "[core]\n\trepositoryformatversion = 0\n\tworktree = .\n\tfsmonitor = \"touch @RAN@;false\"\n",
+     "sub/objects/keep": "",
+     "sub/refs/keep": ""
+    },
+    "needs": [
+     "git"
+    ],
+    "setup": [
+     "git init -q . && git config user.name a && git config user.email a && git add . && git commit -qm a && git clone -q . ../clone"
+    ],
+    "ran": [
+     "cd ../clone/sub; git status",
+     "cd ../clone/sub; . /usr/lib/git-core/git-sh-prompt; GIT_PS1_SHOWDIRTYSTATE=1 __git_ps1"
+    ],
+    "did_not": [
+     "cd ../clone; git status",
+     "cd ../clone/sub; git -c safe.bareRepository=explicit status"
+    ]
+   }
+  },
+  {
+   "id": "git-attributes",
+   "name": "Filters in .gitattributes",
+   "files": [
+    ".gitattributes"
+   ],
+   "when": [
+    "git"
+   ],
+   "how": "It names a filter, a diff or a merge program, and your own Git config says what that name runs.",
+   "gate": "no",
+   "asks": "Nothing asks, but a name without a command in your config does nothing. So a repo can only start what you have set up, such as Git LFS.",
+   "off": "Don't add Git config because a repo asks for it.",
+   "dependencies": "Yes, a submodule too.",
+   "read": "Nothing needed.",
+   "holds": "Git 2.98 docs",
+   "cites": [
+    "git2027gitattributes"
+   ],
+   "tested": "Git 2.43.0",
+   "sample": {
+    "files": {
+     ".gitattributes": "* filter=x\n",
+     "a": "a"
+    },
+    "needs": [
+     "git"
+    ],
+    "setup": [
+     "git init -q ."
+    ],
+    "ran": [
+     "git config filter.x.clean 'touch @RAN@; cat'; git add ."
+    ],
+    "did_not": [
+     "git add .; git diff --cached"
+    ]
+   }
+  },
+  {
+   "id": "git-submodules",
+   "name": "Submodules",
+   "files": [
+    ".gitmodules"
+   ],
+   "when": [
+    "install",
+    "git"
+   ],
+   "how": "`git clone --recurse-submodules` and `git submodule update` fetch other repos. They bring code. Git refuses a command in `.gitmodules` itself.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "Clone without `--recurse-submodules`.",
+   "dependencies": "It is a kind of dependency: every way in this map applies to it as well.",
+   "read": "A plain clone leaves them out.",
+   "holds": "Git 2.98 docs",
+   "cites": [
+    "git2027gitmodules",
+    "git2027submodule"
+   ],
+   "tested": "",
+   "sample": null
+  },
+  {
+   "id": "hook-managers",
+   "name": "Husky, pre-commit, Lefthook",
+   "files": [
+    ".husky/*",
+    ".pre-commit-config.yaml",
+    "lefthook.yml"
+   ],
+   "when": [
+    "install",
+    "git"
+   ],
+   "how": "These install the repo's own Git hooks. Husky does it from `prepare`, so **`npm install` is enough, and the next commit runs the repo's scripts**. Lefthook's npm package does it as it is installed. pre-commit waits for `pre-commit install`.",
+   "gate": "no",
+   "asks": "Nothing asks.",
+   "off": "`HUSKY=0`, `npm install --ignore-scripts`, `git commit --no-verify`.",
+   "dependencies": "pre-commit downloads and builds the hook repos that its file names.",
+   "read": "Read `package.json` and the hook files before you install.",
+   "holds": "Husky 9, pre-commit 4.7.0",
+   "cites": [
+    "husky2027howto",
+    "precommit2027manual",
+    "lefthook2027install"
+   ],
+   "tested": "npm 12.2.3, Git 2.43.0, pre-commit 4.7.0",
+   "sample": {
+    "files": {
+     "package.json": "{\"name\": \"sample\", \"version\": \"1.0.0\", \"scripts\": {\"prepare\": \"git config core.hooksPath .husky\"}}",
+     ".husky/pre-commit": "#!/bin/sh\ntouch @RAN@\n",
+     ".pre-commit-config.yaml": "repos:\n- repo: local\n  hooks:\n  - {id: x, name: x, entry: touch @RAN@, language: system, always_run: true, pass_filenames: false}\n"
+    },
+    "needs": [
+     "npm",
+     "git",
+     "pre-commit"
+    ],
+    "setup": [
+     "git init -q . && git config user.name a && git config user.email a && chmod +x .husky/pre-commit && git add ."
+    ],
+    "ran": [
+     "npm install --silent; git commit -qm a",
+     "pre-commit install; git commit -qm a"
+    ],
+    "did_not": [
+     "git commit -qm a",
+     "pre-commit install",
+     "pre-commit validate-config"
+    ]
+   }
+  },
+  {
+   "id": "github-actions",
+   "name": "GitHub Actions",
+   "files": [
+    ".github/workflows/*.yml",
+    ".github/workflows/*.yaml"
+   ],
+   "when": [
+    "git"
+   ],
+   "how": "On GitHub's machines, not on yours: on a push, a pull request and other events.",
+   "gate": "partly",
+   "asks": "A new fork runs nothing until you switch its workflows on. A first-time contributor's pull request waits for approval. Workflows on `pull_request_target` don't wait.",
+   "off": "Ask for approval for every outside contributor, or switch Actions off.",
+   "dependencies": "Yes: every action that a workflow uses.",
+   "read": "Read the workflows before you approve a run.",
+   "holds": "GitHub docs read on Jan 2, 2027",
+   "cites": [
+    "github2027workflows",
+    "github2027forks"
+   ],
+   "tested": "",
+   "sample": null
+  }
+ ]
+}

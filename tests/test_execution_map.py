@@ -33,7 +33,7 @@ class Mistakes(unittest.TestCase):
 
     def faults(self, change):
         """What the check says after a change to the map."""
-        path = self.folder / "execution.json"
+        path = self.folder / "execution" / "build_tools.json"
         original = path.read_text(encoding="utf-8")
         data = json.loads(original)
         change(data, next(way for way in data["ways"] if way["id"] == "make"))
@@ -46,19 +46,29 @@ class Mistakes(unittest.TestCase):
 
     def test_mistakes_are_found(self):
         for fault, change in (
-            ("make has a missing or unknown part: off", lambda data, way: way.pop("off")),
-            ("make: when takes these words", lambda data, way: way.update(when=["build", "open"])),
-            ("make: when takes these words", lambda data, way: way.update(when=["sometimes"])),
-            ("make: gate must be one of", lambda data, way: way.update(gate="maybe")),
+            ("build_tools.json: make has a missing or unknown part: off", lambda data, way: way.pop("off")),
+            ("make needs these words in when", lambda data, way: way.update(when=["build", "open"])),
+            ("make needs these words in when", lambda data, way: way.update(when=["sometimes"])),
+            ("make needs one of these as gate", lambda data, way: way.update(gate="maybe")),
             ("make cites nobody2027", lambda data, way: way.update(cites=["nobody2027"])),
-            ("make: tested names the versions", lambda data, way: way.update(tested="")),
-            ("make: the sample never makes the file", lambda data, way: way["sample"].update(files={"Makefile": "all:\n"}, ran=["make"])),
-            ("an id is used twice", lambda data, way: data["ways"].append(way)),
-            ("surprises name nothing", lambda data, way: data["surprises"].append(["A claim", ["nothing"]])),
+            ("make needs both or neither", lambda data, way: way.update(tested="")),
+            ("make has a sample that never makes the file", lambda data, way: way["sample"].update(files={"Makefile": "all:\n"}, ran=["make"])),
+            ("make is used twice as an id", lambda data, way: data["ways"].append(way)),
+            ("build_tools.json needs a title", lambda data, way: data.pop("title")),
+            ("surprises name make, which is not a way", lambda data, way: way.update(id="gmake")),
             ("manuals.bib: nothing cites gnu2027execution", lambda data, way: way.update(cites=["gnu2027makefiles", "bashcompletion2027make"])),
         ):
             with self.subTest(fault=fault):
                 self.assertIn(fault, self.faults(change))
+
+    def test_a_new_language_is_one_new_file(self):
+        way = json.loads((self.folder / "execution" / "zig.json").read_text(encoding="utf-8"))["ways"][0]
+        text = json.dumps({"title": "A new language", "ways": [{**way, "id": "new-language"}]})
+        (self.folder / "execution" / "new.json").write_text(text, encoding="utf-8")
+        self.assertEqual(self.faults(lambda data, way: None), "")
+        page = (self.folder / "execution.md").read_text(encoding="utf-8")
+        self.assertIn("[A new language](#a-new-language)", page)
+        self.assertIn("### new-language\n", page)
 
     def test_no_change_is_no_fault(self):
         self.assertEqual(self.faults(lambda data, way: None), "")
@@ -85,7 +95,7 @@ class Samples(unittest.TestCase):
 
     def test_samples_stay_harmless(self):
         """None names another site, downloads by itself or asks for more rights. A package manager may still fetch a package."""
-        for way in json.loads((FOLDER / "execution.json").read_text(encoding="utf-8"))["ways"]:
+        for way in research.Collection(FOLDER).ways():
             text = json.dumps(way["sample"] or "")
             with self.subTest(way=way["id"]):
                 self.assertNotRegex(text, r"\b(curl|wget|nc|ssh|sudo)\b")
